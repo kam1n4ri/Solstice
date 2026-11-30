@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  MousePointer, PenTool, Highlighter, Undo2, Redo2,
+  MousePointer, PenTool, Highlighter, Eraser, Undo2, Redo2,
   ZoomIn, ZoomOut, Maximize2, RotateCw, Search,
 } from 'lucide-react';
 import { AnnotationTool } from './annotations/PdfAnnotationTypes';
@@ -62,8 +62,8 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
   const zoomPercent = Math.round(scale * 100);
 
   return (
-    <div className="w-full flex justify-center bg-transparent select-none shrink-0 relative z-40 pointer-events-none">
-      <div className="pointer-events-auto bg-white/95 backdrop-blur-md border-x border-b border-stone-200/90 rounded-b-2xl px-3 py-1 flex items-center gap-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] text-xs font-sans relative">
+    <div className="no-print w-full flex justify-center bg-transparent select-none shrink-0 relative z-40 pointer-events-none">
+      <div className="pointer-events-auto bg-surface-container-lowest/95 backdrop-blur-md border-x border-b border-outline-variant/30 rounded-b-2xl px-3 py-1 flex items-center gap-1.5 shadow-[0_2px_10px_rgba(15,23,42,0.05)] text-xs font-sans relative">
         {/* Precision Page Navigation (Prev, Jump-to-Page Input, Next) */}
         <PdfPageNavigator
           currentPage={currentPage}
@@ -72,7 +72,7 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
         />
 
         {/* Section Divider */}
-        <div className="h-4 w-px bg-stone-200 mx-1" />
+        <div className="h-4 w-px bg-outline-variant/30 mx-1" />
 
         {/* Selection Tool */}
         <button
@@ -80,8 +80,8 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
           onClick={() => { onSelectTool('select'); setIsOptionsOpen(false); }}
           className={`p-1.5 rounded-lg transition-all cursor-pointer ${
             activeTool === 'select'
-              ? 'bg-slate-100/90 text-slate-800 shadow-2xs font-semibold'
-              : 'text-slate-500 hover:text-slate-800 hover:bg-stone-100'
+              ? 'bg-surface-container text-on-surface shadow-2xs font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
           }`}
           title="Select & Text Cursor (V)"
         >
@@ -95,14 +95,14 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
             onClick={() => handleToolClick('pen')}
             className={`p-1.5 rounded-lg transition-all cursor-pointer relative ${
               activeTool === 'pen'
-                ? 'bg-rose-50/90 text-rose-700 shadow-2xs font-semibold'
-                : 'text-slate-500 hover:text-slate-800 hover:bg-stone-100'
+                ? 'bg-rose-50/85 dark:bg-rose-950/40 text-rose-700/90 dark:text-rose-300 font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
             }`}
             title="Freehand Pen (P) — Click to toggle options"
           >
             <PenTool className="w-4 h-4" />
             <span
-              className="absolute bottom-0.5 right-0.5 w-1.5 h-1.5 rounded-full border border-white"
+              className="absolute bottom-0.5 right-0.5 w-1.5 h-1.5 rounded-full border border-surface-container-lowest"
               style={{ backgroundColor: penColor }}
             />
           </button>
@@ -129,14 +129,14 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
             onClick={() => handleToolClick('highlight')}
             className={`p-1.5 rounded-lg transition-all cursor-pointer relative ${
               activeTool === 'highlight'
-                ? 'bg-rose-50/90 text-rose-700 shadow-2xs font-semibold'
-                : 'text-slate-500 hover:text-slate-800 hover:bg-stone-100'
+                ? 'bg-rose-50/85 dark:bg-rose-950/40 text-rose-700/90 dark:text-rose-300 font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
             }`}
             title="Highlight Text (H) — Click to toggle options"
           >
             <Highlighter className="w-4 h-4" />
             <span
-              className="absolute bottom-0.5 right-0.5 w-1.5 h-1.5 rounded-full border border-white"
+              className="absolute bottom-0.5 right-0.5 w-1.5 h-1.5 rounded-full border border-surface-container-lowest"
               style={{ backgroundColor: highlightColor }}
             />
           </button>
@@ -156,12 +156,26 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
           )}
         </div>
 
+        {/* Eraser Tool */}
+        <button
+          type="button"
+          onClick={() => { onSelectTool('eraser'); setIsOptionsOpen(false); }}
+          className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+            activeTool === 'eraser'
+              ? 'bg-rose-50/85 dark:bg-rose-950/40 text-rose-700/90 dark:text-rose-300 font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
+          }`}
+          title="Eraser (E) — Click marks to remove"
+        >
+          <Eraser className="w-4 h-4" />
+        </button>
+
         {/* Undo & Redo */}
         <button
           type="button"
           disabled={!canUndo}
           onClick={onUndo}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
           title="Undo (Ctrl+Z)"
         >
           <Undo2 className="w-4 h-4" />
@@ -171,33 +185,33 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
           type="button"
           disabled={!canRedo}
           onClick={onRedo}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
           title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
         >
           <Redo2 className="w-4 h-4" />
         </button>
 
         {/* Section Divider */}
-        <div className="h-4 w-px bg-stone-200 mx-1" />
+        <div className="h-4 w-px bg-outline-variant/30 mx-1" />
 
         {/* Viewport Zoom Tools */}
         <button
           type="button"
           onClick={() => onZoomChange(Math.max(0.4, scale - 0.15))}
-          className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-stone-100 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer"
           title="Zoom Out"
         >
           <ZoomOut className="w-4 h-4" />
         </button>
 
-        <span className="text-[11px] font-mono font-semibold text-slate-700 px-1 text-center min-w-[36px]">
+        <span className="text-[11px] font-mono font-semibold text-on-surface px-1 text-center min-w-[36px]">
           {zoomPercent}%
         </span>
 
         <button
           type="button"
           onClick={() => onZoomChange(Math.min(3.0, scale + 0.15))}
-          className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-stone-100 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer"
           title="Zoom In"
         >
           <ZoomIn className="w-4 h-4" />
@@ -207,7 +221,7 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
           <button
             type="button"
             onClick={onFitWidth}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-stone-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer"
             title="Fit to Width"
           >
             <Maximize2 className="w-4 h-4" />
@@ -220,7 +234,9 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
             type="button"
             onClick={onToggleSearch}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              isSearchOpen ? 'bg-rose-50/90 text-rose-700' : 'text-slate-600 hover:text-slate-900 hover:bg-stone-100'
+              isSearchOpen
+                ? 'bg-rose-50/85 dark:bg-rose-950/40 text-rose-700/90 dark:text-rose-300'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
             }`}
             title="Find in Document (Ctrl+F)"
           >
@@ -232,7 +248,7 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
         <button
           type="button"
           onClick={onRotate}
-          className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-stone-100 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer"
           title="Rotate 90° Clockwise"
         >
           <RotateCw className="w-4 h-4" />

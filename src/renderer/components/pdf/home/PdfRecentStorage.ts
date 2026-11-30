@@ -163,7 +163,10 @@ export async function fetchMergedRecentPdfs(): Promise<RecentPdfItem[]> {
     console.error('Failed to parse local recent PDFs:', err);
   }
 
-  const result = Array.from(mergedMap.values()).sort((a, b) => b.lastModified - a.lastModified);
+  const result = Array.from(mergedMap.values()).sort((a, b) => {
+    const starDiff = Number(Boolean(b.starred)) - Number(Boolean(a.starred));
+    return starDiff !== 0 ? starDiff : b.lastModified - a.lastModified;
+  });
 
   // 3. Keep localStorage synchronized and purged of deleted/renamed ghosts
   if (hasBackend) {

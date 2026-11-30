@@ -46,7 +46,7 @@ export function useDocsEditor(
       Highlight.configure({ multicolor: true }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Link.configure({
-        openOnClick: true,
+        openOnClick: false,
         autolink: true,
         defaultProtocol: 'https',
         HTMLAttributes: {

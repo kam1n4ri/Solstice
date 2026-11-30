@@ -4,6 +4,7 @@ import { PdfPageRenderer } from './PdfPageRenderer';
 import { PageDimensions } from './usePdfDocument';
 import { AnnotationTool, PdfAnnotation } from './annotations/PdfAnnotationTypes';
 import { PdfContextMenu } from './PdfContextMenu';
+import { PdfSearchHighlightState } from './pdfSearchHighlight';
 
 interface PdfCanvasProps {
   numPages: number;
@@ -13,7 +14,10 @@ interface PdfCanvasProps {
   currentPage: number;
   onPageChange: (pageNumber: number) => void;
   defaultDims: PageDimensions;
-  scrollToPage?: number | null;
+  scrollTarget?: { page: number; seq: number } | null;
+  forceRenderAll?: boolean;
+  onAllPagesRendered?: () => void;
+  searchHighlight?: PdfSearchHighlightState | null;
   annotations?: PdfAnnotation[];
   activeTool?: AnnotationTool;
   highlightColor?: string;
@@ -33,7 +37,10 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
   currentPage,
   onPageChange,
   defaultDims,
-  scrollToPage,
+  scrollTarget,
+  forceRenderAll = false,
+  onAllPagesRendered,
+  searchHighlight,
   annotations,
   activeTool,
   highlightColor,
@@ -50,6 +57,42 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
   const isProgrammaticScrollRef = useRef(false);
   const lastReportedPageRef = useRef(currentPage);
   const scrollRafIdRef = useRef<number | null>(null);
+  const renderedPagesRef = useRef<Set<number>>(new Set());
+  const printNotifiedRef = useRef(false);
+
+  // Reset rendered tracking when page layout changes
+  useEffect(() => {
+    renderedPagesRef.current.clear();
+  }, [numPages, scale, rotation]);
+
+  // Expand visible pages to render the full document cleanly before printing
+  useEffect(() => {
+    if (!forceRenderAll || numPages === 0) {
+      printNotifiedRef.current = false;
+      return;
+    }
+    const allPages = new Set<number>(Array.from({ length: numPages }, (_, i) => i + 1));
+    setVisiblePages(allPages);
+    if (renderedPagesRef.current.size >= numPages && !printNotifiedRef.current) {
+      printNotifiedRef.current = true;
+      onAllPagesRendered?.();
+    }
+  }, [forceRenderAll, numPages, onAllPagesRendered]);
+
+  const handlePageRendered = useCallback(
+    (pageNumber: number) => {
+      renderedPagesRef.current.add(pageNumber);
+      if (
+        forceRenderAll &&
+        !printNotifiedRef.current &&
+        renderedPagesRef.current.size >= numPages
+      ) {
+        printNotifiedRef.current = true;
+        onAllPagesRendered?.();
+      }
+    },
+    [forceRenderAll, numPages, onAllPagesRendered]
+  );
 
   // 1. Lazy render pages near viewport (buffer)
   useEffect(() => {
@@ -119,16 +162,17 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
     });
   }, [numPages, onPageChange]);
 
-  // 3. Programmatic jump to page (direct button or user input jump)
+  // 3. Programmatic jump to page (re-triggers even when jumping to the same page again)
   useEffect(() => {
-    if (!scrollToPage || scrollToPage < 1 || scrollToPage > numPages) return;
+    const targetPage = scrollTarget?.page;
+    if (!targetPage || targetPage < 1 || targetPage > numPages) return;
     const container = containerRef.current;
     if (!container) return;
 
-    const pageEl = container.querySelector<HTMLElement>(`[data-page-number="${scrollToPage}"]`);
+    const pageEl = container.querySelector<HTMLElement>(`[data-page-number="${targetPage}"]`);
     if (pageEl) {
       isProgrammaticScrollRef.current = true;
-      lastReportedPageRef.current = scrollToPage;
+      lastReportedPageRef.current = targetPage;
       pageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       const timer = setTimeout(() => {
@@ -136,7 +180,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [scrollToPage, numPages]);
+  }, [scrollTarget, numPages]);
 
   // 4. Ctrl + Scroll Wheel Zoom
   useEffect(() => {
@@ -192,7 +236,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
       ref={containerRef}
       onScroll={handleScroll}
       onContextMenu={handleContextMenu}
-      className="flex-1 w-full h-full overflow-y-auto overflow-x-auto p-6 flex flex-col items-center custom-scrollbar bg-[#fafbfc]"
+      className="flex-1 w-full h-full overflow-y-auto overflow-x-auto p-6 flex flex-col items-center custom-scrollbar bg-surface-container-low/70"
     >
       <div className="flex flex-col items-center min-w-full">
         {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNumber) => (
@@ -212,6 +256,8 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
             penWidth={penWidth}
             onAddAnnotation={onAddAnnotation}
             onDeleteAnnotation={onDeleteAnnotation}
+            onPageRendered={handlePageRendered}
+            searchHighlight={searchHighlight}
           />
         ))}
       </div>

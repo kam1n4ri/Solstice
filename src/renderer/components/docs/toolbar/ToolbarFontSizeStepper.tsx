@@ -24,7 +24,7 @@ export const ToolbarFontSizeStepper: React.FC<ToolbarFontSizeStepperProps> = ({
         type="button"
         onClick={() => handleStepSize(-1)}
         title="Decrease font size"
-        className="p-1 rounded-full text-slate-700 hover:bg-slate-200/60 transition-colors"
+        className="p-1 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
       >
         <Minus className="h-3 w-3" />
       </button>
@@ -63,7 +63,7 @@ export const ToolbarFontSizeStepper: React.FC<ToolbarFontSizeStepperProps> = ({
             handleStepSize(-1);
           }
         }}
-        className="w-8 text-center text-xs font-medium text-slate-700 bg-transparent hover:bg-slate-200/50 focus:bg-white rounded py-0.5 focus:outline-none border border-transparent hover:border-slate-300/50 focus:border-blue-300 transition-colors"
+        className="w-8 text-center text-xs font-medium text-on-surface bg-transparent hover:bg-surface-container focus:bg-surface-container-lowest rounded-md py-0.5 focus:outline-none border border-transparent hover:border-outline-variant/30 focus:border-blue-300/70 transition-colors"
         title="Font size (type number & press Enter)"
       />
 
@@ -71,7 +71,7 @@ export const ToolbarFontSizeStepper: React.FC<ToolbarFontSizeStepperProps> = ({
         type="button"
         onClick={() => handleStepSize(1)}
         title="Increase font size"
-        className="p-1 rounded-full text-slate-700 hover:bg-slate-200/60 transition-colors"
+        className="p-1 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
       >
         <Plus className="h-3 w-3" />
       </button>

@@ -32,14 +32,14 @@ export const PdfImagesToPdfFooter: React.FC<PdfImagesToPdfFooterProps> = ({
   onConvert,
 }) => {
   return (
-    <footer className="h-18 px-8 border-t border-stone-200/80 bg-white/95 backdrop-blur-md flex items-center justify-between flex-shrink-0 gap-4">
+    <footer className="h-18 px-8 border-t border-outline-variant/20 bg-surface-container-lowest/95 backdrop-blur-md flex items-center justify-between flex-shrink-0 gap-4">
       <div className="flex items-center gap-3 text-xs">
         <div>
-          <label className="text-[10px] font-semibold text-stone-500 block">Page Sizing</label>
+          <label className="text-[10px] font-semibold text-on-surface-variant block">Page Sizing</label>
           <select
             value={fitMode}
             onChange={(e) => setFitMode(e.target.value as FitMode)}
-            className="mt-0.5 px-2.5 py-1 rounded-xl border border-stone-200/90 bg-stone-50/50 text-xs text-stone-800 focus:outline-none focus:border-rose-300"
+            className="mt-0.5 px-2.5 py-1 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70"
           >
             <option value="a4-contain">Standard A4</option>
             <option value="original">Original Image Size</option>
@@ -47,11 +47,11 @@ export const PdfImagesToPdfFooter: React.FC<PdfImagesToPdfFooterProps> = ({
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold text-stone-500 block">Orientation</label>
+          <label className="text-[10px] font-semibold text-on-surface-variant block">Orientation</label>
           <select
             value={orientation}
             onChange={(e) => setOrientation(e.target.value as Orientation)}
-            className="mt-0.5 px-2.5 py-1 rounded-xl border border-stone-200/90 bg-stone-50/50 text-xs text-stone-800 focus:outline-none focus:border-rose-300"
+            className="mt-0.5 px-2.5 py-1 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70"
           >
             <option value="auto">Auto Match</option>
             <option value="portrait">Portrait</option>
@@ -60,11 +60,11 @@ export const PdfImagesToPdfFooter: React.FC<PdfImagesToPdfFooterProps> = ({
         </div>
 
         <div>
-          <label className="text-[10px] font-semibold text-stone-500 block">Margins</label>
+          <label className="text-[10px] font-semibold text-on-surface-variant block">Margins</label>
           <select
             value={margin}
             onChange={(e) => setMargin(parseInt(e.target.value, 10))}
-            className="mt-0.5 px-2.5 py-1 rounded-xl border border-stone-200/90 bg-stone-50/50 text-xs text-stone-800 focus:outline-none focus:border-rose-300"
+            className="mt-0.5 px-2.5 py-1 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70"
           >
             <option value={0}>Borderless (0pt)</option>
             <option value={18}>Standard (18pt)</option>
@@ -73,18 +73,18 @@ export const PdfImagesToPdfFooter: React.FC<PdfImagesToPdfFooterProps> = ({
         </div>
 
         <div className="max-w-xs">
-          <label className="text-[10px] font-semibold text-stone-500 block">Output Name</label>
+          <label className="text-[10px] font-semibold text-on-surface-variant block">Output Name</label>
           <input
             type="text"
             value={outputName}
             onChange={(e) => setOutputName(e.target.value)}
-            className="mt-0.5 px-3 py-1 rounded-xl border border-stone-200/90 bg-stone-50/50 text-xs text-stone-800 focus:outline-none focus:border-rose-300"
+            className="mt-0.5 px-3 py-1 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70"
           />
         </div>
       </div>
 
       {error && (
-        <p className="text-xs text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 truncate max-w-xs">
+        <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50/90 dark:bg-rose-950/40 px-3 py-1.5 rounded-xl border border-rose-200/70 dark:border-rose-800/50 truncate max-w-xs">
           {error}
         </p>
       )}
@@ -92,7 +92,7 @@ export const PdfImagesToPdfFooter: React.FC<PdfImagesToPdfFooterProps> = ({
       <button
         disabled={imageCount === 0 || isProcessing}
         onClick={onConvert}
-        className="px-6 py-2.5 rounded-2xl bg-[#ffd8e4] hover:bg-[#f6cad7] text-[#3b0918] font-bold text-xs tracking-wide shadow-2xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40"
+        className="px-6 py-2.5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/45 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 border border-rose-200/70 dark:border-rose-800/50 font-semibold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40"
       >
         {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
         <span>{isProcessing ? 'Generating PDF...' : `Convert ${imageCount} Images`}</span>

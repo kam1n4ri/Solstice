@@ -1,5 +1,6 @@
-import { PDFDocument, rgb } from 'pdf-lib';
+import { PDFDocument, rgb, degrees } from 'pdf-lib';
 import { PdfAnnotation } from './PdfAnnotationTypes';
+import { normalizeAngle, viewportToBase, rectViewportToBase } from './pdfRotationGeometry';
 
 interface RgbaColor {
   r: number;
@@ -53,9 +54,11 @@ export function parseColorToRgba(color: string | undefined, fallback: RgbaColor)
 
 export async function embedAnnotationsIntoPdf(
   originalBytes: Uint8Array,
-  annotations: PdfAnnotation[]
+  annotations: PdfAnnotation[],
+  rotationDelta: number = 0
 ): Promise<Uint8Array> {
-  if (annotations.length === 0) {
+  const cleanDelta = normalizeAngle(rotationDelta);
+  if (annotations.length === 0 && cleanDelta === 0) {
     return originalBytes;
   }
 
@@ -67,13 +70,15 @@ export async function embedAnnotationsIntoPdf(
     if (pageIndex < 0 || pageIndex >= pages.length) continue;
     const page = pages[pageIndex];
     const { width, height } = page.getSize();
+    const initialAngle = normalizeAngle(page.getRotation().angle);
 
     if (ann.type === 'highlight') {
+      const mediaRect = rectViewportToBase(ann.rect, initialAngle);
       // PDF coordinates are (0,0) at bottom-left
-      const x = ann.rect.xRatio * width;
-      const y = height - (ann.rect.yRatio + ann.rect.heightRatio) * height;
-      const w = ann.rect.widthRatio * width;
-      const h = ann.rect.heightRatio * height;
+      const x = mediaRect.xRatio * width;
+      const y = height - (mediaRect.yRatio + mediaRect.heightRatio) * height;
+      const w = mediaRect.widthRatio * width;
+      const h = mediaRect.heightRatio * height;
       const { r, g, b, a } = parseColorToRgba(ann.color, DEFAULT_HIGHLIGHT);
 
       page.drawRectangle({
@@ -88,17 +93,24 @@ export async function embedAnnotationsIntoPdf(
       const { r, g, b, a } = parseColorToRgba(ann.color, DEFAULT_PEN);
       const strokeOpacity = Math.min(a, 0.95);
       for (let i = 0; i < ann.points.length - 1; i++) {
-        const p1 = ann.points[i];
-        const p2 = ann.points[i + 1];
+        const p1 = viewportToBase(ann.points[i].xRatio, ann.points[i].yRatio, initialAngle);
+        const p2 = viewportToBase(ann.points[i + 1].xRatio, ann.points[i + 1].yRatio, initialAngle);
 
         page.drawLine({
-          start: { x: p1.xRatio * width, y: height - p1.yRatio * height },
-          end: { x: p2.xRatio * width, y: height - p2.yRatio * height },
+          start: { x: p1.x * width, y: height - p1.y * height },
+          end: { x: p2.x * width, y: height - p2.y * height },
           thickness: ann.width || 2,
           color: rgb(r, g, b),
           opacity: strokeOpacity,
         });
       }
+    }
+  }
+
+  if (cleanDelta !== 0) {
+    for (const page of pages) {
+      const nextAngle = (normalizeAngle(page.getRotation().angle) + cleanDelta) % 360;
+      page.setRotation(degrees(nextAngle));
     }
   }
 

@@ -5,6 +5,21 @@ import {
 } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Failed to encode PNG export'));
+      }
+    };
+    reader.onerror = () => reject(reader.error || new Error('Failed to read PNG export'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function exportWhiteboard(
   api: ExcalidrawImperativeAPI,
   title: string,
@@ -74,21 +89,17 @@ export async function exportWhiteboard(
         exportPadding: 20,
       });
 
-      const reader = new FileReader();
-      reader.readAsDataURL(blob);
-      reader.onloadend = async () => {
-        const base64Data = reader.result as string;
-        const res = await window.solsticeAPI?.whiteboardExportFile?.({
-          defaultName: title,
-          format: 'png',
-          data: base64Data,
-        });
-        if (res?.canceled) {
-          flashStatus('All changes saved');
-          return;
-        }
-        flashStatus('Exported PNG');
-      };
+      const base64Data = await blobToDataUrl(blob);
+      const res = await window.solsticeAPI?.whiteboardExportFile?.({
+        defaultName: title,
+        format: 'png',
+        data: base64Data,
+      });
+      if (res?.canceled) {
+        flashStatus('All changes saved');
+        return;
+      }
+      flashStatus('Exported PNG');
     }
   } catch (err) {
     console.error('Export error:', err);

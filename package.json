@@ -1,6 +1,6 @@
 {
   "name": "solstice",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Open-source all-in-one productivity and creativity suite",
   "scripts": {
     "tauri": "tauri",

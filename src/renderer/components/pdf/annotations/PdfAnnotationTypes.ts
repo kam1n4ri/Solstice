@@ -1,4 +1,4 @@
-export type AnnotationTool = 'select' | 'highlight' | 'pen';
+export type AnnotationTool = 'select' | 'highlight' | 'pen' | 'eraser';
 
 export interface PdfPathAnnotation {
   id: string;

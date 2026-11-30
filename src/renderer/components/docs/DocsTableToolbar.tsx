@@ -101,41 +101,41 @@ export const DocsTableToolbar: React.FC<DocsTableToolbarProps> = ({ editor }) =>
           : 'opacity-0 scale-95 pointer-events-none'
       )}
     >
-      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-md text-xs text-slate-700 max-w-[calc(100vw-32px)] overflow-x-auto">
+      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-md text-xs text-on-surface-variant max-w-[calc(100vw-32px)] overflow-x-auto">
         {/* Table Badge */}
-        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50/80 border border-blue-200/60 text-blue-700/85 text-[11px] font-medium mr-0.5 shrink-0 select-none">
-          <TableIcon className="h-3 w-3 text-blue-600/80" />
+        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-800/40 text-blue-700/85 dark:text-blue-300 text-[11px] font-medium mr-0.5 shrink-0 select-none">
+          <TableIcon className="h-3 w-3 text-blue-600/80 dark:text-blue-400" />
           <span>Table</span>
         </div>
 
-        <div className="h-3.5 w-px bg-slate-200 mx-1 shrink-0" />
+        <div className="h-3.5 w-px bg-outline-variant/30 mx-1 shrink-0" />
 
         {/* Row Operations */}
         <div className="flex items-center gap-0.5 shrink-0">
-          <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-400 pl-1 pr-1.5">
-            <Rows className="h-3 w-3 text-slate-400" />
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-outline pl-1 pr-1.5">
+            <Rows className="h-3 w-3 text-outline" />
             <span className="hidden sm:inline">Row</span>
           </span>
           {/* Row Buttons */}
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addRowBefore().run()} title="Add row above" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Above</span></button>
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addRowAfter().run()} title="Add row below" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Below</span></button>
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().deleteRow().run()} title="Delete current row" className="p-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer"><Trash2 className="h-3 w-3" /></button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addRowBefore().run()} title="Add row above" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Above</span></button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addRowAfter().run()} title="Add row below" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Below</span></button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().deleteRow().run()} title="Delete current row" className="p-1 rounded-md text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"><Trash2 className="h-3 w-3" /></button>
         </div>
 
-        <div className="h-3.5 w-px bg-slate-200 mx-1 shrink-0" />
+        <div className="h-3.5 w-px bg-outline-variant/30 mx-1 shrink-0" />
 
         {/* Column Operations */}
         <div className="flex items-center gap-0.5 shrink-0">
-          <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-400 pl-1 pr-1.5">
-            <Columns className="h-3 w-3 text-slate-400" />
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-outline pl-1 pr-1.5">
+            <Columns className="h-3 w-3 text-outline" />
             <span className="hidden sm:inline">Col</span>
           </span>
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addColumnBefore().run()} title="Add column left" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Left</span></button>
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addColumnAfter().run()} title="Add column right" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Right</span></button>
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().deleteColumn().run()} title="Delete current column" className="p-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer"><Trash2 className="h-3 w-3" /></button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addColumnBefore().run()} title="Add column left" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Left</span></button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().addColumnAfter().run()} title="Add column right" className="flex items-center gap-0.5 px-1.5 py-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer text-[11px]"><Plus className="h-3 w-3" /><span>Right</span></button>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().deleteColumn().run()} title="Delete current column" className="p-1 rounded-md text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"><Trash2 className="h-3 w-3" /></button>
         </div>
 
-        <div className="h-3.5 w-px bg-slate-200 mx-1 shrink-0" />
+        <div className="h-3.5 w-px bg-outline-variant/30 mx-1 shrink-0" />
 
         {/* Cell Merge / Split / Header */}
         <div className="flex items-center gap-0.5 shrink-0">
@@ -148,8 +148,8 @@ export const DocsTableToolbar: React.FC<DocsTableToolbarProps> = ({ editor }) =>
             className={cn(
               'p-1.5 rounded-md transition-colors cursor-pointer',
               canMerge
-                ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/80'
-                : 'text-slate-300 pointer-events-none'
+                ? 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                : 'text-outline/40 pointer-events-none'
             )}
           >
             <Combine className="h-3.5 w-3.5" />
@@ -163,8 +163,8 @@ export const DocsTableToolbar: React.FC<DocsTableToolbarProps> = ({ editor }) =>
             className={cn(
               'p-1.5 rounded-md transition-colors cursor-pointer',
               canSplit
-                ? 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/80'
-                : 'text-slate-300 pointer-events-none'
+                ? 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                : 'text-outline/40 pointer-events-none'
             )}
           >
             <Split className="h-3.5 w-3.5" />
@@ -174,13 +174,13 @@ export const DocsTableToolbar: React.FC<DocsTableToolbarProps> = ({ editor }) =>
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => editor.chain().focus().toggleHeaderRow().run()}
             title="Toggle header row"
-            className="p-1.5 rounded-md text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
           >
             <PanelTop className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="h-3.5 w-px bg-slate-200 mx-1 shrink-0" />
+        <div className="h-3.5 w-px bg-outline-variant/30 mx-1 shrink-0" />
 
         {/* Delete Entire Table */}
         <button
@@ -188,7 +188,7 @@ export const DocsTableToolbar: React.FC<DocsTableToolbarProps> = ({ editor }) =>
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().deleteTable().run()}
           title="Delete entire table"
-          className="flex items-center gap-1 px-2 py-1 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50/80 transition-colors cursor-pointer text-[11px] shrink-0"
+          className="flex items-center gap-1 px-2 py-1 rounded-md text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 transition-colors cursor-pointer text-[11px] shrink-0"
         >
           <Trash2 className="h-3 w-3" />
           <span className="hidden sm:inline">Delete Table</span>

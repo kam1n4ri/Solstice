@@ -1,20 +1,16 @@
 import React, { useState } from 'react';
-import { Pencil, ArrowRight, FolderOpen, Plus, Loader2 } from 'lucide-react';
+import { FolderOpen, PenTool, Plus } from 'lucide-react';
 
 interface WhiteboardDeskHeroProps {
-  onNewBlank: () => void;
-  onOpenFilePicker: () => void;
-  onDropFiles?: (files: FileList) => void;
-  isPreparing?: boolean;
-  preparingId?: string | null;
+  onCreateBlank: () => void;
+  onOpenFromFile: (file?: File) => void;
+  onBrowseNative?: () => void;
 }
 
 export const WhiteboardDeskHero: React.FC<WhiteboardDeskHeroProps> = ({
-  onNewBlank,
-  onOpenFilePicker,
-  onDropFiles,
-  isPreparing = false,
-  preparingId = null,
+  onCreateBlank,
+  onOpenFromFile,
+  onBrowseNative,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
 
@@ -34,90 +30,100 @@ export const WhiteboardDeskHero: React.FC<WhiteboardDeskHeroProps> = ({
     e.preventDefault();
     e.stopPropagation();
     setIsDragOver(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0 && onDropFiles) {
-      onDropFiles(e.dataTransfer.files);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      onOpenFromFile(file);
     }
   };
 
   return (
-    <section className="text-center select-none pt-4 pb-2">
-      {/* Eyebrow: handwritten caveat font with sparkle */}
-      <div className="font-caveat text-xl sm:text-2xl font-bold text-amber-600/90 tracking-wide flex items-center justify-center gap-1.5">
-        <span>infinite sketchpad &amp; napkin thoughts</span>
-        <span className="text-amber-500 text-lg">✦</span>
-      </div>
-
-      {/* Main Heading */}
-      <div className="mt-1 inline-flex flex-col items-center">
-        <h1 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-          Where ideas take shape.
+    <section className="w-full pt-4 pb-9 select-none">
+      {/* Clean Single Headline — Same Font Scale for Crisp Baseline Alignment */}
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-on-surface tracking-tight leading-snug">
+          Where ideas take{' '}
+          <span className="relative inline-block text-amber-700/90 dark:text-amber-300">
+            shape.
+            <svg
+              className="absolute -bottom-1 left-0 w-full h-2 text-amber-400/75 dark:text-amber-400/60 pointer-events-none"
+              viewBox="0 0 120 10"
+              fill="none"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M 2 7 C 35 2, 85 2, 118 6"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>
         </h1>
-        {/* Hand-drawn SVG swoop underline */}
-        <svg
-          className="w-52 sm:w-64 h-3.5 text-amber-500/60 -mt-1 sm:-mt-1.5"
-          viewBox="0 0 240 14"
-          fill="none"
-        >
-          <path
-            d="M 6 10 C 65 3, 175 3, 234 11"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-        </svg>
       </div>
 
-      {/* Action Buttons Row */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 sm:gap-5 mt-7 max-w-xl mx-auto w-full px-4">
-        {/* Button 1: New Board */}
+      {/* Primary Action Tiles */}
+      <div className="flex flex-col sm:flex-row items-stretch gap-3 max-w-2xl">
+        {/* New Board */}
         <button
           type="button"
-          onClick={onNewBlank}
-          disabled={isPreparing}
-          className="flex-1 bg-amber-50/90 hover:bg-amber-100/90 active:scale-[0.98] border border-amber-200/80 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4 shadow-2xs transition-all duration-150 cursor-pointer text-amber-950 group disabled:opacity-75 disabled:cursor-wait"
+          onClick={onCreateBlank}
+          className="flex-1 bg-amber-50/70 dark:bg-amber-950/35 hover:bg-amber-100/75 dark:hover:bg-amber-900/45 active:scale-[0.98] border border-amber-200/70 dark:border-amber-800/50 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 cursor-pointer text-amber-900 dark:text-amber-200 group text-left"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100/70 border border-amber-200/60 flex items-center justify-center shrink-0 shadow-2xs text-amber-800">
-              {isPreparing && preparingId === 'blank' ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <Pencil className="h-4.5 w-4.5 stroke-[2.2]" />
-              )}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-100/85 dark:bg-amber-900/55 border border-amber-200/60 dark:border-amber-700/45 flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-300">
+              <PenTool className="w-[18px] h-[18px] stroke-[2]" />
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-sm font-bold text-amber-950 leading-tight">New Board</span>
-              <span className="text-[11px] font-medium text-amber-800/80 leading-tight mt-0.5">
-                Blank infinite sheet
+            <div className="flex flex-col min-w-0">
+              <span className="text-sm font-semibold leading-tight">New Board</span>
+              <span className="text-[11px] font-medium text-amber-800/70 dark:text-amber-300/75 leading-tight mt-0.5">
+                Start from blank paper
               </span>
             </div>
           </div>
-          <ArrowRight className="h-4.5 w-4.5 text-amber-800 stroke-[2.4] group-hover:translate-x-1 transition-transform shrink-0" />
+          <Plus className="w-[18px] h-[18px] text-amber-700/80 dark:text-amber-300/80 stroke-[2.2] group-hover:rotate-90 transition-transform duration-200 shrink-0" />
         </button>
 
-        {/* Button 2: Drop or Browse */}
+        {/* Drop or Browse */}
         <div
-          onClick={onOpenFilePicker}
+          role="button"
+          tabIndex={0}
+          onClick={() => {
+            if (onBrowseNative) {
+              onBrowseNative();
+            } else {
+              onOpenFromFile();
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (onBrowseNative) onBrowseNative();
+              else onOpenFromFile();
+            }
+          }}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={`flex-1 bg-white/80 hover:bg-white active:scale-[0.98] border-2 border-dashed rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4 shadow-2xs transition-all duration-150 cursor-pointer text-slate-800 group ${
+          className={`flex-1 bg-surface-container-low/75 hover:bg-surface-container-lowest active:scale-[0.98] border-2 border-dashed rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 cursor-pointer text-on-surface group focus:outline-none focus:ring-2 focus:ring-amber-300/60 ${
             isDragOver
-              ? 'border-amber-400 bg-amber-50/40 scale-[1.01]'
-              : 'border-stone-300/80 hover:border-amber-300 hover:bg-amber-50/20'
+              ? 'border-amber-400/80 dark:border-amber-600/70 bg-amber-50/40 dark:bg-amber-950/30 scale-[1.01]'
+              : 'border-outline-variant/45 hover:border-amber-300/80 dark:hover:border-amber-700/60 hover:bg-amber-50/20 dark:hover:bg-amber-950/20'
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-stone-100/80 border border-stone-200/50 flex items-center justify-center shrink-0 text-slate-600 shadow-2xs">
-              <FolderOpen className="h-4.5 w-4.5" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-surface-container border border-outline-variant/25 flex items-center justify-center shrink-0 text-on-surface-variant">
+              <FolderOpen className="w-[18px] h-[18px]" />
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-sm font-bold text-slate-800 leading-tight">Drop or browse</span>
-              <span className="text-[11px] font-medium text-slate-400 leading-tight mt-0.5">
-                .excalidraw or .json
+            <div className="flex flex-col text-left min-w-0">
+              <span className="text-sm font-semibold text-on-surface leading-tight">
+                Drop or browse
+              </span>
+              <span className="text-[11px] font-medium text-outline leading-tight mt-0.5">
+                .excalidraw, .tldr or .json
               </span>
             </div>
           </div>
-          <Plus className="h-4.5 w-4.5 text-slate-400 stroke-[2.2] group-hover:text-slate-700 transition-colors shrink-0" />
+          <Plus className="w-[18px] h-[18px] text-outline stroke-[2.2] group-hover:text-on-surface transition-colors shrink-0" />
         </div>
       </div>
     </section>

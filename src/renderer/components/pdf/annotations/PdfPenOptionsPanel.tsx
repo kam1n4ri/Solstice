@@ -20,9 +20,9 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
     <div className="pt-2 space-y-2.5">
       {/* Pen Color Section */}
       <div>
-        <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 tracking-wider uppercase mb-1.5">
+        <div className="flex items-center justify-between text-[10px] font-semibold text-on-surface-variant tracking-wider uppercase mb-1.5">
           <span>Ink Color</span>
-          <span className="font-medium text-slate-600 capitalize">{activePenColor.name}</span>
+          <span className="font-medium text-on-surface capitalize">{activePenColor.name}</span>
         </div>
         <div className="flex items-center justify-between gap-1">
           {PEN_COLORS.map((c) => {
@@ -33,7 +33,9 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
                 type="button"
                 onClick={() => onSelectPenColor(c.hex)}
                 className={`w-6 h-6 rounded-full transition-transform cursor-pointer relative flex items-center justify-center ${
-                  isSelected ? 'scale-110 ring-2 ring-stone-400 ring-offset-2' : 'hover:scale-105'
+                  isSelected
+                    ? 'scale-110 ring-2 ring-rose-300 dark:ring-rose-500/60 ring-offset-2 ring-offset-surface-container-lowest'
+                    : 'hover:scale-105'
                 }`}
                 style={{ backgroundColor: c.hex }}
                 title={c.name}
@@ -47,11 +49,11 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
 
       {/* Stroke Width Section */}
       <div>
-        <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 tracking-wider uppercase mb-1.5">
+        <div className="flex items-center justify-between text-[10px] font-semibold text-on-surface-variant tracking-wider uppercase mb-1.5">
           <span>Thickness</span>
-          <span className="font-mono text-slate-600">{penWidth}px</span>
+          <span className="font-mono text-on-surface">{penWidth}px</span>
         </div>
-        <div className="grid grid-cols-4 gap-1 p-1 bg-stone-100/70 rounded-xl border border-stone-200/60">
+        <div className="grid grid-cols-4 gap-1 p-1 bg-surface-container/70 rounded-xl border border-outline-variant/25">
           {PEN_STROKE_WIDTHS.map((sw) => {
             const isSelected = penWidth === sw.width;
             return (
@@ -61,8 +63,8 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
                 onClick={() => onSelectPenWidth(sw.width)}
                 className={`py-1.5 px-1 rounded-lg flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-stone-200/50'
+                    ? 'bg-surface-container-lowest text-on-surface font-bold shadow-2xs'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
                 <span
@@ -80,7 +82,7 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
       </div>
 
       {/* Stroke Live Preview */}
-      <div className="p-2 rounded-xl bg-stone-50 border border-stone-200/60 flex items-center justify-center">
+      <div className="p-2 rounded-xl bg-white/95 border border-outline-variant/25 flex items-center justify-center">
         <div
           className="w-full rounded-full transition-all"
           style={{

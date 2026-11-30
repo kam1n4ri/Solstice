@@ -38,12 +38,12 @@ export const DocsThumbnailPreview: React.FC<DocsThumbnailPreviewProps> = ({
   return (
     <div
       className={cn(
-        'w-full h-full bg-white p-3 flex flex-col justify-start select-none overflow-hidden font-sans text-left',
+        'w-full h-full bg-surface-container-lowest p-3 flex flex-col justify-start select-none overflow-hidden font-sans text-left',
         className
       )}
     >
       {title && (
-        <div className="text-[7.5px] font-semibold text-slate-800 leading-tight line-clamp-2 mb-2 pb-1 border-b border-slate-100">
+        <div className="text-[8px] font-semibold text-on-surface leading-tight line-clamp-2 mb-2 pb-1 border-b border-outline-variant/15">
           {title}
         </div>
       )}
@@ -53,16 +53,16 @@ export const DocsThumbnailPreview: React.FC<DocsThumbnailPreviewProps> = ({
           {paragraphs.map((p, idx) => (
             <p
               key={idx}
-              className="text-[5.5px] text-slate-500 leading-relaxed line-clamp-2 select-none"
+              className="text-[6px] text-on-surface-variant leading-relaxed line-clamp-2 select-none"
             >
               {p}
             </p>
           ))}
         </div>
       ) : (
-        <div className="flex-1 flex flex-col justify-center items-center text-slate-200">
-          <div className="w-12 h-[1px] bg-slate-100 mb-1" />
-          <div className="w-8 h-[1px] bg-slate-100" />
+        <div className="flex-1 flex flex-col justify-center items-center opacity-40">
+          <div className="w-12 h-[1px] bg-outline-variant mb-1.5" />
+          <div className="w-8 h-[1px] bg-outline-variant" />
         </div>
       )}
     </div>

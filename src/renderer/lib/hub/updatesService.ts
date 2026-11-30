@@ -17,6 +17,19 @@ export const CURRENT_APP_VERSION = RAW_APP_VERSION.startsWith('v')
 
 export const INITIAL_RELEASE_HISTORY: ReleaseNote[] = [
   {
+    version: 'v0.1.2',
+    title: 'Suite Refresh, Dark Mode & Reliability Update',
+    releaseDate: 'Nov 2026',
+    summary: 'Calm visual refresh across Hub, Docs, PDF, and Whiteboard with in-app updates and stability fixes.',
+    highlights: [
+      'Hub & Updates: Cleaner inset shell, Library/Settings refinements, and built-in 1-click update installation.',
+      'Docs: Refreshed Home & starter templates, Light/Dark editor theme polish, and link/image/rename fixes.',
+      'PDF: Redesigned reader & 7 offline PDF tools, Organize thumbnail fix, Eraser tool, search highlights, and locked-PDF prompt.',
+      'Whiteboard: Dot-grid Home with Boards & Templates tabs, Dark Mode canvas sync, and reliable board loading & PNG export.',
+    ],
+    htmlUrl: 'https://github.com/kam1nari/Solstice/releases',
+  },
+  {
     version: 'v0.1.1',
     title: 'Stability, Security & Quality-of-Life Update',
     releaseDate: 'Nov 2026',

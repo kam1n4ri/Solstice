@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { SearchX, ChevronDown } from 'lucide-react';
-import { RecentFileRecord, ToolCategory, ToolDefinition, ToolId } from '@shared/types';
+import { RecentFileRecord, ToolDefinition, ToolId } from '@shared/types';
 import { AppCard } from './AppCard';
 import { HubQuickRecents } from './HubQuickRecents';
 import { cn } from '@/lib/utils';
@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 interface AppGridProps {
   tools: ToolDefinition[];
   activeTools: ToolId[];
-  selectedCategory: ToolCategory;
   isSearching: boolean;
   onLaunchTool: (toolId: ToolId, filePath?: string) => Promise<void>;
   recentFiles?: RecentFileRecord[];
@@ -18,7 +17,6 @@ interface AppGridProps {
 export const AppGrid: React.FC<AppGridProps> = ({
   tools,
   activeTools,
-  selectedCategory,
   isSearching,
   onLaunchTool,
   recentFiles = [],
@@ -28,7 +26,7 @@ export const AppGrid: React.FC<AppGridProps> = ({
 
   const availableTools = tools.filter((t) => t.isAvailable);
   const upcomingTools = tools.filter((t) => !t.isAvailable);
-  const showRecents = selectedCategory === 'all' && onViewAllFiles && (recentFiles.length > 0 || !isSearching);
+  const showRecents = Boolean(onViewAllFiles) && (recentFiles.length > 0 || !isSearching);
 
   if (tools.length === 0 && (!isSearching || recentFiles.length === 0)) {
     return (
@@ -38,7 +36,7 @@ export const AppGrid: React.FC<AppGridProps> = ({
         </div>
         <h3 className="text-sm font-semibold text-on-surface">Nothing matched</h3>
         <p className="text-xs text-on-surface-variant mt-1 max-w-xs">
-          Try a different keyword or switch categories in the sidebar.
+          Try a different keyword to search your apps or recent files.
         </p>
       </div>
     );
@@ -61,7 +59,7 @@ export const AppGrid: React.FC<AppGridProps> = ({
         </section>
       )}
 
-      {showRecents && (
+      {showRecents && onViewAllFiles && (
         <HubQuickRecents
           files={recentFiles}
           onOpenFile={onLaunchTool}

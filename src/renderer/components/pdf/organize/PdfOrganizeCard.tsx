@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { RotateCw, RotateCcw, Trash2, Copy, GripVertical } from 'lucide-react';
 import { OrganizePage, DragState, OrganizeCardSize } from './PdfOrganizeTypes';
 import { PDFDocumentProxy } from '../pdfjsSetup';
@@ -36,8 +36,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
   onDuplicate,
   isMultiFile,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isRendered, setIsRendered] = useState(false);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const isBeingDragged = dragState.draggedIndex === displayIndex;
   const isDropTarget = dragState.dropTargetIndex === displayIndex;
 
@@ -53,21 +52,24 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
         const baseScale = cardSize === 'large' ? 0.6 : cardSize === 'small' ? 0.32 : 0.46;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const viewport = pdfPage.getViewport({ scale: baseScale * dpr });
-        const canvas = canvasRef.current;
-        if (!canvas) return;
 
-        const ctx = canvas.getContext('2d', { alpha: false });
+        // Render to an offscreen canvas and store as an image data URL so
+        // DOM reordering (drag-and-drop, reverse, duplicate) never clears the bitmap.
+        const offscreen = document.createElement('canvas');
+        const ctx = offscreen.getContext('2d', { alpha: false });
         if (!ctx) return;
 
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
+        offscreen.width = Math.floor(viewport.width);
+        offscreen.height = Math.floor(viewport.height);
 
         await pdfPage.render({
           canvasContext: ctx,
           viewport,
         }).promise;
 
-        if (!isCancelled) setIsRendered(true);
+        if (!isCancelled) {
+          setThumbnailUrl(offscreen.toDataURL('image/png'));
+        }
       } catch (err) {
         console.warn(`[Organize] Error rendering page ${page.originalPageIndex + 1}:`, err);
       }
@@ -109,22 +111,22 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
 
       {/* Main Card Frame */}
       <div
-        className={`relative ${dimensionClass} bg-white rounded-2xl border transition-all flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing shadow-xs group-hover:shadow-md ${
+        className={`relative ${dimensionClass} bg-surface-container-lowest rounded-2xl border transition-all flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing shadow-xs group-hover:shadow-md ${
           isDropTarget
-            ? 'border-rose-400 ring-2 ring-rose-200/60'
-            : 'border-stone-200/90 group-hover:border-rose-300'
+            ? 'border-rose-400 ring-2 ring-rose-200/60 dark:ring-rose-800/50'
+            : 'border-outline-variant/25 group-hover:border-rose-300/70 dark:group-hover:border-rose-700/60'
         }`}
       >
         {/* Multi-File Prefix Badge */}
         {isMultiFile && (
-          <span className="absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-100/90 text-rose-800 border border-rose-200/70 shadow-2xs">
+          <span className="absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-50/95 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/50 shadow-2xs">
             {page.filePrefix}
           </span>
         )}
 
         {/* Rotation Delta Indicator */}
         {page.rotation > 0 && (
-          <span className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-stone-100/90 text-slate-700 border border-stone-200/80 shadow-2xs">
+          <span className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-surface-container/95 text-on-surface border border-outline-variant/30 shadow-2xs">
             {page.rotation}°
           </span>
         )}
@@ -134,14 +136,15 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
           className="w-full h-full flex items-center justify-center p-3 transition-transform duration-200"
           style={{ transform: `rotate(${page.rotation}deg)` }}
         >
-          <canvas
-            ref={canvasRef}
-            className={`max-w-full max-h-full rounded-md shadow-[0_1px_6px_rgba(0,0,0,0.06)] bg-white ${
-              isRendered ? 'block' : 'hidden'
-            }`}
-          />
-          {!isRendered && (
-            <div className="w-full h-full rounded-xl bg-stone-50 border border-dashed border-stone-200 flex flex-col items-center justify-center gap-1.5 text-slate-400">
+          {thumbnailUrl ? (
+            <img
+              src={thumbnailUrl}
+              alt={`Page ${displayIndex + 1}`}
+              draggable={false}
+              className="max-w-full max-h-full rounded-md shadow-[0_1px_6px_rgba(0,0,0,0.06)] bg-white object-contain select-none pointer-events-none"
+            />
+          ) : (
+            <div className="w-full h-full rounded-xl bg-surface-container border border-dashed border-outline-variant/30 flex flex-col items-center justify-center gap-1.5 text-on-surface-variant">
               <GripVertical className="w-5 h-5 opacity-40" />
               <span className="text-xs font-mono font-medium">Page {page.originalPageIndex + 1}</span>
             </div>
@@ -149,14 +152,14 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
         </div>
 
         {/* Floating Pale Action Dock on Hover */}
-        <div className="absolute inset-x-3 bottom-3 p-1 rounded-xl bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-around z-20">
+        <div className="absolute inset-x-3 bottom-3 p-1 rounded-xl bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-around z-20">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onRotate(displayIndex, -90);
             }}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-stone-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
             title="Rotate Left (90° CCW)"
           >
             <RotateCcw className="w-4 h-4" />
@@ -167,7 +170,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
               e.stopPropagation();
               onRotate(displayIndex, 90);
             }}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-stone-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
             title="Rotate Right (90° CW)"
           >
             <RotateCw className="w-4 h-4" />
@@ -178,7 +181,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
               e.stopPropagation();
               onDuplicate(displayIndex);
             }}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-stone-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
             title="Duplicate Page"
           >
             <Copy className="w-4 h-4" />
@@ -189,7 +192,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
               e.stopPropagation();
               onDelete(displayIndex);
             }}
-            className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
             title="Delete Page"
           >
             <Trash2 className="w-4 h-4" />
@@ -199,7 +202,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
 
       {/* Page Number Label Below Card */}
       <div className="mt-2.5 text-center">
-        <span className="text-xs font-semibold text-slate-700 tracking-tight">
+        <span className="text-xs font-semibold text-on-surface tracking-tight">
           {isMultiFile ? `${page.filePrefix}: Page ${displayIndex + 1}` : `Page ${displayIndex + 1}`}
         </span>
       </div>

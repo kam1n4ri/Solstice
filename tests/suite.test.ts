@@ -7,6 +7,12 @@ import { createDocxFromHtml } from '../src/shared/docx/docxConverter';
 import { findMatchesInDoc } from '../src/renderer/components/docs/docsSearchHelper';
 import { compareVersions, selectPlatformDownloadUrl } from '../src/renderer/lib/hub/updatesService';
 import { sortByNaturalFileName } from '../src/renderer/lib/pdf/pdfFileOrder';
+import {
+  baseToViewport,
+  viewportToBase,
+  rectBaseToViewport,
+} from '../src/renderer/components/pdf/annotations/pdfRotationGeometry';
+import { embedAnnotationsIntoPdf } from '../src/renderer/components/pdf/annotations/PdfAnnotationSaver';
 import { Schema } from '@tiptap/pm/model';
 
 export async function runAllTests(): Promise<void> {
@@ -117,6 +123,32 @@ export async function runAllTests(): Promise<void> {
     const mixedSorted = sortByNaturalFileName(mixedNums).map((x) => x.fileName);
     assert.deepEqual(mixedSorted, ['page1.jpg', 'page2.jpg', 'page10.jpg']);
     results.push('pdfFileOrder natural numeric sort');
+  }
+
+  // 7. PDF annotation rotation geometry + persisted rotation in embedAnnotationsIntoPdf
+  {
+    for (const rot of [0, 90, 180, 270] as const) {
+      const vp = baseToViewport(0.2, 0.3, rot);
+      const back = viewportToBase(vp.x, vp.y, rot);
+      assert.ok(Math.abs(back.x - 0.2) < 1e-9 && Math.abs(back.y - 0.3) < 1e-9, `Round-trip failed at ${rot}`);
+    }
+
+    const rotatedRect = rectBaseToViewport(
+      { xRatio: 0.1, yRatio: 0.2, widthRatio: 0.3, heightRatio: 0.1 },
+      90
+    );
+    assert.ok(Math.abs(rotatedRect.xRatio - 0.7) < 1e-9);
+    assert.ok(Math.abs(rotatedRect.yRatio - 0.1) < 1e-9);
+    assert.ok(Math.abs(rotatedRect.widthRatio - 0.1) < 1e-9);
+    assert.ok(Math.abs(rotatedRect.heightRatio - 0.3) < 1e-9);
+
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 300]);
+    const orig = await doc.save();
+    const out = await embedAnnotationsIntoPdf(orig, [], 90);
+    const reloaded = await PDFDocument.load(out);
+    assert.equal(reloaded.getPage(0).getRotation().angle, 90, 'Expected reader rotation to persist in saved PDF');
+    results.push('pdfRotationGeometry + PDF rotation persistence');
   }
 
   console.log(`Passed ${results.length} TypeScript unit test suites:`);

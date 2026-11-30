@@ -65,7 +65,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
   }, []);
 
   return (
-    <div className="flex-1 flex flex-col h-screen w-screen overflow-hidden bg-[#faf8f5] select-none">
+    <div className="flex-1 flex flex-col h-screen w-screen overflow-hidden bg-surface-container-low text-on-surface select-none font-sans">
       <WhiteboardHeader
         title={title}
         onTitleChange={(newTitle) => {
@@ -81,6 +81,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
       <WhiteboardCanvas
         title={title}
         initialSnapshot={initialBoard?.content}
+        initialParsedData={initialBoard?.initialData}
         templateId={initialBoard?.templateId}
         onApiReady={handleApiReady}
         onChange={handleCanvasChange}

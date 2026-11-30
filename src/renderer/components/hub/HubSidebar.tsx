@@ -3,29 +3,20 @@ import {
   Home,
   FolderOpen,
   RefreshCw,
-  FileText,
-  Palette,
   Layers,
   Settings,
 } from 'lucide-react';
-import { ToolCategory } from '@shared/types';
 import { cn } from '@/lib/utils';
 
 export type HubViewId = 'apps' | 'files' | 'fonts' | 'updates' | 'settings';
 
 interface HubSidebarProps {
-  currentCategory: ToolCategory;
-  onSelectCategory: (cat: ToolCategory) => void;
-  activeCountsByCategory: Record<ToolCategory, number>;
   activeView: HubViewId;
   onSelectView: (view: HubViewId) => void;
   hasUnseenUpdate?: boolean;
 }
 
 export const HubSidebar: React.FC<HubSidebarProps> = ({
-  currentCategory,
-  onSelectCategory,
-  activeCountsByCategory,
   activeView,
   onSelectView,
   hasUnseenUpdate = false,
@@ -49,13 +40,10 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         <nav className="space-y-1">
           <button
             type="button"
-            onClick={() => {
-              onSelectView('apps');
-              onSelectCategory('all');
-            }}
+            onClick={() => onSelectView('apps')}
             className={cn(
               'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-              activeView === 'apps' && currentCategory === 'all' ? activeItemCls : inactiveItemCls
+              activeView === 'apps' ? activeItemCls : inactiveItemCls
             )}
           >
             <Home className="h-4 w-4 shrink-0" />
@@ -86,56 +74,6 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
             <span>Library</span>
           </button>
         </nav>
-
-        {/* Categories */}
-        <div className="space-y-1">
-          <div className="px-3 pb-1 text-[10px] text-outline tracking-wider uppercase font-semibold">
-            Categories
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              onSelectView('apps');
-              onSelectCategory('productivity');
-            }}
-            className={cn(
-              'w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-              activeView === 'apps' && currentCategory === 'productivity' ? activeItemCls : inactiveItemCls
-            )}
-          >
-            <div className="flex items-center gap-2.5">
-              <FileText className="h-4 w-4 shrink-0" />
-              <span>Productivity</span>
-            </div>
-            {activeCountsByCategory.productivity > 0 && (
-              <span className="text-[10px] bg-blue-50/80 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full font-mono">
-                {activeCountsByCategory.productivity}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onSelectView('apps');
-              onSelectCategory('media');
-            }}
-            className={cn(
-              'w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-              activeView === 'apps' && currentCategory === 'media' ? activeItemCls : inactiveItemCls
-            )}
-          >
-            <div className="flex items-center gap-2.5">
-              <Palette className="h-4 w-4 shrink-0" />
-              <span>Media &amp; Canvas</span>
-            </div>
-            {activeCountsByCategory.media > 0 && (
-              <span className="text-[10px] bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-1.5 py-0.5 rounded-full font-mono">
-                {activeCountsByCategory.media}
-              </span>
-            )}
-          </button>
-        </div>
       </div>
 
       {/* Bottom Utility Links: Updates & Settings */}

@@ -181,13 +181,13 @@ export const PdfToImagesView: React.FC<PdfToImagesViewProps> = ({
         <div className="flex-1 flex flex-col items-center justify-center p-8">
           <div
             onClick={handleSelectPdf}
-            className="w-full max-w-2xl border-2 border-dashed border-stone-300/80 bg-white/70 hover:border-rose-300 hover:bg-rose-50/20 rounded-3xl p-12 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200"
+            className="w-full max-w-2xl border-2 border-dashed border-outline-variant/40 bg-surface-container-lowest/80 hover:border-rose-300/70 dark:hover:border-rose-700/60 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 rounded-3xl p-12 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200"
           >
-            <div className="w-16 h-16 rounded-3xl bg-rose-50/80 border border-rose-100 text-rose-500 flex items-center justify-center mb-4 shadow-2xs">
+            <div className="w-16 h-16 rounded-3xl bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-4">
               <FileText className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-stone-800">Select PDF to Convert to Images</h3>
-            <p className="text-xs text-stone-500 mt-1.5 max-w-md">
+            <h3 className="text-lg font-bold text-on-surface">Select PDF to Convert to Images</h3>
+            <p className="text-xs text-on-surface-variant mt-1.5 max-w-md">
               Extract every document page into crisp, high-DPI PNG or JPG graphics.
             </p>
             <button
@@ -196,9 +196,9 @@ export const PdfToImagesView: React.FC<PdfToImagesViewProps> = ({
                 e.stopPropagation();
                 handleSelectPdf();
               }}
-              className="mt-6 px-6 py-2.5 rounded-2xl bg-rose-50/90 border border-rose-200/80 hover:bg-rose-100/80 text-rose-700 font-semibold text-xs tracking-wide shadow-2xs transition-all flex items-center gap-2 cursor-pointer"
+              className="mt-6 px-6 py-2.5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/45 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 font-semibold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-rose-600" />
+              <Plus className="w-4 h-4" />
               <span>Select PDF File</span>
             </button>
           </div>

@@ -31,69 +31,73 @@ export const PdfHomeView: React.FC<PdfHomeViewProps> = ({
   } = usePdfHome({ onDocumentSelected, disableFileDrop });
 
   return (
-    <div className="flex h-screen w-screen bg-[#f8fafc] dark:bg-surface text-slate-800 dark:text-on-surface select-none overflow-hidden font-sans animate-in fade-in duration-150 selection:bg-rose-100 selection:text-rose-900">
+    <div className="flex h-screen w-screen bg-surface-container-low text-on-surface select-none overflow-hidden font-sans animate-in fade-in duration-150">
       <PdfHomeSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar bg-white dark:bg-surface">
-        <main className="flex-1 max-w-5xl w-full mx-auto px-8 pb-16 flex flex-col">
-          <PdfHomeHeader
-            activeTab={activeTab}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-          />
+      <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
+        <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-y-auto custom-scrollbar">
+          <main className="flex-1 max-w-5xl w-full mx-auto px-7 pb-12 flex flex-col">
+            <PdfHomeHeader
+              activeTab={activeTab}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+            />
 
-          {errorMessage && (
-            <div className="mb-4 px-4 py-2.5 rounded-xl bg-rose-50/70 border border-rose-200/70 text-rose-700/90 text-xs flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-500/80" />
-                <span className="truncate">{errorMessage}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setErrorMessage(null)}
-                className="p-0.5 rounded-md hover:bg-rose-100/70 text-rose-500/80 cursor-pointer shrink-0"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
-          {activeTab === 'home' ? (
-            <>
-              <PdfDropHero
-                onOpenFile={handleOpenFile}
-                onCreateBlank={handleCreateBlank}
-                onDropFiles={handleDropFiles}
-                isOpening={isOpening}
-              />
-
-              <PdfToolsStrip
-                onOpenTool={onOpenTool}
-                onOpenAllTools={() => setActiveTab('tools')}
-              />
-
-              {isLoading ? (
-                <div className="flex items-center justify-center p-16 text-xs text-slate-400 font-medium">
-                  Loading recent documents...
+            {errorMessage && (
+              <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{errorMessage}</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setErrorMessage(null)}
+                  className="p-0.5 rounded-md hover:bg-rose-100/70 dark:hover:bg-rose-900/40 cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            <div key={activeTab} className="animate-view-enter flex-1 flex flex-col">
+              {activeTab === 'home' ? (
+                <>
+                  <PdfDropHero
+                    onOpenFile={handleOpenFile}
+                    onCreateBlank={handleCreateBlank}
+                    onDropFiles={handleDropFiles}
+                    isOpening={isOpening}
+                  />
+
+                  <PdfToolsStrip
+                    onOpenTool={onOpenTool}
+                    onOpenAllTools={() => setActiveTab('tools')}
+                  />
+
+                  {isLoading ? (
+                    <div className="flex items-center justify-center p-14 text-xs text-outline font-medium">
+                      Loading recent documents...
+                    </div>
+                  ) : (
+                    <PdfRecentList
+                      items={recentItems}
+                      searchQuery={searchQuery}
+                      onOpenItem={handleOpenItem}
+                      onToggleStar={handleToggleStar}
+                      onRevealFolder={handleRevealFolder}
+                      onDeleteItem={handleDeleteItem}
+                    />
+                  )}
+                </>
               ) : (
-                <PdfRecentList
-                  items={recentItems}
+                <PdfAllToolsView
                   searchQuery={searchQuery}
-                  onOpenItem={handleOpenItem}
-                  onToggleStar={handleToggleStar}
-                  onRevealFolder={handleRevealFolder}
-                  onDeleteItem={handleDeleteItem}
+                  onOpenTool={onOpenTool}
                 />
               )}
-            </>
-          ) : (
-            <PdfAllToolsView
-              searchQuery={searchQuery}
-              onOpenTool={onOpenTool}
-            />
-          )}
-        </main>
+            </div>
+          </main>
+        </div>
       </div>
 
       <PdfDeleteConfirmModal

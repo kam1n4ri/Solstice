@@ -87,26 +87,26 @@ export const PdfToolOptionsPopover: React.FC<PdfToolOptionsPopoverProps> = ({
       onMouseDown={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
-      className={`pointer-events-auto absolute top-full mt-2 left-1/2 -translate-x-1/2 w-64 bg-white/95 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-[0_12px_36px_rgba(44,38,30,0.14)] p-3 text-xs select-none z-50 font-sans ${
+      className={`pointer-events-auto absolute top-full mt-2 left-1/2 -translate-x-1/2 w-64 bg-surface-container-lowest/95 backdrop-blur-md rounded-2xl border border-outline-variant/30 shadow-[0_12px_36px_rgba(0,0,0,0.16)] p-3 text-xs select-none z-50 font-sans ${
         isExiting
           ? 'opacity-0 scale-95 -translate-y-1.5 transition-all duration-140 ease-in pointer-events-none'
           : 'animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-150'
       }`}
     >
       {/* Upward Hugging Caret */}
-      <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-t border-l border-stone-200/90 rotate-45 rounded-tl-[2px]" />
+      <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-surface-container-lowest border-t border-l border-outline-variant/30 rotate-45 rounded-tl-[2px]" />
 
       {/* Popover Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-stone-100">
-        <div className="flex items-center gap-1.5 text-slate-700 font-semibold text-[11px]">
+      <div className="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+        <div className="flex items-center gap-1.5 text-on-surface font-semibold text-[11px]">
           {tool === 'pen' ? (
             <>
-              <PenTool className="w-3.5 h-3.5 text-rose-600" />
+              <PenTool className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
               <span>Pen Settings</span>
             </>
           ) : (
             <>
-              <Highlighter className="w-3.5 h-3.5 text-amber-600" />
+              <Highlighter className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>Highlighter Settings</span>
             </>
           )}
@@ -115,7 +115,7 @@ export const PdfToolOptionsPopover: React.FC<PdfToolOptionsPopoverProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          className="p-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer"
           title="Close (Esc)"
         >
           <X className="w-3.5 h-3.5" />

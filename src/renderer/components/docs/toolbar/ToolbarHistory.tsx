@@ -100,10 +100,10 @@ export const ToolbarHistory: React.FC<ToolbarHistoryProps> = ({
         type="button"
         onClick={onSearchMenus}
         title="Find and replace in document (Ctrl+F)"
-        className="flex items-center gap-1 px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors text-xs cursor-pointer"
+        className="flex items-center gap-1 px-2 py-1 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors text-xs cursor-pointer"
       >
-        <Search className="h-3.5 w-3.5 text-slate-500" />
-        <span className="hidden xl:inline text-slate-600 text-[11px] font-medium">Find</span>
+        <Search className="h-3.5 w-3.5 text-outline" />
+        <span className="hidden xl:inline text-on-surface-variant text-[11px] font-medium">Find</span>
       </button>
 
       {/* Undo & Redo */}
@@ -112,7 +112,7 @@ export const ToolbarHistory: React.FC<ToolbarHistoryProps> = ({
         onClick={() => editor?.chain().focus().undo().run()}
         disabled={!isEditable || !editor?.can().undo()}
         title="Undo (Ctrl+Z)"
-        className="p-1.5 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-200/60 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+        className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
       >
         <Undo2 className="h-3.5 w-3.5" />
       </button>
@@ -121,7 +121,7 @@ export const ToolbarHistory: React.FC<ToolbarHistoryProps> = ({
         onClick={() => editor?.chain().focus().redo().run()}
         disabled={!isEditable || !editor?.can().redo()}
         title="Redo (Ctrl+Y)"
-        className="p-1.5 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-200/60 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+        className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
       >
         <Redo2 className="h-3.5 w-3.5" />
       </button>
@@ -131,7 +131,7 @@ export const ToolbarHistory: React.FC<ToolbarHistoryProps> = ({
         type="button"
         onClick={onPrint || (() => window.print())}
         title="Print (Ctrl+P)"
-        className="p-1.5 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
+        className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
       >
         <Printer className="h-3.5 w-3.5" />
       </button>
@@ -143,10 +143,10 @@ export const ToolbarHistory: React.FC<ToolbarHistoryProps> = ({
         disabled={!isEditable}
         title={paintStyles ? 'Paint format active (select text to apply)' : 'Paint format'}
         className={cn(
-          'p-1.5 rounded-full transition-colors disabled:opacity-30 disabled:pointer-events-none',
+          'p-1.5 rounded-full transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer',
           paintStyles
-            ? 'bg-blue-50/90 text-blue-700/90 ring-1 ring-blue-200/60'
-            : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
+            ? 'bg-blue-50/90 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300 ring-1 ring-blue-200/60 dark:ring-blue-800/50'
+            : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
         )}
       >
         <PaintRoller className="h-3.5 w-3.5" />

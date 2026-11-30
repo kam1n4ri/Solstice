@@ -43,11 +43,11 @@ export const DocsPageSheetsBackground: React.FC<DocsPageSheetsBackgroundProps> =
               }}
               className="absolute left-0 right-0 flex items-center justify-between px-6 z-10 pointer-events-none select-none"
             >
-              <div className="h-px flex-1 border-b border-dashed border-slate-300/80 mr-3" />
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-100/90 border border-slate-200 text-[10px] font-medium text-slate-500 font-sans shadow-2xs">
+              <div className="h-px flex-1 border-b border-dashed border-outline-variant/40 mr-3" />
+              <span className="px-2.5 py-0.5 rounded-full bg-surface-container-lowest/90 border border-outline-variant/30 text-[10px] font-medium text-outline font-sans shadow-2xs">
                 Page {i + 2} of {pageCount}
               </span>
-              <div className="h-px flex-1 border-b border-dashed border-slate-300/80 ml-3" />
+              <div className="h-px flex-1 border-b border-dashed border-outline-variant/40 ml-3" />
             </div>
           )}
         </div>

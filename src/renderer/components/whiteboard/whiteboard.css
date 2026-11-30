@@ -244,3 +244,9 @@ a[href*="discord.gg"] {
   color: #92400e !important;
 }
 
+/* Keep centered Welcome Screen aligned without Excalidraw's extra top offset */
+.excalidraw .welcome-screen-center {
+  margin-top: 0 !important;
+  gap: 0.75rem !important;
+}
+

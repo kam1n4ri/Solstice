@@ -1,0 +1,117 @@
+/* =========================================================================
+   Solstice Whiteboard — Quiet Studio Dark Mode Overrides
+   ========================================================================= */
+
+.dark .excalidraw .App-toolbar,
+.excalidraw.theme--dark .App-toolbar {
+  background-color: rgba(22, 27, 34, 0.94) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+.dark .excalidraw .island,
+.excalidraw.theme--dark .island {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .excalidraw .context-menu,
+.excalidraw.theme--dark .context-menu,
+.dark .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-container,
+.excalidraw.theme--dark .App-toolbar__extra-tools-dropdown .dropdown-menu-container,
+.dark .excalidraw .dropdown-menu .dropdown-menu-container,
+.excalidraw.theme--dark .dropdown-menu .dropdown-menu-container,
+.dark .excalidraw .layer-ui__library .dropdown-menu .dropdown-menu-container {
+  background-color: rgba(22, 27, 34, 0.96) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+.dark .excalidraw .context-menu button.context-menu-item,
+.excalidraw.theme--dark .context-menu button.context-menu-item,
+.dark .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item,
+.excalidraw.theme--dark .App-toolbar__extra-tools-dropdown .dropdown-menu-item,
+.dark .excalidraw .dropdown-menu .dropdown-menu-item,
+.excalidraw.theme--dark .dropdown-menu .dropdown-menu-item,
+.dark .excalidraw .layer-ui__library .dropdown-menu .dropdown-menu-item {
+  color: #cbd5e1 !important;
+}
+
+.dark .excalidraw .context-menu button.context-menu-item:hover,
+.dark .excalidraw .context-menu button.context-menu-item:focus,
+.excalidraw.theme--dark .context-menu button.context-menu-item:hover,
+.excalidraw.theme--dark .context-menu button.context-menu-item:focus,
+.dark .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item:hover,
+.excalidraw.theme--dark .App-toolbar__extra-tools-dropdown .dropdown-menu-item:hover,
+.dark .excalidraw .dropdown-menu .dropdown-menu-item:hover,
+.excalidraw.theme--dark .dropdown-menu .dropdown-menu-item:hover,
+.dark .excalidraw .layer-ui__library .dropdown-menu .dropdown-menu-item:hover {
+  background-color: rgba(51, 65, 85, 0.55) !important;
+  color: #f8fafc !important;
+}
+
+.dark .excalidraw .context-menu hr.context-menu-item-separator,
+.excalidraw.theme--dark .context-menu hr.context-menu-item-separator {
+  background-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.dark .excalidraw .context-menu button.context-menu-item:hover.dangerous,
+.dark .excalidraw .context-menu button.context-menu-item:focus.dangerous,
+.excalidraw.theme--dark .context-menu button.context-menu-item:hover.dangerous,
+.excalidraw.theme--dark .context-menu button.context-menu-item:focus.dangerous {
+  background-color: rgba(136, 19, 55, 0.4) !important;
+  color: #fda4af !important;
+}
+
+.dark .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item--selected,
+.dark .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item[aria-selected="true"],
+.dark .excalidraw .App-toolbar__extra-tools-trigger--selected,
+.excalidraw.theme--dark .App-toolbar__extra-tools-trigger--selected,
+.dark .excalidraw .sidebar-trigger.active,
+.excalidraw.theme--dark .sidebar-trigger.active {
+  background-color: rgba(120, 53, 15, 0.45) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+}
+
+.dark .excalidraw .sidebar-trigger,
+.excalidraw.theme--dark .sidebar-trigger {
+  background-color: rgba(22, 27, 34, 0.94) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  color: #cbd5e1 !important;
+}
+
+.dark .excalidraw .sidebar-trigger:hover,
+.excalidraw.theme--dark .sidebar-trigger:hover {
+  background-color: rgba(51, 65, 85, 0.55) !important;
+  color: #f8fafc !important;
+}
+
+.dark .excalidraw .sidebar,
+.excalidraw.theme--dark .sidebar,
+.dark .excalidraw .sidebar__header,
+.excalidraw.theme--dark .sidebar__header,
+.dark .excalidraw .library-menu-items-container,
+.excalidraw.theme--dark .library-menu-items-container,
+.dark .excalidraw .library-menu-control-buttons,
+.excalidraw.theme--dark .library-menu-control-buttons {
+  background-color: #161b22 !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+.dark .excalidraw .sidebar__header h2,
+.excalidraw.theme--dark .sidebar__header h2,
+.dark .excalidraw .sidebar__header .sidebar__header__label,
+.dark .excalidraw .library-menu-items-container__header,
+.dark .excalidraw .library-menu-items__no-items__label {
+  color: #f1f5f9 !important;
+}
+
+.dark .excalidraw .library-unit,
+.dark .excalidraw .library-menu-control-buttons button,
+.dark .excalidraw .library-menu-control-buttons .dropdown-menu-button,
+.excalidraw.theme--dark .library-unit {
+  background-color: #1c2128 !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  color: #cbd5e1 !important;
+}

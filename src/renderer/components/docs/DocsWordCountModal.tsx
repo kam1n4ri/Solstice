@@ -72,23 +72,26 @@ export const DocsWordCountModal: React.FC<DocsWordCountModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 animate-in fade-in duration-150">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px] animate-in fade-in duration-150"
+    >
       <div
-        className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl text-slate-800 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-sm rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-2xl text-on-surface animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-3 border-b border-outline-variant/15">
           <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center shadow-xs">
+            <div className="h-7 w-7 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40 flex items-center justify-center shadow-xs">
               <FileText className="h-4 w-4" />
             </div>
-            <h3 className="text-sm font-semibold text-slate-900">Word count</h3>
+            <h3 className="text-sm font-semibold text-on-surface">Word count</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors"
+            className="p-1 rounded-md hover:bg-surface-container text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -97,71 +100,71 @@ export const DocsWordCountModal: React.FC<DocsWordCountModalProps> = ({
         {/* Statistics Grid */}
         {hasSelection ? (
           <div className="py-4 space-y-2.5 font-mono text-xs">
-            <div className="grid grid-cols-3 text-[11px] font-sans font-medium text-slate-400 pb-1 border-b border-slate-100">
+            <div className="grid grid-cols-3 text-[11px] font-sans font-medium text-outline pb-1 border-b border-outline-variant/15">
               <span>Metric</span>
-              <span className="text-right text-blue-600 font-semibold">Selection</span>
-              <span className="text-right text-slate-700">Total</span>
+              <span className="text-right text-blue-600 dark:text-blue-400 font-semibold">Selection</span>
+              <span className="text-right text-on-surface-variant">Total</span>
             </div>
-            <div className="grid grid-cols-3 items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Words</span>
-              <span className="text-right font-semibold text-blue-600">{selectedWords.toLocaleString()}</span>
-              <span className="text-right font-semibold text-slate-900">{words.toLocaleString()}</span>
+            <div className="grid grid-cols-3 items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Words</span>
+              <span className="text-right font-semibold text-blue-600 dark:text-blue-400">{selectedWords.toLocaleString()}</span>
+              <span className="text-right font-semibold text-on-surface">{words.toLocaleString()}</span>
             </div>
-            <div className="grid grid-cols-3 items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Characters</span>
-              <span className="text-right font-semibold text-blue-600">{selectedCharacters.toLocaleString()}</span>
-              <span className="text-right font-semibold text-slate-900">{characters.toLocaleString()}</span>
+            <div className="grid grid-cols-3 items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Characters</span>
+              <span className="text-right font-semibold text-blue-600 dark:text-blue-400">{selectedCharacters.toLocaleString()}</span>
+              <span className="text-right font-semibold text-on-surface">{characters.toLocaleString()}</span>
             </div>
-            <div className="grid grid-cols-3 items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Excl. spaces</span>
-              <span className="text-right font-semibold text-blue-600">{selectedCharactersNoSpaces.toLocaleString()}</span>
-              <span className="text-right font-semibold text-slate-900">{charactersNoSpaces.toLocaleString()}</span>
+            <div className="grid grid-cols-3 items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Excl. spaces</span>
+              <span className="text-right font-semibold text-blue-600 dark:text-blue-400">{selectedCharactersNoSpaces.toLocaleString()}</span>
+              <span className="text-right font-semibold text-on-surface">{charactersNoSpaces.toLocaleString()}</span>
             </div>
-            <div className="grid grid-cols-3 items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Paragraphs</span>
-              <span className="text-right font-semibold text-blue-600">{selectedParagraphs.toLocaleString()}</span>
-              <span className="text-right font-semibold text-slate-900">{paragraphs.toLocaleString()}</span>
+            <div className="grid grid-cols-3 items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Paragraphs</span>
+              <span className="text-right font-semibold text-blue-600 dark:text-blue-400">{selectedParagraphs.toLocaleString()}</span>
+              <span className="text-right font-semibold text-on-surface">{paragraphs.toLocaleString()}</span>
             </div>
             <div className="flex justify-between items-center py-1">
-              <span className="text-slate-500 font-sans">Reading time</span>
-              <span className="font-semibold text-blue-600 text-sm">~{readingTime} min</span>
+              <span className="text-on-surface-variant font-sans">Reading time</span>
+              <span className="font-semibold text-blue-600 dark:text-blue-400 text-sm">~{readingTime} min</span>
             </div>
           </div>
         ) : (
           <div className="py-4 space-y-2.5 font-mono text-xs">
-            <div className="flex justify-between items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Words</span>
-              <span className="font-semibold text-slate-900 text-sm">{words.toLocaleString()}</span>
+            <div className="flex justify-between items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Words</span>
+              <span className="font-semibold text-on-surface text-sm">{words.toLocaleString()}</span>
             </div>
-            <div className="flex justify-between items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Characters</span>
-              <span className="font-semibold text-slate-900 text-sm">{characters.toLocaleString()}</span>
+            <div className="flex justify-between items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Characters</span>
+              <span className="font-semibold text-on-surface text-sm">{characters.toLocaleString()}</span>
             </div>
-            <div className="flex justify-between items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Characters (excluding spaces)</span>
-              <span className="font-semibold text-slate-900 text-sm">
+            <div className="flex justify-between items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Characters (excluding spaces)</span>
+              <span className="font-semibold text-on-surface text-sm">
                 {charactersNoSpaces.toLocaleString()}
               </span>
             </div>
-            <div className="flex justify-between items-center py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-sans">Paragraphs</span>
-              <span className="font-semibold text-slate-900 text-sm">{paragraphs.toLocaleString()}</span>
+            <div className="flex justify-between items-center py-1 border-b border-outline-variant/15">
+              <span className="text-on-surface-variant font-sans">Paragraphs</span>
+              <span className="font-semibold text-on-surface text-sm">{paragraphs.toLocaleString()}</span>
             </div>
             <div className="flex justify-between items-center py-1">
-              <span className="text-slate-500 font-sans">Reading time</span>
-              <span className="font-semibold text-blue-600 text-sm">~{readingTime} min</span>
+              <span className="text-on-surface-variant font-sans">Reading time</span>
+              <span className="font-semibold text-blue-600 dark:text-blue-400 text-sm">~{readingTime} min</span>
             </div>
           </div>
         )}
 
         {/* Live Pill Toggle & Actions */}
-        <div className="pt-3 border-t border-slate-100 flex flex-col gap-4">
-          <label className="flex items-center gap-2.5 text-xs text-slate-600 cursor-pointer select-none">
+        <div className="pt-3 border-t border-outline-variant/15 flex flex-col gap-4">
+          <label className="flex items-center gap-2.5 text-xs text-on-surface-variant cursor-pointer select-none">
             <input
               type="checkbox"
               checked={showLiveWordCount}
               onChange={(e) => onToggleLiveWordCount(e.target.checked)}
-              className="rounded border-slate-300 text-blue-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
+              className="rounded border-outline-variant text-blue-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
             />
             <span>Display word count in footer</span>
           </label>
@@ -170,7 +173,7 @@ export const DocsWordCountModal: React.FC<DocsWordCountModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-lg text-xs font-medium bg-blue-50/80 hover:bg-blue-100/80 text-blue-700/90 border border-blue-200/80 transition-colors shadow-none"
+              className="px-4 py-1.5 rounded-full text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 transition-colors cursor-pointer"
             >
               Close
             </button>

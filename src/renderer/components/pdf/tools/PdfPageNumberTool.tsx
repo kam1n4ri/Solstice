@@ -172,39 +172,39 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#fafafa] flex flex-col select-none">
+    <div className="fixed inset-0 z-50 bg-surface-container-low flex flex-col select-none">
       {/* Top Header */}
-      <header className="h-14 border-b border-stone-200/80 bg-white/95 backdrop-blur-md px-6 flex items-center justify-between flex-shrink-0">
+      <header className="h-14 border-b border-outline-variant/20 bg-surface-container-lowest/95 backdrop-blur-md px-6 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
             title="Back to Tools"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-rose-50/90 border border-rose-200/70 text-rose-700 flex items-center justify-center shadow-2xs">
-              <Hash className="w-4 h-4 text-rose-600" />
+            <div className="w-8 h-8 rounded-xl bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center">
+              <Hash className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-800 leading-tight">Page Numbers</h2>
-              <p className="text-[10px] text-slate-400">Standardized header or footer page stamps</p>
+              <h2 className="text-sm font-bold text-on-surface leading-tight">Page Numbers</h2>
+              <p className="text-[10px] text-on-surface-variant">Standardized header or footer page stamps</p>
             </div>
           </div>
         </div>
 
         {fileData && (
           <div className="flex items-center gap-2.5">
-            <div className="px-3 py-1 rounded-xl bg-stone-50 border border-stone-200/80 text-xs text-stone-700 font-medium flex items-center gap-2">
+            <div className="px-3 py-1 rounded-xl bg-surface-container border border-outline-variant/25 text-xs text-on-surface font-medium flex items-center gap-2">
               <span className="truncate max-w-[200px]">{fileName}</span>
-              {totalPages > 0 && <span className="text-stone-400 font-mono text-[11px]">({totalPages}p)</span>}
+              {totalPages > 0 && <span className="text-on-surface-variant font-mono text-[11px]">({totalPages}p)</span>}
             </div>
             <button
               onClick={handleSelectFile}
-              className="px-2.5 py-1 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-xl border border-outline-variant/30 hover:bg-surface-container text-xs font-medium text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <FolderOpen className="w-3.5 h-3.5 text-stone-500" />
+              <FolderOpen className="w-3.5 h-3.5" />
               <span>Change PDF</span>
             </button>
           </div>
@@ -232,28 +232,28 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
           </div>
 
           {/* Sticky Bottom Action Bar */}
-          <footer className="h-16 border-t border-stone-200/80 bg-white/95 px-6 flex items-center justify-between flex-shrink-0">
-            <div className="flex items-center gap-2 text-xs text-stone-500">
-              <span className="font-semibold text-stone-700 capitalize">{options.position.replace('-', ' ')}</span>
+          <footer className="h-16 border-t border-outline-variant/20 bg-surface-container-lowest/95 backdrop-blur-md px-6 flex items-center justify-between flex-shrink-0">
+            <div className="flex items-center gap-2 text-xs text-on-surface-variant">
+              <span className="font-semibold text-on-surface capitalize">{options.position.replace('-', ' ')}</span>
               <span>•</span>
-              <span className="font-mono text-stone-600 font-medium">{options.format}</span>
+              <span className="font-mono font-medium">{options.format}</span>
               <span>•</span>
-              <span className="text-stone-500">{options.fontSize}pt {options.fontFamily}</span>
+              <span>{options.fontSize}pt {options.fontFamily}</span>
             </div>
 
             <div className="flex items-center gap-3">
-              {error && <span className="text-xs text-rose-600 mr-2">{error}</span>}
+              {error && <span className="text-xs text-rose-600 dark:text-rose-400 mr-2">{error}</span>}
               <input
                 type="text"
                 value={outputName}
                 onChange={(e) => setOutputName(e.target.value)}
-                className="w-48 px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs text-slate-800 font-mono focus:outline-none focus:border-rose-300"
+                className="w-48 px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface font-mono focus:outline-none focus:border-rose-300/70"
                 placeholder="Output file name"
               />
               <button
                 onClick={handleApplyPageNumbers}
                 disabled={isProcessing}
-                className="px-5 py-2 rounded-xl bg-[#ffd8e4] hover:bg-[#f6cad7] text-[#3b0918] font-bold text-xs tracking-wide shadow-2xs transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-rose-50/90 dark:bg-rose-950/45 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 border border-rose-200/70 dark:border-rose-800/50 font-semibold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Hash className="w-3.5 h-3.5" />}
                 <span>{isProcessing ? 'Adding Numbers...' : 'Add Page Numbers'}</span>

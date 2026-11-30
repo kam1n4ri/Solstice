@@ -7,7 +7,8 @@ interface UsePdfFileOpsProps {
   initialFileName: string;
   documentData: Uint8Array;
   annotations: PdfAnnotation[];
-  exportDocumentWithAnnotations: (baseData: Uint8Array) => Promise<Uint8Array>;
+  rotation?: number;
+  exportDocumentWithAnnotations: (baseData: Uint8Array, rotationDelta?: number) => Promise<Uint8Array>;
 }
 
 export function usePdfFileOps({
@@ -15,6 +16,7 @@ export function usePdfFileOps({
   initialFileName,
   documentData,
   annotations,
+  rotation = 0,
   exportDocumentWithAnnotations,
 }: UsePdfFileOpsProps) {
   const [filePath, setFilePath] = useState<string | null>(initialFilePath);
@@ -39,6 +41,10 @@ export function usePdfFileOps({
 
   const documentDataRef = useRef(documentData);
   documentDataRef.current = documentData;
+
+  const rotationRef = useRef(rotation);
+  rotationRef.current = rotation;
+  const prevRotationRef = useRef(rotation);
 
   // Directly renames the working copy file on disk and in recents store
   const performRename = useCallback(
@@ -99,13 +105,25 @@ export function usePdfFileOps({
     try {
       setStatusText('Saving...');
 
-      const targetTitle = currentTitleRef.current.trim() || 'Untitled';
-      const oldPath = currentFilePathRef.current;
+      const targetTitle = currentTitleRef.current.replace(/\.pdf$/i, '').trim() || 'Untitled';
+      let oldPath = currentFilePathRef.current;
+
+      // Keep the disk filename in sync whenever the title changed before flushing (e.g. clicking Back)
+      if (oldPath) {
+        const diskBase = oldPath.split(/[/\\]/).pop()?.replace(/\.pdf$/i, '');
+        if (diskBase !== targetTitle) {
+          const renamed = await performRename(targetTitle);
+          if (renamed.success && renamed.newPath) {
+            oldPath = renamed.newPath;
+          }
+        }
+      }
+
       const targetPath = oldPath || undefined;
       const targetName = `${targetTitle}.pdf`;
 
-      // Embed any vector marks, highlights directly into PDF binary
-      const finalBytes = await exportFnRef.current(documentDataRef.current);
+      // Embed vector marks, highlights, and reader rotation directly into PDF binary
+      const finalBytes = await exportFnRef.current(documentDataRef.current, rotationRef.current);
 
       // Pass native Uint8Array buffer directly (zero-copy in Electron IPC)
       const res = await window.solsticeAPI.pdfSaveFile({
@@ -195,6 +213,13 @@ export function usePdfFileOps({
     scheduleAutoSave();
   }, [annotations, scheduleAutoSave]);
 
+  // Schedule auto-save when reader rotation changes
+  useEffect(() => {
+    if (prevRotationRef.current === rotation) return;
+    prevRotationRef.current = rotation;
+    scheduleAutoSave();
+  }, [rotation, scheduleAutoSave]);
+
   // Flush on unmount ONLY (empty dependency array prevents premature flushing on every render)
   useEffect(() => {
     return () => {
@@ -214,8 +239,8 @@ export function usePdfFileOps({
     if (!window.solsticeAPI?.pdfExportFile) return;
     try {
       setStatusText('Exporting...');
-      const finalBytes = await exportFnRef.current(documentDataRef.current);
-      const defaultName = `${currentTitleRef.current.trim() || 'Document'}.pdf`;
+      const finalBytes = await exportFnRef.current(documentDataRef.current, rotationRef.current);
+      const defaultName = `${currentTitleRef.current.replace(/\.pdf$/i, '').trim() || 'Document'}.pdf`;
       const res = await window.solsticeAPI.pdfExportFile({ data: finalBytes, defaultName });
       if (res.success && !res.canceled) {
         setStatusText('Exported successfully');

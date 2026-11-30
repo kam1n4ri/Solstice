@@ -94,10 +94,10 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
   if (options.type === 'image') {
     return (
       <div className="space-y-2">
-        <label className="text-xs font-semibold text-stone-700 block">Watermark Graphic</label>
+        <label className="text-xs font-semibold text-on-surface block">Watermark Graphic</label>
         {options.imageDataUrl ? (
-          <div className="p-2 rounded-xl border border-stone-200/80 bg-stone-50/50 flex items-center gap-3">
-            <div className="w-12 h-12 rounded-lg bg-white border border-stone-200/60 p-1 flex items-center justify-center overflow-hidden flex-shrink-0">
+          <div className="p-2 rounded-xl border border-outline-variant/25 bg-surface-container-low flex items-center gap-3">
+            <div className="w-12 h-12 rounded-lg bg-white border border-outline-variant/25 p-1 flex items-center justify-center overflow-hidden flex-shrink-0">
               <img
                 src={options.imageDataUrl}
                 alt="Watermark preview"
@@ -105,13 +105,13 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
               />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-stone-800 truncate">
+              <p className="text-xs font-medium text-on-surface truncate">
                 {options.imageFileName || 'Custom Image'}
               </p>
               <button
                 type="button"
                 onClick={handleSelectImageFile}
-                className="text-[11px] text-rose-600 hover:text-rose-700 font-medium cursor-pointer"
+                className="text-[11px] text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 font-medium cursor-pointer"
               >
                 Replace image
               </button>
@@ -126,7 +126,7 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
                   imageFileName: undefined,
                 }))
               }
-              className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+              className="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
               title="Remove image"
             >
               <X className="w-3.5 h-3.5" />
@@ -143,15 +143,15 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
             onDrop={handleDropImage}
             className={`border-2 border-dashed rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
               isDragOver
-                ? 'border-rose-300 bg-rose-50/40'
-                : 'border-stone-200/80 bg-stone-50/40 hover:border-rose-200 hover:bg-stone-50/80'
+                ? 'border-rose-300 bg-rose-50/40 dark:bg-rose-950/30'
+                : 'border-outline-variant/35 bg-surface-container-low/60 hover:border-rose-300/70 dark:hover:border-rose-700/60 hover:bg-surface-container-low'
             }`}
           >
-            <div className="w-8 h-8 rounded-xl bg-white border border-stone-200/60 text-stone-400 flex items-center justify-center mb-1.5 shadow-2xs">
-              <Upload className="w-4 h-4 text-stone-500" />
+            <div className="w-8 h-8 rounded-xl bg-surface-container-lowest border border-outline-variant/25 text-outline flex items-center justify-center mb-1.5">
+              <Upload className="w-4 h-4 text-on-surface-variant" />
             </div>
-            <span className="text-xs font-semibold text-stone-700">Choose custom image</span>
-            <span className="text-[10px] text-stone-400 mt-0.5">PNG, JPG, or WebP</span>
+            <span className="text-xs font-semibold text-on-surface">Choose custom image</span>
+            <span className="text-[10px] text-on-surface-variant mt-0.5">PNG, JPG, or WebP</span>
           </div>
         )}
       </div>
@@ -160,13 +160,13 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
 
   return (
     <div className="space-y-2">
-      <label className="text-xs font-semibold text-stone-700 block">Watermark Text</label>
+      <label className="text-xs font-semibold text-on-surface block">Watermark Text</label>
       <input
         type="text"
         value={options.text}
         onChange={(e) => onChangeOptions((prev) => ({ ...prev, text: e.target.value }))}
         placeholder="e.g. CONFIDENTIAL"
-        className="w-full px-3 py-1.5 rounded-xl border border-stone-200/90 bg-white text-xs font-semibold text-stone-800 focus:outline-none focus:border-rose-300 transition-colors"
+        className="w-full px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs font-semibold text-on-surface focus:outline-none focus:border-rose-300/70 transition-colors"
       />
 
       {/* Quick Pale Preset Buttons */}
@@ -180,8 +180,8 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
               onClick={() => onChangeOptions((prev) => ({ ...prev, text: preset }))}
               className={`px-2 py-0.5 rounded-lg text-[10px] font-medium border transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-rose-50 border-rose-200/80 text-rose-700 font-semibold shadow-2xs'
-                  : 'bg-stone-50/80 hover:bg-stone-100 border-stone-200/50 text-stone-600'
+                  ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-200/80 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 font-semibold'
+                  : 'bg-surface-container-low hover:bg-surface-container border-outline-variant/25 text-on-surface-variant'
               }`}
             >
               {preset}

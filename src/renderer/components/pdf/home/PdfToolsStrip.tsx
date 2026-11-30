@@ -15,79 +15,51 @@ interface PdfToolsStripProps {
   onOpenAllTools: () => void;
 }
 
+const STRIP_TOOLS = [
+  { id: 'merge', name: 'Merge', icon: Layers },
+  { id: 'split', name: 'Split', icon: Scissors },
+  { id: 'organize', name: 'Organize', icon: Grid },
+  { id: 'convert', name: 'Convert', icon: ImageIcon },
+  { id: 'watermark', name: 'Watermark', icon: Stamp },
+  { id: 'page-numbers', name: 'Numbers', icon: Hash },
+  { id: 'security', name: 'Protect', icon: Shield },
+];
+
 export const PdfToolsStrip: React.FC<PdfToolsStripProps> = ({
   onOpenTool,
   onOpenAllTools,
 }) => {
-  const tools = [
-    {
-      id: 'merge',
-      name: 'Merge',
-      icon: Layers,
-    },
-    {
-      id: 'split',
-      name: 'Split',
-      icon: Scissors,
-    },
-    {
-      id: 'organize',
-      name: 'Organize',
-      icon: Grid,
-    },
-    {
-      id: 'convert',
-      name: 'Convert',
-      icon: ImageIcon,
-    },
-    {
-      id: 'watermark',
-      name: 'Watermark',
-      icon: Stamp,
-    },
-    {
-      id: 'page-numbers',
-      name: 'Numbers',
-      icon: Hash,
-    },
-    {
-      id: 'security',
-      name: 'Protect',
-      icon: Shield,
-    },
-  ];
-
   return (
     <section className="mb-8 select-none">
-      {/* Header: TOOLS on left, All tools on right */}
       <div className="flex items-center justify-between mb-3 px-1">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
           Tools
         </h2>
         <button
+          type="button"
           onClick={onOpenAllTools}
-          className="text-xs font-medium text-slate-400 hover:text-slate-700 flex items-center gap-1 transition-colors cursor-pointer group"
+          className="text-xs font-medium text-outline hover:text-on-surface flex items-center gap-1 transition-colors cursor-pointer group"
         >
           <span>All tools</span>
-          <ArrowRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
         </button>
       </div>
 
-      {/* Grid of Tool Cards matching reference image */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-        {tools.map((tool) => {
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        {STRIP_TOOLS.map((tool) => {
           const Icon = tool.icon;
           return (
             <button
               key={tool.id}
+              type="button"
               onClick={() => onOpenTool(tool.id)}
-              className="py-4 px-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all flex flex-col items-center justify-center gap-2.5 cursor-pointer group active:scale-[0.98]"
+              className="py-3.5 px-3 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_2px_rgba(15,23,42,0.02)] hover:border-rose-200/80 dark:hover:border-rose-800/50 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(15,23,42,0.05)] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group active:scale-[0.98]"
             >
-              <div className="w-9 h-9 rounded-xl bg-slate-100/90 border border-slate-200/80 text-slate-900 flex items-center justify-center transition-transform group-hover:scale-105 group-hover:bg-slate-200/60">
-                <Icon className="w-4 h-4 stroke-[2]" />
+              <div className="w-8 h-8 rounded-xl bg-rose-50/70 dark:bg-rose-950/35 border border-rose-200/45 dark:border-rose-800/40 text-rose-600/85 dark:text-rose-300 flex items-center justify-center transition-transform group-hover:scale-105">
+                <Icon className="w-4 h-4 stroke-[1.9]" />
               </div>
 
-              <span className="text-xs font-semibold text-slate-700 group-hover:text-slate-900 transition-colors text-center">
+              <span className="text-xs font-medium text-on-surface-variant group-hover:text-on-surface transition-colors text-center">
                 {tool.name}
               </span>
             </button>

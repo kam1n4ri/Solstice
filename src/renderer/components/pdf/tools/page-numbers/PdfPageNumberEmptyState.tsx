@@ -41,30 +41,30 @@ export const PdfPageNumberEmptyState: React.FC<PdfPageNumberEmptyStateProps> = (
         onDrop={handleDrop}
         className={`w-full max-w-xl p-10 rounded-3xl border-2 border-dashed transition-all flex flex-col items-center text-center ${
           isDragOver
-            ? 'border-rose-400 bg-rose-50/50 shadow-md scale-[1.01]'
-            : 'border-stone-300/80 hover:border-rose-300 bg-white/70 shadow-xs'
+            ? 'border-rose-400 bg-rose-50/50 dark:bg-rose-950/30 shadow-md scale-[1.01]'
+            : 'border-outline-variant/40 hover:border-rose-300/70 dark:hover:border-rose-700/60 bg-surface-container-lowest/80'
         }`}
       >
-        <div className="w-16 h-16 rounded-2xl bg-rose-50/90 border border-rose-200/80 text-rose-700 flex items-center justify-center mb-4 shadow-2xs">
+        <div className="w-16 h-16 rounded-2xl bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-4">
           <Hash className="w-8 h-8" />
         </div>
 
-        <h3 className="text-lg font-bold text-slate-800">Add Page Numbers to PDF</h3>
-        <p className="text-xs text-slate-500 max-w-sm mt-1.5 leading-relaxed">
+        <h3 className="text-lg font-bold text-on-surface">Add Page Numbers to PDF</h3>
+        <p className="text-xs text-on-surface-variant max-w-sm mt-1.5 leading-relaxed">
           Stamp customizable page numbers across headers or footers with real-time visual positioning, cover page skipping, and flexible formatting.
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
           <button
             onClick={onSelectFile}
-            className="px-6 py-2.5 rounded-xl bg-rose-50/90 border border-rose-200/80 hover:bg-rose-100/80 text-rose-800 font-semibold text-xs shadow-2xs transition-all flex items-center gap-2 cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/45 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 font-semibold text-xs transition-all flex items-center gap-2 cursor-pointer"
           >
-            <Upload className="w-4 h-4 text-rose-600" />
+            <Upload className="w-4 h-4" />
             <span>Choose PDF File</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-5">
+        <div className="flex items-center gap-2 text-[11px] text-on-surface-variant mt-5">
           <FileUp className="w-3.5 h-3.5" />
           <span>Or drag and drop your PDF anywhere here</span>
         </div>

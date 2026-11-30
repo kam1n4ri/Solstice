@@ -6,6 +6,11 @@ export interface PageDimensions {
   height: number;
 }
 
+export interface PdfPasswordPromptState {
+  required: boolean;
+  incorrect: boolean;
+}
+
 export interface PdfDocumentState {
   doc: PDFDocumentProxy | null;
   numPages: number;
@@ -13,6 +18,8 @@ export interface PdfDocumentState {
   defaultPageDimensions: PageDimensions;
   isLoading: boolean;
   error: string | null;
+  passwordPrompt: PdfPasswordPromptState;
+  submitPassword: (password: string) => void;
   getPage: (pageNumber: number) => Promise<PDFPageProxy>;
 }
 
@@ -23,9 +30,14 @@ export function usePdfDocument(data: Uint8Array | null): PdfDocumentState {
   const [defaultDims, setDefaultDims] = useState<PageDimensions>({ width: 595.28, height: 841.89 });
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [passwordPrompt, setPasswordPrompt] = useState<PdfPasswordPromptState>({
+    required: false,
+    incorrect: false,
+  });
 
   const pageCacheRef = useRef<Map<number, PDFPageProxy>>(new Map());
   const activeTaskRef = useRef<any>(null);
+  const passwordCallbackRef = useRef<((password: string) => void) | null>(null);
 
   useEffect(() => {
     if (!data || data.byteLength === 0) {
@@ -33,12 +45,15 @@ export function usePdfDocument(data: Uint8Array | null): PdfDocumentState {
       setNumPages(0);
       setOutline(null);
       setIsLoading(false);
+      setPasswordPrompt({ required: false, incorrect: false });
       return;
     }
 
     let isCancelled = false;
     setIsLoading(true);
     setError(null);
+    setPasswordPrompt({ required: false, incorrect: false });
+    passwordCallbackRef.current = null;
     pageCacheRef.current.clear();
 
     const loadDoc = async () => {
@@ -47,9 +62,18 @@ export function usePdfDocument(data: Uint8Array | null): PdfDocumentState {
         const bytes = data.slice();
         const loadingTask = pdfjsLib.getDocument({
           data: bytes,
-          cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',
+          cMapUrl: './pdfjs/cmaps/',
           cMapPacked: true,
         });
+        loadingTask.onPassword = (updatePassword: (pw: string) => void, reason: number) => {
+          if (isCancelled) return;
+          passwordCallbackRef.current = updatePassword;
+          setIsLoading(false);
+          setPasswordPrompt({
+            required: true,
+            incorrect: reason === 2,
+          });
+        };
         activeTaskRef.current = loadingTask;
 
         const loadedDoc = await loadingTask.promise;
@@ -57,6 +81,8 @@ export function usePdfDocument(data: Uint8Array | null): PdfDocumentState {
           loadedDoc.destroy();
           return;
         }
+        passwordCallbackRef.current = null;
+        setPasswordPrompt({ required: false, incorrect: false });
 
         // Fetch outline (TOC / bookmarks)
         let docOutline: any[] | null = null;
@@ -121,6 +147,13 @@ export function usePdfDocument(data: Uint8Array | null): PdfDocumentState {
     [doc]
   );
 
+  const submitPassword = useCallback((password: string) => {
+    if (!passwordCallbackRef.current) return;
+    setIsLoading(true);
+    setPasswordPrompt((prev) => ({ ...prev, incorrect: false }));
+    passwordCallbackRef.current(password);
+  }, []);
+
   return {
     doc,
     numPages,
@@ -128,6 +161,8 @@ export function usePdfDocument(data: Uint8Array | null): PdfDocumentState {
     defaultPageDimensions: defaultDims,
     isLoading,
     error,
+    passwordPrompt,
+    submitPassword,
     getPage,
   };
 }

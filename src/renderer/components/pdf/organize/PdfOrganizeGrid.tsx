@@ -105,7 +105,7 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
       : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-8';
 
   return (
-    <div className="flex-1 h-full flex flex-col overflow-hidden bg-[#fafbfc] relative select-none">
+    <div className="flex-1 h-full flex flex-col overflow-hidden bg-surface-container-low/70 relative select-none">
       <PdfOrganizeControls
         cardSize={cardSize}
         onCardSizeChange={setCardSize}
@@ -120,12 +120,12 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
       <div className="flex-1 overflow-y-auto p-6 sm:p-10 custom-scrollbar">
         {pages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-8">
-            <p className="text-sm font-semibold text-slate-700">All pages have been removed.</p>
-            <p className="text-xs text-slate-400 mt-1">Reset your pages or add another PDF file to continue.</p>
+            <p className="text-sm font-semibold text-on-surface">All pages have been removed.</p>
+            <p className="text-xs text-on-surface-variant mt-1">Reset your pages or add another PDF file to continue.</p>
             <button
               type="button"
               onClick={onResetOrder}
-              className="mt-4 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
+              className="mt-4 px-4 py-2 rounded-xl bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100/80 dark:hover:bg-rose-900/50 transition-colors cursor-pointer"
             >
               Reset Pages
             </button>

@@ -68,8 +68,8 @@ export function ToolbarDropdown<T extends string | number = string>({
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setIsOpen((prev) => !prev)}
         className={cn(
-          'flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-slate-700 hover:text-slate-900 transition-colors cursor-pointer select-none',
-          isOpen ? 'bg-slate-200/80 text-slate-900' : 'hover:bg-slate-200/60',
+          'flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer select-none',
+          isOpen ? 'bg-surface-container text-on-surface' : 'hover:bg-surface-container/70',
           triggerClass
         )}
       >
@@ -87,7 +87,7 @@ export function ToolbarDropdown<T extends string | number = string>({
       {isOpen && (
         <div
           className={cn(
-            'absolute top-full left-0 mt-1.5 p-1 bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-lg z-50 text-xs flex flex-col gap-0.5 animate-in fade-in duration-100 overflow-y-auto',
+            'absolute top-full left-0 mt-1.5 p-1 bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 rounded-xl shadow-lg z-50 text-xs flex flex-col gap-0.5 animate-in fade-in duration-100 overflow-y-auto text-on-surface',
             maxMenuHeight,
             menuClass || 'min-w-[140px]'
           )}
@@ -106,8 +106,8 @@ export function ToolbarDropdown<T extends string | number = string>({
                 className={cn(
                   'w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer',
                   isSelected
-                    ? 'bg-blue-50/80 text-blue-700/90 font-medium'
-                    : 'text-slate-700 hover:bg-slate-100/80'
+                    ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300 font-medium'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
                 )}
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -121,12 +121,12 @@ export function ToolbarDropdown<T extends string | number = string>({
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {opt.badge && (
-                    <span className="text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded font-normal">
+                    <span className="text-[10px] text-outline bg-surface-container px-1.5 py-0.5 rounded font-normal">
                       {opt.badge}
                     </span>
                   )}
                   {isSelected ? (
-                    <Check className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+                    <Check className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                   ) : (
                     <span className="w-3.5 h-3.5" />
                   )}

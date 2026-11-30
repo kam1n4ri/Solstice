@@ -116,21 +116,21 @@ export const PdfToolsDropdown: React.FC<PdfToolsDropdownProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-200/80 text-xs font-medium transition-colors cursor-pointer ${
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline-variant/25 text-xs font-medium transition-colors cursor-pointer ${
           isOpen
-            ? 'bg-stone-100 text-slate-900 shadow-2xs'
-            : 'bg-white/90 hover:bg-stone-100 text-slate-600 hover:text-slate-900 shadow-2xs'
+            ? 'bg-surface-container text-on-surface'
+            : 'bg-surface-container-lowest/90 hover:bg-surface-container text-on-surface-variant hover:text-on-surface'
         }`}
         title="PDF Tools & Operations"
       >
-        <Wrench className="w-3.5 h-3.5 text-slate-500" />
+        <Wrench className="w-3.5 h-3.5 text-outline" />
         <span className="hidden sm:inline">Tools</span>
-        <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3 h-3 text-outline transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-1.5 w-52 bg-white rounded-2xl shadow-xl border border-stone-200/90 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-3 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+        <div className="absolute right-0 mt-1.5 w-52 bg-surface-container-lowest/95 backdrop-blur-md rounded-2xl shadow-xl border border-outline-variant/30 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-3 py-1 text-[10px] font-semibold text-outline uppercase tracking-wider">
             PDF Operations
           </div>
           {toolItems.map((item) => {
@@ -140,9 +140,9 @@ export const PdfToolsDropdown: React.FC<PdfToolsDropdownProps> = ({
                 key={item.id}
                 type="button"
                 onClick={item.action}
-                className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:text-slate-900 hover:bg-stone-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 text-left text-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 flex items-center gap-2.5 transition-colors cursor-pointer"
               >
-                <div className="w-6 h-6 rounded-lg bg-stone-100 flex items-center justify-center text-slate-600 shrink-0">
+                <div className="w-6 h-6 rounded-lg bg-rose-50/75 dark:bg-rose-950/35 flex items-center justify-center text-rose-600/85 dark:text-rose-300 shrink-0">
                   <Icon className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">{item.name}</span>

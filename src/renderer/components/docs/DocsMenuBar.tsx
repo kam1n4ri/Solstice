@@ -52,10 +52,10 @@ export const DocsMenuBar: React.FC<DocsMenuBarProps> = (props) => {
                 }
               }}
               className={cn(
-                'px-1.5 py-0.5 rounded-sm text-xs transition-colors',
+                'px-2 py-0.5 rounded-md text-xs transition-colors cursor-pointer',
                 isOpen
-                  ? 'bg-slate-200/80 text-slate-900 font-medium'
-                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/50'
+                  ? 'bg-surface-container text-on-surface font-medium'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
               )}
             >
               {key}

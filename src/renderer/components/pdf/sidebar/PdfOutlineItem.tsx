@@ -43,7 +43,7 @@ export const PdfOutlineItem: React.FC<PdfOutlineItemProps> = ({
     <div className="flex flex-col text-xs select-none">
       <div
         style={{ paddingLeft: `${depth * 14 + 6}px` }}
-        className="flex items-center gap-1.5 py-1.5 pr-2 rounded-lg hover:bg-stone-100/90 text-slate-700 hover:text-slate-900 transition-colors cursor-pointer group"
+        className="flex items-center gap-1.5 py-1.5 pr-2 rounded-lg hover:bg-surface-container/70 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer group"
         onClick={handleClick}
       >
         {hasChildren ? (
@@ -52,7 +52,7 @@ export const PdfOutlineItem: React.FC<PdfOutlineItemProps> = ({
               e.stopPropagation();
               setIsOpen(!isOpen);
             }}
-            className="p-0.5 rounded hover:bg-stone-200/60 text-slate-400 group-hover:text-slate-600 transition-colors"
+            className="p-0.5 rounded hover:bg-surface-container text-on-surface-variant group-hover:text-on-surface transition-colors"
           >
             {isOpen ? (
               <ChevronDown className="w-3.5 h-3.5" />
@@ -61,7 +61,7 @@ export const PdfOutlineItem: React.FC<PdfOutlineItemProps> = ({
             )}
           </button>
         ) : (
-          <Bookmark className="w-3 h-3 text-slate-400 flex-shrink-0 ml-0.5" />
+          <Bookmark className="w-3 h-3 text-on-surface-variant flex-shrink-0 ml-0.5" />
         )}
 
         <span className="truncate font-medium text-[11px]" title={item.title}>

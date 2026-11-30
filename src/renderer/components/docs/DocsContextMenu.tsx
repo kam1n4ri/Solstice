@@ -98,7 +98,7 @@ export const DocsContextMenu: React.FC<DocsContextMenuProps> = ({
         left: coords ? `${coords.x}px` : `${position.x}px`,
         visibility: coords ? 'visible' : 'hidden',
       }}
-      className="fixed z-50 min-w-[210px] max-w-[250px] p-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/40 shadow-xl shadow-slate-900/10 text-xs text-slate-700 select-none animate-in fade-in zoom-in-95 duration-100"
+      className="fixed z-50 min-w-[210px] max-w-[250px] p-1.5 rounded-xl bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/35 shadow-xl text-xs text-on-surface select-none animate-in fade-in zoom-in-95 duration-100"
     >
       <ContextMenuClipboardGroup
         editor={editor}

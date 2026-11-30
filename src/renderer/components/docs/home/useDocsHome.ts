@@ -50,19 +50,12 @@ export function useDocsHome({ onOpenDocument, initialErrorMessage }: UseDocsHome
   const handleSelectTemplate = useCallback(
     (template: DocTemplate) => {
       if (isPreparing) return;
-      setIsPreparing(true);
-      setPreparingId(template.id);
-
-      setTimeout(() => {
-        onOpenDocument({
-          title: template.title,
-          content: template.content,
-          format: 'html',
-          documentId: `template-${template.id}-${Date.now()}`,
-        });
-        setIsPreparing(false);
-        setPreparingId(null);
-      }, 350);
+      onOpenDocument({
+        title: template.title,
+        content: template.content,
+        format: 'html',
+        documentId: `template-${template.id}-${Date.now()}`,
+      });
     },
     [isPreparing, onOpenDocument]
   );
@@ -70,47 +63,48 @@ export function useDocsHome({ onOpenDocument, initialErrorMessage }: UseDocsHome
   const handleOpenFilePicker = useCallback(async () => {
     if (isPreparing) return;
     if (window.solsticeAPI?.docsOpenFile) {
-      const res = await window.solsticeAPI.docsOpenFile();
-      if (res.canceled) return;
-      if (res.success && res.content !== undefined) {
-        setIsPreparing(true);
-        setPreparingId('picker');
-        const title = res.title || 'Untitled document';
-        const docFormat = (res.format || 'html') as DocsOpenPayload['format'];
-        if (res.filePath) {
-          saveRecentDoc({
-            title,
-            filePath: res.filePath,
-            format: docFormat,
-            snippet: res.content.replace(/<[^>]+>/g, ' ').slice(0, 150),
-            previewHtml: res.content.slice(0, 500),
-          });
-          loadDocuments();
-        }
+      setIsPreparing(true);
+      setPreparingId('picker');
+      try {
+        const res = await window.solsticeAPI.docsOpenFile();
+        if (res.canceled) return;
+        if (res.success && res.content !== undefined) {
+          const title = res.title || 'Untitled document';
+          const docFormat = (res.format || 'html') as DocsOpenPayload['format'];
+          if (res.filePath) {
+            saveRecentDoc({
+              title,
+              filePath: res.filePath,
+              format: docFormat,
+              snippet: res.content.replace(/<[^>]+>/g, ' ').slice(0, 150),
+              previewHtml: res.content.slice(0, 500),
+            });
+            loadDocuments();
+          }
 
-        setTimeout(() => {
           onOpenDocument({
             title,
             content: res.content || '',
             filePath: res.filePath || null,
             format: docFormat,
           });
-          setIsPreparing(false);
-          setPreparingId(null);
-        }, 350);
-      } else if (res.error) {
-        setErrorMessage(`Failed to open document: ${res.error}`);
+        } else if (res.error) {
+          setErrorMessage(`Failed to open document: ${res.error}`);
+        }
+      } finally {
+        setIsPreparing(false);
+        setPreparingId(null);
       }
     }
   }, [isPreparing, loadDocuments, onOpenDocument]);
 
   const handleOpenRecent = useCallback(
-    (doc: RecentDocItem) => {
+    async (doc: RecentDocItem) => {
       if (isPreparing) return;
       setIsPreparing(true);
       setPreparingId(doc.id);
 
-      setTimeout(async () => {
+      try {
         if (doc.filePath && window.solsticeAPI?.docsOpenFile) {
           const res = await window.solsticeAPI.docsOpenFile(doc.filePath);
           if (res.success && res.content !== undefined) {
@@ -120,13 +114,9 @@ export function useDocsHome({ onOpenDocument, initialErrorMessage }: UseDocsHome
               filePath: res.filePath || doc.filePath,
               format: res.format || doc.format,
             });
-            setIsPreparing(false);
-            setPreparingId(null);
             return;
           }
 
-          setIsPreparing(false);
-          setPreparingId(null);
           const reason = res.error || 'The file may have been moved, renamed, or deleted.';
           setErrorMessage(`Unable to open "${doc.title}": ${reason}`);
           await removeRecentDocAsync(doc.id, false, doc.filePath);
@@ -142,9 +132,10 @@ export function useDocsHome({ onOpenDocument, initialErrorMessage }: UseDocsHome
             format: doc.format,
           });
         }
+      } finally {
         setIsPreparing(false);
         setPreparingId(null);
-      }, 350);
+      }
     },
     [isPreparing, loadDocuments, onOpenDocument]
   );

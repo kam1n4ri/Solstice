@@ -5,6 +5,11 @@ import {
   PdfAnnotation,
 } from './annotations/PdfAnnotationTypes';
 import { PdfAnnotationLayer } from './annotations/PdfAnnotationLayer';
+import {
+  PdfSearchHighlightState,
+  applySearchHighlights,
+  clearSearchHighlights,
+} from './pdfSearchHighlight';
 
 interface PdfPageRendererProps {
   pageNumber: number;
@@ -21,6 +26,8 @@ interface PdfPageRendererProps {
   penWidth?: number;
   onAddAnnotation?: (annotation: PdfAnnotation) => void;
   onDeleteAnnotation?: (id: string) => void;
+  onPageRendered?: (pageNumber: number) => void;
+  searchHighlight?: PdfSearchHighlightState | null;
   children?: React.ReactNode;
 }
 
@@ -39,6 +46,8 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
   penWidth,
   onAddAnnotation,
   onDeleteAnnotation,
+  onPageRendered,
+  searchHighlight,
   children,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -61,7 +70,8 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
         const page = await getPage(pageNumber);
         if (isCancelled) return;
 
-        const viewport = page.getViewport({ scale, rotation });
+        const totalRotation = ((page.rotate || 0) + rotation) % 360;
+        const viewport = page.getViewport({ scale, rotation: totalRotation });
         setPageWidth(viewport.width);
         setPageHeight(viewport.height);
 
@@ -120,6 +130,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
         }
 
         setIsRendered(true);
+        onPageRendered?.(pageNumber);
       } catch (err) {
         const errorName = err instanceof Error ? err.name : (typeof err === 'object' && err !== null && 'name' in err ? String((err as Record<string, unknown>).name) : '');
         if (errorName !== 'RenderingCancelledException' && !isCancelled) {
@@ -130,7 +141,26 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
 
     renderPage();
 
-    return () => {
+    useEffect(() => {
+    const container = textLayerRef.current;
+    if (!container || !isRendered) return;
+
+    if (!searchHighlight?.query) {
+      clearSearchHighlights(container);
+      return;
+    }
+
+    const activeMatchInPage =
+      searchHighlight.activePageNumber === pageNumber ? searchHighlight.activeMatchInPage : null;
+    applySearchHighlights(
+      container,
+      searchHighlight.query,
+      searchHighlight.caseSensitive,
+      activeMatchInPage
+    );
+  }, [isRendered, pageNumber, searchHighlight, scale, rotation]);
+
+  return () => {
       isCancelled = true;
       if (renderTaskRef.current?.cancel) {
         try {
@@ -140,6 +170,25 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
     };
   }, [pageNumber, getPage, scale, rotation, isVisible]);
 
+  useEffect(() => {
+    const container = textLayerRef.current;
+    if (!container || !isRendered) return;
+
+    if (!searchHighlight?.query) {
+      clearSearchHighlights(container);
+      return;
+    }
+
+    const activeMatchInPage =
+      searchHighlight.activePageNumber === pageNumber ? searchHighlight.activeMatchInPage : null;
+    applySearchHighlights(
+      container,
+      searchHighlight.query,
+      searchHighlight.caseSensitive,
+      activeMatchInPage
+    );
+  }, [isRendered, pageNumber, searchHighlight, scale, rotation]);
+
   return (
     <div
       data-page-number={pageNumber}
@@ -147,7 +196,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
         width: Math.floor(pageWidth),
         height: Math.floor(pageHeight),
       }}
-      className="relative mx-auto my-5 bg-white rounded-md shadow-[0_4px_24px_-2px_rgba(44,38,30,0.09)] border border-stone-200/80 transition-shadow group/page"
+      className="pdf-print-page relative mx-auto my-5 bg-white rounded-md shadow-[0_4px_24px_-2px_rgba(44,38,30,0.09)] border border-stone-200/80 transition-shadow group/page"
     >
       {/* 1. Canvas Layer (High-DPI Razor Sharp Graphics) */}
       <canvas ref={canvasRef} className="block rounded-md" />
@@ -155,7 +204,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
       {/* 2. Text Layer (Selectable & Copyable Text Overlay) */}
       <div
         ref={textLayerRef}
-        className="textLayer absolute inset-0 select-text overflow-hidden rounded-md pointer-events-auto z-[5]"
+        className="textLayer absolute inset-0 select-text overflow-hidden rounded-md pointer-events-auto z-[5] no-print"
       />
 
       {/* 3. Annotation & Markup Layer */}
@@ -164,6 +213,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
           pageNumber={pageNumber}
           pageWidth={Math.floor(pageWidth)}
           pageHeight={Math.floor(pageHeight)}
+          rotation={rotation}
           annotations={annotations || []}
           activeTool={activeTool || 'select'}
           highlightColor={highlightColor || 'rgba(254, 240, 138, 0.55)'}
@@ -176,7 +226,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
       {children}
 
       {/* 4. Page Number Indicator Badge */}
-      <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-stone-900/60 backdrop-blur-sm text-white text-[10px] font-mono opacity-0 group-hover/page:opacity-100 transition-opacity pointer-events-none">
+      <div className="no-print absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-stone-900/60 backdrop-blur-sm text-white text-[10px] font-mono opacity-0 group-hover/page:opacity-100 transition-opacity pointer-events-none">
         {pageNumber}
       </div>
 

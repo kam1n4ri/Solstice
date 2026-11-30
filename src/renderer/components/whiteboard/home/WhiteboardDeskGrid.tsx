@@ -1,50 +1,54 @@
 import React from 'react';
-import { WhiteboardDeskCard, DeskSheetItem } from './WhiteboardDeskCard';
+import { DeskSheet } from './WhiteboardDeskData';
+import { WhiteboardDeskCard } from './WhiteboardDeskCard';
 
 interface WhiteboardDeskGridProps {
-  filteredSheets: DeskSheetItem[];
-  searchQuery: string;
-  onOpenSheet: (sheet: DeskSheetItem) => void;
-  onRemoveSheet: (id: string, filePath?: string | null, e?: React.MouseEvent) => void;
-  isPreparing: boolean;
-  preparingId: string | null;
+  sheets: DeskSheet[];
+  hasQuery?: boolean;
+  onOpenSheet: (sheet: DeskSheet) => void;
+  onDeleteSheet: (sheet: DeskSheet) => void;
+  onCreateBlank?: () => void;
 }
 
 export const WhiteboardDeskGrid: React.FC<WhiteboardDeskGridProps> = ({
-  filteredSheets,
-  searchQuery,
+  sheets,
+  hasQuery = false,
   onOpenSheet,
-  onRemoveSheet,
-  isPreparing,
-  preparingId,
+  onDeleteSheet,
+  onCreateBlank,
 }) => {
-  if (filteredSheets.length === 0) {
+  if (sheets.length === 0) {
     return (
-      <div className="py-12 px-6 flex flex-col items-center justify-center text-center rounded-2xl bg-white/60 border border-dashed border-[#e8e4dc]">
-        <p className="text-sm font-bold text-slate-800">
-          {searchQuery ? `No sketch sheets matching "${searchQuery}"` : 'Your desk is clean'}
+      <div className="bg-surface-container-low/55 border border-outline-variant/25 rounded-2xl p-10 text-center">
+        <p className="text-sm font-medium text-on-surface">
+          {hasQuery ? 'No matching boards found.' : 'Your desk is clear.'}
         </p>
-        <p className="font-caveat text-lg text-amber-600/90 mt-0.5">
-          {searchQuery ? 'Try checking for typos or clear your search' : 'ready for fresh sketches ✦'}
+        <p className="text-xs text-outline mt-1">
+          {hasQuery
+            ? 'Try a different board name or clear your search filter.'
+            : 'Click New Board above or drop a whiteboard file to begin sketching.'}
         </p>
-        {!searchQuery && (
-          <p className="text-xs text-slate-400 mt-1 max-w-xs">
-            Click New Board above or drop a file to start drafting.
-          </p>
+        {!hasQuery && onCreateBlank && (
+          <button
+            type="button"
+            onClick={onCreateBlank}
+            className="mt-4 inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-medium bg-amber-50/80 dark:bg-amber-950/40 hover:bg-amber-100/80 dark:hover:bg-amber-900/50 text-amber-800/90 dark:text-amber-200 border border-amber-200/60 dark:border-amber-800/50 transition-colors cursor-pointer"
+          >
+            Create New Board
+          </button>
         )}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {filteredSheets.map((sheet) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {sheets.map((sheet) => (
         <WhiteboardDeskCard
           key={sheet.id}
           sheet={sheet}
           onOpen={onOpenSheet}
-          onRemove={sheet.filePath ? onRemoveSheet : undefined}
-          isLoading={isPreparing && preparingId === sheet.id}
+          onDelete={onDeleteSheet}
         />
       ))}
     </div>

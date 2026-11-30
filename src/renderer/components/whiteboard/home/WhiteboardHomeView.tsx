@@ -1,278 +1,194 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { AlertCircle, X } from 'lucide-react';
+import React from 'react';
+import { AlertCircle, Search, X } from 'lucide-react';
 import { WhiteboardHomeHeader } from './WhiteboardHomeHeader';
 import { WhiteboardDeskHero } from './WhiteboardDeskHero';
+import { WhiteboardTemplatesView } from './WhiteboardTemplatesView';
 import { WhiteboardDeskGrid } from './WhiteboardDeskGrid';
-import { DeskSheetItem } from './WhiteboardDeskCard';
-import { buildDeskSheets } from './WhiteboardDeskData';
 import { WhiteboardDeleteConfirmModal } from './WhiteboardDeleteConfirmModal';
-import {
-  RecentWhiteboardItem,
-  fetchMergedRecentWhiteboards,
-  removeRecentWhiteboardAsync,
-} from './WhiteboardRecentStorage';
-import { WhiteboardInitialData, DEFAULT_WHITEBOARD_TITLE } from '../WhiteboardConstants';
-import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
+import { useWhiteboardHome } from './useWhiteboardHome';
+import type { WhiteboardInitialData } from '../WhiteboardConstants';
+
+export type WhiteboardOpenPayload = WhiteboardInitialData;
 
 interface WhiteboardHomeViewProps {
-  onOpenBoard: (board: WhiteboardInitialData) => void;
+  onOpenBoard: (payload: WhiteboardInitialData) => void;
   initialErrorMessage?: string | null;
+  disableFileDrop?: boolean;
 }
 
 export const WhiteboardHomeView: React.FC<WhiteboardHomeViewProps> = ({
   onOpenBoard,
   initialErrorMessage,
+  disableFileDrop = false,
 }) => {
-  const [recentFiles, setRecentFiles] = useState<RecentWhiteboardItem[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isPreparing, setIsPreparing] = useState(false);
-  const [preparingId, setPreparingId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(initialErrorMessage || null);
-  const [pendingDeleteSheet, setPendingDeleteSheet] = useState<DeskSheetItem | null>(null);
+  const {
+    activeTab,
+    setActiveTab,
+    searchQuery,
+    setSearchQuery,
+    recentSheets,
+    errorToast,
+    setErrorToast,
+    pendingDeleteSheet,
+    setPendingDeleteSheet,
+    isLoading,
+    fileInputRef,
+    handleCreateBlank,
+    handleSelectTemplate,
+    handleBrowseNative,
+    handleOpenFromFile,
+    handleOpenSheet,
+    handleConfirmRemoveFromRecents,
+    handleConfirmDeleteFromDisk,
+  } = useWhiteboardHome({ onOpenBoard, initialErrorMessage, disableFileDrop });
 
-  useEffect(() => {
-    if (errorMessage) {
-      const timer = setTimeout(() => setErrorMessage(null), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [errorMessage]);
-
-  const loadRecentFiles = useCallback(async () => {
-    const items = await fetchMergedRecentWhiteboards();
-    setRecentFiles(items);
-  }, []);
-
-  useEffect(() => {
-    loadRecentFiles();
-    window.addEventListener('focus', loadRecentFiles);
-    return () => window.removeEventListener('focus', loadRecentFiles);
-  }, [loadRecentFiles]);
-
-  const deskSheets: DeskSheetItem[] = useMemo(() => buildDeskSheets(recentFiles), [recentFiles]);
-
-  const filteredSheets = useMemo(() => {
-    if (!searchQuery.trim()) return deskSheets;
-    const q = searchQuery.toLowerCase().trim();
-    return deskSheets.filter((s) => s.title.toLowerCase().includes(q));
-  }, [deskSheets, searchQuery]);
-
-  const handleNewBlank = useCallback(() => {
-    if (isPreparing) return;
-    setIsPreparing(true);
-    setPreparingId('blank');
-    setTimeout(() => {
-      onOpenBoard({ title: DEFAULT_WHITEBOARD_TITLE, boardId: `board_${Date.now()}` });
-      setIsPreparing(false);
-      setPreparingId(null);
-    }, 250);
-  }, [isPreparing, onOpenBoard]);
-
-  const handleOpenSheet = useCallback(
-    async (sheet: DeskSheetItem) => {
-      if (isPreparing) return;
-      setIsPreparing(true);
-      setPreparingId(sheet.id);
-
-      try {
-        if (sheet.filePath && window.solsticeAPI?.whiteboardOpenFile) {
-          const res = await window.solsticeAPI.whiteboardOpenFile(sheet.filePath);
-          if (res.success && res.content !== undefined) {
-            onOpenBoard({
-              title: res.title || sheet.title,
-              content: res.content,
-              filePath: res.filePath,
-              boardId: res.filePath || sheet.id,
-            });
-            return;
-          }
-          const reason = res.error || 'The file may have been moved or deleted.';
-          setErrorMessage(`Unable to open "${sheet.title}": ${reason}`);
-          await removeRecentWhiteboardAsync(sheet.id, sheet.filePath, false);
-          await loadRecentFiles();
-          return;
-        }
-
-        onOpenBoard({ title: sheet.title, boardId: `board_${Date.now()}`, templateId: sheet.templateId });
-      } catch (err) {
-        setErrorMessage(err instanceof Error ? err.message : 'Could not open board');
-      } finally {
-        setIsPreparing(false);
-        setPreparingId(null);
-      }
-    },
-    [isPreparing, onOpenBoard, loadRecentFiles]
+  const filteredSheets = recentSheets.filter((sheet) =>
+    sheet.title.toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
-  const handleOpenFilePicker = useCallback(async () => {
-    if (!window.solsticeAPI?.whiteboardOpenFile) return;
-    try {
-      const res = await window.solsticeAPI.whiteboardOpenFile();
-      if (res.success && res.content !== undefined) {
-        onOpenBoard({
-          title: res.title || DEFAULT_WHITEBOARD_TITLE,
-          content: res.content,
-          filePath: res.filePath,
-          boardId: res.filePath || `board_${Date.now()}`,
-        });
-      }
-    } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to open file');
-    }
-  }, [onOpenBoard]);
-
-  const handleDropFiles = useCallback(
-    async (files: FileList) => {
-      const file = files[0];
-      if (!file) return;
-
-      const validExts = ['.excalidraw', '.json', '.solstice', '.tldr'];
-      if (!validExts.some((ext) => file.name.toLowerCase().endsWith(ext))) {
-        setErrorMessage(`"${file.name}" is not a supported whiteboard file (.excalidraw, .solstice, .tldr, or .json).`);
-        return;
-      }
-
-      const nativePath = (file as unknown as { path?: string }).path;
-      if (nativePath && window.solsticeAPI?.whiteboardOpenFile) {
-        const res = await window.solsticeAPI.whiteboardOpenFile(nativePath);
-        if (res.success && res.content !== undefined) {
-          onOpenBoard({
-            title: res.title || file.name.replace(/\.[^/.]+$/, ''),
-            content: res.content,
-            filePath: res.filePath,
-            boardId: res.filePath || `board_${Date.now()}`,
-          });
-          return;
-        }
-      }
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const content = e.target?.result as string;
-          JSON.parse(content);
-          onOpenBoard({
-            title: file.name.replace(/\.[^/.]+$/, ''),
-            content,
-            filePath: null,
-            boardId: `board_${Date.now()}`,
-          });
-        } catch {
-          setErrorMessage('The dropped file does not contain valid whiteboard data.');
-        }
-      };
-      reader.readAsText(file);
-    },
-    [onOpenBoard]
-  );
-
-  useTauriFileDrop({
-    enabled: !isPreparing,
-    onDropPaths: async (paths) => {
-      const validExts = ['.excalidraw', '.json', '.solstice', '.tldr'];
-      const target = paths.find((p) => validExts.some((ext) => p.toLowerCase().endsWith(ext)));
-      if (!target) {
-        setErrorMessage('Dropped file is not a supported whiteboard file (.excalidraw, .solstice, .tldr, or .json).');
-        return;
-      }
-      if (window.solsticeAPI?.whiteboardOpenFile) {
-        const res = await window.solsticeAPI.whiteboardOpenFile(target);
-        if (res.success && res.content !== undefined) {
-          onOpenBoard({
-            title: res.title || target.split(/[/\\]/).pop()?.replace(/\.[^/.]+$/, '') || DEFAULT_WHITEBOARD_TITLE,
-            content: res.content,
-            filePath: res.filePath,
-            boardId: res.filePath || `board_${Date.now()}`,
-          });
-        } else if (res.error) {
-          setErrorMessage(res.error);
-        }
-      }
-    },
-  });
-
-  const handleRemoveSheet = useCallback(
-    (id: string, filePath?: string | null, e?: React.MouseEvent) => {
-      e?.stopPropagation();
-      const target = deskSheets.find((s) => s.id === id) || {
-        id,
-        title: filePath?.split(/[/\\]/).pop() || 'Untitled whiteboard',
-        relativeTime: '',
-        statLabel: '',
-        tapeColor: 'yellow' as const,
-        tiltClass: '',
-        illustrationType: 'freeform' as const,
-        filePath,
-      };
-      setPendingDeleteSheet(target);
-    },
-    [deskSheets]
-  );
-
-  const handleConfirmRemoveFromRecents = useCallback(
-    async (sheet: DeskSheetItem) => {
-      setPendingDeleteSheet(null);
-      await removeRecentWhiteboardAsync(sheet.id, sheet.filePath, false);
-      await loadRecentFiles();
-    },
-    [loadRecentFiles]
-  );
-
-  const handleConfirmDeleteFromDisk = useCallback(
-    async (sheet: DeskSheetItem) => {
-      setPendingDeleteSheet(null);
-      await removeRecentWhiteboardAsync(sheet.id, sheet.filePath, true);
-      await loadRecentFiles();
-    },
-    [loadRecentFiles]
-  );
+  const showFilterInput =
+    activeTab === 'templates' || recentSheets.length > 0 || Boolean(searchQuery.trim());
 
   return (
-    <div className="flex flex-col min-h-screen w-screen bg-[#faf8f5] bg-[radial-gradient(#dcd7cc_1.2px,transparent_1.2px)] [background-size:26px_26px] text-slate-800 select-none animate-in fade-in duration-150 overflow-x-hidden">
-      <WhiteboardHomeHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} showSearch={recentFiles.length > 4} />
+    <div className="min-h-screen bg-surface-container-low font-sans text-on-surface select-none p-2.5 flex flex-col animate-in fade-in duration-150">
+      <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden bg-[radial-gradient(rgba(148,163,184,0.22)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:24px_24px]">
+        <WhiteboardHomeHeader
+          activeTab={activeTab}
+          onTabChange={(tab) => {
+            setActiveTab(tab);
+            setSearchQuery('');
+          }}
+          onOpenFile={handleBrowseNative}
+          onCreateBlank={handleCreateBlank}
+        />
 
-      <main className="flex-1 flex flex-col max-w-6xl mx-auto w-full px-6 sm:px-12 pb-14">
-        {errorMessage && (
-          <div className="mb-4 bg-rose-50/95 border border-rose-200/80 px-4 py-2.5 rounded-xl flex items-center justify-between text-xs text-rose-700 shadow-xs">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" />
-              <span>{errorMessage}</span>
+        <main className="flex-1 overflow-y-auto custom-scrollbar">
+          <div className="px-7 pt-6 pb-12 max-w-5xl w-full mx-auto">
+            {errorToast && (
+              <div className="mb-6 px-4 py-2.5 rounded-xl bg-rose-50/75 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2 animate-in fade-in duration-150">
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{errorToast}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setErrorToast(null)}
+                  className="p-0.5 rounded-md hover:bg-rose-100/70 dark:hover:bg-rose-900/40 cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            <div key={activeTab} className="animate-view-enter">
+              {activeTab === 'boards' ? (
+                <>
+                  <WhiteboardDeskHero
+                    onCreateBlank={handleCreateBlank}
+                    onOpenFromFile={handleOpenFromFile}
+                    onBrowseNative={handleBrowseNative}
+                  />
+
+                  <section className="w-full">
+                    <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <span className="font-caveat text-xl font-semibold text-on-surface-variant leading-none">
+                        recent boards
+                      </span>
+
+                      {showFilterInput && (
+                        <div className="relative w-full sm:w-56">
+                          <Search className="w-3.5 h-3.5 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Search boards..."
+                            className="w-full h-8 pl-8 pr-7 rounded-full bg-surface-container-low/80 border border-outline-variant/25 text-xs text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:border-amber-300/70 dark:focus:border-amber-700/60 transition-all"
+                          />
+                          {searchQuery && (
+                            <button
+                              type="button"
+                              onClick={() => setSearchQuery('')}
+                              aria-label="Clear search"
+                              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-outline hover:text-on-surface transition-colors cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {isLoading ? (
+                      <div className="flex items-center justify-center p-12 text-xs text-outline font-medium">
+                        Loading boards...
+                      </div>
+                    ) : (
+                      <WhiteboardDeskGrid
+                        sheets={filteredSheets}
+                        hasQuery={Boolean(searchQuery.trim())}
+                        onOpenSheet={handleOpenSheet}
+                        onDeleteSheet={(s) => setPendingDeleteSheet(s)}
+                        onCreateBlank={handleCreateBlank}
+                      />
+                    )}
+                  </section>
+                </>
+              ) : (
+                <>
+                  <div className="pt-2 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h1 className="text-lg font-semibold text-on-surface tracking-tight">
+                      Starter templates
+                    </h1>
+
+                    <div className="relative w-full sm:w-60">
+                      <Search className="w-3.5 h-3.5 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search templates..."
+                        className="w-full h-8 pl-8 pr-7 rounded-full bg-surface-container-low/80 border border-outline-variant/25 text-xs text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:border-amber-300/70 dark:focus:border-amber-700/60 transition-all"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          aria-label="Clear search"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-outline hover:text-on-surface transition-colors cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <WhiteboardTemplatesView
+                    searchQuery={searchQuery}
+                    onCreateBlank={handleCreateBlank}
+                    onSelectTemplate={handleSelectTemplate}
+                  />
+                </>
+              )}
             </div>
-            <button type="button" onClick={() => setErrorMessage(null)} className="p-1 rounded text-rose-500 hover:text-rose-800 cursor-pointer">
-              <X className="h-3.5 w-3.5" />
-            </button>
           </div>
-        )}
+        </main>
+      </div>
 
-        <WhiteboardDeskHero
-          onNewBlank={handleNewBlank}
-          onOpenFilePicker={handleOpenFilePicker}
-          onDropFiles={handleDropFiles}
-          isPreparing={isPreparing}
-          preparingId={preparingId}
-        />
-
-        <div className="flex items-baseline justify-between mt-12 mb-6 px-1">
-          <div className="flex items-baseline gap-2">
-            <h2 className="text-base font-bold text-slate-900 tracking-tight">On your desk</h2>
-            <span className="font-caveat text-xl font-bold text-amber-600/90 lowercase tracking-wide">recently touched</span>
-          </div>
-          <span className="text-xs font-medium text-slate-400 font-sans tracking-wide">
-            {filteredSheets.length} sketch sheet{filteredSheets.length === 1 ? '' : 's'}
-          </span>
-        </div>
-
-        <WhiteboardDeskGrid
-          filteredSheets={filteredSheets}
-          searchQuery={searchQuery}
-          onOpenSheet={handleOpenSheet}
-          onRemoveSheet={handleRemoveSheet}
-          isPreparing={isPreparing}
-          preparingId={preparingId}
-        />
-      </main>
+      {/* Hidden Fallback File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".excalidraw,.tldr,.json,.solstice"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleOpenFromFile(f);
+          e.target.value = '';
+        }}
+      />
 
       <WhiteboardDeleteConfirmModal
-        isOpen={Boolean(pendingDeleteSheet)}
         sheet={pendingDeleteSheet}
         onClose={() => setPendingDeleteSheet(null)}
         onRemoveFromRecents={handleConfirmRemoveFromRecents}

@@ -1,69 +1,84 @@
-import React, { useState } from 'react';
-import { Search, X } from 'lucide-react';
+import React from 'react';
+import { FolderOpen, Plus } from 'lucide-react';
+
+export type WhiteboardHomeTab = 'boards' | 'templates';
 
 interface WhiteboardHomeHeaderProps {
-  searchQuery?: string;
-  onSearchChange?: (q: string) => void;
-  showSearch?: boolean;
+  activeTab: WhiteboardHomeTab;
+  onTabChange: (tab: WhiteboardHomeTab) => void;
+  onOpenFile: () => void;
+  onCreateBlank: () => void;
 }
 
 export const WhiteboardHomeHeader: React.FC<WhiteboardHomeHeaderProps> = ({
-  searchQuery = '',
-  onSearchChange,
-  showSearch = false,
+  activeTab,
+  onTabChange,
+  onOpenFile,
+  onCreateBlank,
 }) => {
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-
   return (
-    <header className="w-full pt-7 pb-4 px-8 sm:px-12 flex items-center justify-between select-none">
-      {/* Top Left: Exact Typography from Mockup */}
-      <div className="flex items-baseline">
-        <span className="text-xl font-extrabold tracking-tight text-slate-900">
-          Solstice
-        </span>
-        <span className="font-caveat text-2xl font-bold text-amber-600/90 ml-1.5 lowercase tracking-wide">
-          whiteboard
-        </span>
+    <header className="h-14 shrink-0 px-6 flex items-center justify-between gap-4 border-b border-outline-variant/15 select-none">
+      {/* Left: Brand Wordmark + Quiet View Switch */}
+      <div className="flex items-center gap-6 min-w-0">
+        <div className="flex items-baseline whitespace-nowrap select-none shrink-0">
+          <span className="text-[19px] font-bold tracking-tight text-on-surface">
+            Solstice
+          </span>
+          <span className="font-caveat text-[22px] font-bold text-amber-600/90 dark:text-amber-400 ml-1 lowercase tracking-wide leading-none">
+            whiteboard
+          </span>
+        </div>
+
+        <nav className="flex items-center gap-5" aria-label="Whiteboard views">
+          {(
+            [
+              { id: 'boards', label: 'Boards' },
+              { id: 'templates', label: 'Templates' },
+            ] as const
+          ).map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onTabChange(tab.id)}
+                className={`relative py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-on-surface'
+                    : 'text-outline hover:text-on-surface-variant'
+                }`}
+              >
+                {tab.label}
+                {isActive && (
+                  <span className="absolute left-0 right-0 -bottom-[2px] mx-auto w-5 h-[2px] rounded-full bg-amber-400/85 dark:bg-amber-400/75" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
-      {/* Top Right: Unobtrusive Search for power users */}
-      {showSearch && onSearchChange && (
-        <div className="flex items-center gap-2">
-          {isSearchOpen || searchQuery ? (
-            <div className="relative flex items-center animate-in fade-in duration-150">
-              <Search className="absolute left-2.5 text-slate-400 pointer-events-none h-3.5 w-3.5" />
-              <input
-                type="text"
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search desk..."
-                className="w-48 sm:w-56 h-7 pl-8 pr-7 rounded-full bg-white/90 text-slate-800 placeholder:text-slate-400 text-xs border border-slate-200/80 focus:outline-none focus:ring-1 focus:ring-amber-300 shadow-2xs"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  onSearchChange('');
-                  setIsSearchOpen(false);
-                }}
-                title="Close search"
-                className="absolute right-2 p-0.5 rounded-full text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen(true)}
-              title="Search boards"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition-colors cursor-pointer"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      )}
+      {/* Right: Primary Actions */}
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onOpenFile}
+          title="Open whiteboard file"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/25 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <FolderOpen className="w-3.5 h-3.5" />
+          <span>Open File</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onCreateBlank}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-amber-50/80 dark:bg-amber-950/40 hover:bg-amber-100/80 dark:hover:bg-amber-900/50 text-amber-800/90 dark:text-amber-200 border border-amber-200/70 dark:border-amber-800/50 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>New Board</span>
+        </button>
+      </div>
     </header>
   );
 };

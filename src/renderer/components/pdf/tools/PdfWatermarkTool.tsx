@@ -180,40 +180,40 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#fafbfc] flex flex-col font-sans select-none animate-in fade-in-50 duration-150">
+    <div className="fixed inset-0 z-50 bg-surface-container-low flex flex-col font-sans select-none animate-in fade-in-50 duration-150">
       {/* Top Header */}
-      <header className="h-14 px-6 border-b border-stone-200/80 bg-white/80 backdrop-blur-md flex items-center justify-between flex-shrink-0">
+      <header className="h-14 px-6 border-b border-outline-variant/20 bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors cursor-pointer flex items-center gap-1.5"
+            className="p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1.5"
             title="Back to Tools"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="text-xs font-medium">Back</span>
           </button>
-          <div className="h-4 w-px bg-stone-200" />
+          <div className="h-4 w-px bg-outline-variant/30" />
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-rose-50 border border-rose-200/60 text-rose-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center">
               <Stamp className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-xs font-bold text-stone-800 tracking-tight">Watermark PDF</h2>
-              <p className="text-[10px] text-stone-400 -mt-0.5">Stamp customizable text across document pages</p>
+              <h2 className="text-xs font-bold text-on-surface tracking-tight">Watermark PDF</h2>
+              <p className="text-[10px] text-on-surface-variant -mt-0.5">Stamp customizable text across document pages</p>
             </div>
           </div>
         </div>
 
         {fileData && (
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-stone-600 bg-stone-100/80 px-2.5 py-1 rounded-lg border border-stone-200/60 max-w-xs truncate">
+            <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant/25 max-w-xs truncate">
               {fileName} ({totalPages} pages)
             </span>
             <button
               onClick={handleSelectFile}
-              className="px-2.5 py-1 rounded-lg border border-stone-200/80 hover:bg-stone-50 text-stone-600 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-2.5 py-1 rounded-lg border border-outline-variant/30 hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <FolderOpen className="w-3.5 h-3.5 text-stone-400" />
+              <FolderOpen className="w-3.5 h-3.5" />
               <span>Change PDF</span>
             </button>
           </div>

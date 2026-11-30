@@ -37,20 +37,20 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
   onPresetInterval,
 }) => {
   return (
-    <aside className="w-80 border-l border-stone-200/80 bg-white/95 flex flex-col h-full overflow-hidden select-none">
+    <aside className="w-80 border-l border-outline-variant/20 bg-surface-container-lowest/95 flex flex-col h-full overflow-hidden select-none">
       {/* Mode Switcher */}
-      <div className="p-4 border-b border-stone-200/70">
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-100/80 border border-stone-200/60">
+      <div className="p-4 border-b border-outline-variant/20">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-surface-container/80 border border-outline-variant/25">
           <button
             type="button"
             onClick={() => onSetMode('ranges')}
             className={`py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               mode === 'ranges'
-                ? 'bg-white text-stone-900 shadow-2xs'
-                : 'text-stone-500 hover:text-stone-800'
+                ? 'bg-surface-container-lowest text-on-surface shadow-2xs'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <SplitSquareVertical className="w-3.5 h-3.5 text-rose-500" />
+            <SplitSquareVertical className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
             <span>Partitions</span>
           </button>
           <button
@@ -58,11 +58,11 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
             onClick={() => onSetMode('extract-all')}
             className={`py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               mode === 'extract-all'
-                ? 'bg-white text-stone-900 shadow-2xs'
-                : 'text-stone-500 hover:text-stone-800'
+                ? 'bg-surface-container-lowest text-on-surface shadow-2xs'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <Layers className="w-3.5 h-3.5 text-rose-500" />
+            <Layers className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
             <span>All Pages</span>
           </button>
         </div>
@@ -70,10 +70,10 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
 
       {mode === 'extract-all' ? (
         <div className="flex-1 p-5 overflow-y-auto">
-          <div className="p-4 rounded-2xl bg-rose-50/40 border border-rose-200/70 text-xs text-stone-600">
-            <h4 className="font-bold text-stone-800 mb-1">Burst All Pages</h4>
-            <p className="text-stone-500 leading-relaxed">
-              Every single page (all <span className="font-bold text-stone-800">{totalPages}</span>{' '}
+          <div className="p-4 rounded-2xl bg-rose-50/50 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-800/50 text-xs text-on-surface-variant">
+            <h4 className="font-bold text-on-surface mb-1">Burst All Pages</h4>
+            <p className="leading-relaxed">
+              Every single page (all <span className="font-bold text-on-surface">{totalPages}</span>{' '}
               pages) will be extracted into its own standalone PDF file.
             </p>
           </div>
@@ -81,9 +81,9 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
       ) : (
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Quick Presets Bar */}
-          <div className="p-3 border-b border-stone-200/60 bg-stone-50/60 flex flex-col gap-2">
+          <div className="p-3 border-b border-outline-variant/15 bg-surface-container-low/70 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
                 Quick Presets
               </span>
             </div>
@@ -91,7 +91,7 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
               <button
                 type="button"
                 onClick={onPresetHalfSplit}
-                className="py-1 px-1.5 rounded-lg border border-stone-200/80 bg-white hover:bg-stone-50 text-stone-700 font-medium text-center truncate transition-colors cursor-pointer"
+                className="py-1 px-1.5 rounded-lg border border-outline-variant/25 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-medium text-center truncate transition-colors cursor-pointer"
                 title="Split at 50% midpoint"
               >
                 In Half
@@ -99,7 +99,7 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
               <button
                 type="button"
                 onClick={() => onPresetInterval(2)}
-                className="py-1 px-1.5 rounded-lg border border-stone-200/80 bg-white hover:bg-stone-50 text-stone-700 font-medium text-center truncate transition-colors cursor-pointer"
+                className="py-1 px-1.5 rounded-lg border border-outline-variant/25 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-medium text-center truncate transition-colors cursor-pointer"
                 title="Split every 2 pages"
               >
                 Every 2 Pgs
@@ -107,18 +107,18 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
               <button
                 type="button"
                 onClick={onPresetSinglePartition}
-                className="py-1 px-1.5 rounded-lg border border-stone-200/80 bg-white hover:bg-stone-50 text-stone-700 font-medium text-center truncate transition-colors cursor-pointer flex items-center justify-center gap-1"
+                className="py-1 px-1.5 rounded-lg border border-outline-variant/25 bg-surface-container-lowest hover:bg-surface-container text-on-surface font-medium text-center truncate transition-colors cursor-pointer flex items-center justify-center gap-1"
                 title="Reset to 1 partition"
               >
-                <RotateCcw className="w-2.5 h-2.5 text-stone-400" />
+                <RotateCcw className="w-2.5 h-2.5 text-outline" />
                 <span>Reset</span>
               </button>
             </div>
           </div>
 
           {/* Typed Ranges Quick Input */}
-          <div className="p-3 border-b border-stone-200/60 bg-white">
-            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
+          <div className="p-3 border-b border-outline-variant/15 bg-surface-container-lowest">
+            <label className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">
               Ranges String
             </label>
             <input
@@ -126,22 +126,22 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
               value={typedRanges}
               onChange={(e) => onTypedRangesChange(e.target.value)}
               placeholder="e.g. 1-3, 4-6"
-              className="w-full px-2.5 py-1.5 rounded-xl border border-stone-200/90 bg-stone-50/50 text-xs text-stone-800 font-mono focus:outline-none focus:border-rose-300"
+              className="w-full px-2.5 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface font-mono focus:outline-none focus:border-rose-300/70"
             />
           </div>
 
           {/* Partitions List */}
           <div className="flex-1 p-3 overflow-y-auto space-y-2.5 custom-scrollbar">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone-700">
+              <span className="text-xs font-semibold text-on-surface">
                 Partitions ({partitions.length})
               </span>
               <button
                 type="button"
                 onClick={onAddPartition}
-                className="px-2.5 py-1 rounded-xl bg-rose-50/90 border border-rose-200/80 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                className="px-2.5 py-1 rounded-xl bg-rose-50/90 dark:bg-rose-950/45 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
               >
-                <Plus className="w-3 h-3 text-rose-600" />
+                <Plus className="w-3 h-3" />
                 <span>Add Partition</span>
               </button>
             </div>
@@ -158,19 +158,19 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
                   className={`p-2.5 rounded-2xl border transition-all cursor-pointer ${
                     isActive
                       ? `${palette.cardBorder} ${palette.cardBg} shadow-xs`
-                      : 'border-stone-200/80 bg-white hover:border-stone-300'
+                      : 'border-outline-variant/25 bg-surface-container-lowest hover:border-outline-variant/50'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className={`w-2.5 h-2.5 rounded-full ${palette.dotBg}`} />
-                      <span className="text-xs font-bold text-stone-800">{part.name}</span>
-                      <span className="text-[10px] text-stone-400 font-mono">({count} pg)</span>
+                      <span className="text-xs font-bold text-on-surface">{part.name}</span>
+                      <span className="text-[10px] text-on-surface-variant font-mono">({count} pg)</span>
                     </div>
 
                     <div className="flex items-center gap-1">
                       {isActive && (
-                        <span className="text-[9px] font-bold text-rose-600 bg-rose-100/60 px-1.5 py-0.5 rounded-md border border-rose-200/60">
+                        <span className="text-[9px] font-bold text-rose-700 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-950/50 px-1.5 py-0.5 rounded-md border border-rose-200/60 dark:border-rose-800/50">
                           Active
                         </span>
                       )}
@@ -182,7 +182,7 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
                             e.stopPropagation();
                             onRemovePartition(part.id);
                           }}
-                          className="p-1 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                           title="Delete partition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -194,7 +194,7 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
                   {/* Range inputs: From / To */}
                   <div className="flex items-center gap-2 text-xs">
                     <div className="flex-1 flex items-center gap-1.5">
-                      <span className="text-[11px] text-stone-500 font-medium">From</span>
+                      <span className="text-[11px] text-on-surface-variant font-medium">From</span>
                       <PartitionNumberInput
                         value={part.fromPage}
                         min={1}
@@ -207,7 +207,7 @@ export const PdfSplitPartitionsPanel: React.FC<PdfSplitPartitionsPanelProps> = (
                     </div>
 
                     <div className="flex-1 flex items-center gap-1.5">
-                      <span className="text-[11px] text-stone-500 font-medium">To</span>
+                      <span className="text-[11px] text-on-surface-variant font-medium">To</span>
                       <PartitionNumberInput
                         value={part.toPage}
                         min={part.fromPage}

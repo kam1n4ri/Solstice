@@ -19,13 +19,13 @@ export const DocsMenuDropdown: React.FC<DocsMenuDropdownProps> = ({
   return (
     <div
       className={cn(
-        'min-w-[220px] rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl text-xs select-none z-50 text-slate-700 animate-in fade-in duration-100',
+        'min-w-[220px] rounded-xl border border-outline-variant/30 bg-surface-container-lowest/95 backdrop-blur-md py-1.5 shadow-xl text-xs select-none z-50 text-on-surface animate-in fade-in duration-100',
         className
       )}
     >
       {items.map((item) => {
         if (item.divider) {
-          return <div key={item.id} className="my-1 border-t border-slate-100" />;
+          return <div key={item.id} className="my-1 border-t border-outline-variant/15" />;
         }
 
         const hasSubmenu = item.submenu && item.submenu.length > 0;
@@ -48,16 +48,16 @@ export const DocsMenuDropdown: React.FC<DocsMenuDropdownProps> = ({
                 }
               }}
               className={cn(
-                'w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors',
+                'w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors rounded-lg mx-0',
                 item.disabled
-                  ? 'opacity-40 cursor-not-allowed text-slate-400'
-                  : 'hover:bg-blue-50 hover:text-blue-700 text-slate-700'
+                  ? 'opacity-40 cursor-not-allowed text-outline'
+                  : 'hover:bg-blue-50/70 dark:hover:bg-blue-950/40 hover:text-blue-700 dark:hover:text-blue-300 text-on-surface cursor-pointer'
               )}
             >
               <div className="flex items-center gap-2">
                 <span className="w-4 flex items-center justify-center shrink-0">
                   {item.checked ? (
-                    <Check className="h-3.5 w-3.5 text-blue-600" />
+                    <Check className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   ) : (
                     item.icon
                   )}
@@ -67,7 +67,7 @@ export const DocsMenuDropdown: React.FC<DocsMenuDropdownProps> = ({
 
               <div className="flex items-center gap-2 pl-4">
                 {item.shortcut && (
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[10px] text-outline font-mono">
                     {item.shortcut}
                   </span>
                 )}

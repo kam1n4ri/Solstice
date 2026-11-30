@@ -18,10 +18,10 @@ interface ToolbarTypographyProps {
 }
 
 const STYLE_OPTIONS: ToolbarDropdownOption<string>[] = [
-  { value: 'Normal', label: 'Normal text', previewClass: 'text-xs text-slate-700' },
-  { value: 'H1', label: 'Heading 1', previewClass: 'text-base font-bold text-slate-900' },
-  { value: 'H2', label: 'Heading 2', previewClass: 'text-sm font-semibold text-slate-800' },
-  { value: 'H3', label: 'Heading 3', previewClass: 'text-xs font-semibold text-slate-800' },
+  { value: 'Normal', label: 'Normal text', previewClass: 'text-xs text-on-surface-variant' },
+  { value: 'H1', label: 'Heading 1', previewClass: 'text-base font-bold text-on-surface' },
+  { value: 'H2', label: 'Heading 2', previewClass: 'text-sm font-semibold text-on-surface' },
+  { value: 'H3', label: 'Heading 3', previewClass: 'text-xs font-semibold text-on-surface' },
 ];
 
 const BIUS_CONFIG = [
@@ -117,7 +117,7 @@ export const ToolbarTypography: React.FC<ToolbarTypographyProps> = ({ editor }) 
         menuClass="w-48"
       />
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5" />
 
       {/* Font Family */}
       <ToolbarDropdown
@@ -130,7 +130,7 @@ export const ToolbarTypography: React.FC<ToolbarTypographyProps> = ({ editor }) 
         maxMenuHeight="max-h-[300px]"
       />
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5" />
 
       {/* Font Size Stepper */}
       <ToolbarFontSizeStepper
@@ -142,7 +142,7 @@ export const ToolbarTypography: React.FC<ToolbarTypographyProps> = ({ editor }) 
         commitFontSize={commitFontSize}
       />
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5" />
 
       {/* Bold, Italic, Underline, Strikethrough */}
       {BIUS_CONFIG.map(({ id, title, icon: Icon, act }) => (
@@ -152,18 +152,18 @@ export const ToolbarTypography: React.FC<ToolbarTypographyProps> = ({ editor }) 
           onClick={() => act(editor)}
           title={title}
           className={cn(
-            'p-1.5 rounded-full transition-colors',
+            'p-1.5 rounded-full transition-colors cursor-pointer',
             id === 'strike' && 'hidden sm:inline-flex',
             editor.isActive(id)
-              ? 'bg-blue-50/90 text-blue-700/90 font-semibold'
-              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
+              ? 'bg-blue-50/90 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300 font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
           )}
         >
           <Icon className="h-3.5 w-3.5" />
         </button>
       ))}
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5" />
 
       {/* Colors */}
       <DocsColorPickers

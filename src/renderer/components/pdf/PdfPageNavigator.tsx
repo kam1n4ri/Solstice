@@ -46,36 +46,36 @@ export const PdfPageNavigator: React.FC<PdfPageNavigatorProps> = ({
   };
 
   return (
-    <div className="flex items-center gap-1 text-slate-600 select-none">
+    <div className="flex items-center gap-1 text-on-surface-variant select-none">
       <button
         type="button"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-        className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+        className="p-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
         title="Previous Page (PageUp / Left Arrow)"
       >
         <ChevronLeft className="w-3.5 h-3.5" />
       </button>
 
-      <div className="flex items-center gap-1 text-[11px] font-mono text-slate-600">
+      <div className="flex items-center gap-1 text-[11px] font-mono text-on-surface-variant">
         <input
           type="text"
           value={localInput}
           onChange={(e) => setLocalInput(e.target.value)}
           onBlur={commitPage}
           onKeyDown={handleKeyDown}
-          className="w-8 h-6 text-center text-xs font-semibold text-slate-800 bg-stone-50 hover:bg-white focus:bg-white border border-stone-200/80 focus:border-rose-300 rounded focus:outline-none focus:ring-1 focus:ring-rose-200 transition-colors"
+          className="w-8 h-6 text-center text-xs font-semibold text-on-surface bg-surface-container-low hover:bg-surface-container-lowest focus:bg-surface-container-lowest border border-outline-variant/25 focus:border-rose-300/70 rounded focus:outline-none transition-colors"
           title="Jump to Page (Type and press Enter)"
         />
-        <span className="text-slate-400 font-sans">/</span>
-        <span className="text-slate-600 font-semibold">{numPages}</span>
+        <span className="text-outline font-sans">/</span>
+        <span className="text-on-surface-variant font-semibold">{numPages}</span>
       </div>
 
       <button
         type="button"
         disabled={currentPage >= numPages}
         onClick={() => onPageChange(Math.min(numPages, currentPage + 1))}
-        className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-stone-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+        className="p-1 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
         title="Next Page (PageDown / Right Arrow)"
       >
         <ChevronRight className="w-3.5 h-3.5" />

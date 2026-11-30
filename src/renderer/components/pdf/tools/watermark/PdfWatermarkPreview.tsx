@@ -103,18 +103,18 @@ export const PdfWatermarkPreview: React.FC<PdfWatermarkPreviewProps> = ({
     options.type === 'text' ? Boolean(options.text.trim()) : Boolean(options.imageDataUrl);
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-between p-6 overflow-y-auto select-none bg-stone-100/50">
+    <div className="flex-1 flex flex-col items-center justify-between p-6 overflow-y-auto select-none bg-surface-container-low/70">
       {/* Centered Preview Canvas with Live Interactive Watermark */}
       <div className="flex-1 flex items-center justify-center p-4 w-full">
         <div
           ref={cardRef}
-          className="relative bg-white rounded-2xl shadow-md border border-stone-200/80 overflow-hidden transition-all flex items-center justify-center"
+          className="relative bg-white rounded-2xl shadow-md border border-outline-variant/30 overflow-hidden transition-all flex items-center justify-center"
           style={{ width: pageSize.width, height: pageSize.height }}
         >
           <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
 
           {!isRendered && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-stone-300 pointer-events-none">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-stone-400 pointer-events-none">
               <FileText className="w-8 h-8 animate-pulse" />
               <span className="text-xs font-mono mt-1">Page {currentPage}</span>
             </div>
@@ -175,7 +175,7 @@ export const PdfWatermarkPreview: React.FC<PdfWatermarkPreviewProps> = ({
               ) : null}
 
               {/* Floating Move Indicator */}
-              <div className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 bg-white/95 border border-stone-200/80 rounded-full p-1 shadow-xs text-stone-500 transition-opacity pointer-events-none">
+              <div className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 bg-surface-container-lowest/95 border border-outline-variant/30 rounded-full p-1 shadow-xs text-on-surface-variant transition-opacity pointer-events-none">
                 <Move className="w-2.5 h-2.5" />
               </div>
             </div>
@@ -185,22 +185,22 @@ export const PdfWatermarkPreview: React.FC<PdfWatermarkPreviewProps> = ({
 
       {/* Page Stepper Navigation */}
       {totalPages > 1 && (
-        <div className="flex items-center gap-3 p-1.5 px-3 rounded-2xl bg-white/90 border border-stone-200/80 shadow-2xs text-xs font-medium text-stone-600">
+        <div className="flex items-center gap-3 p-1.5 px-3 rounded-2xl bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-2xs text-xs font-medium text-on-surface-variant">
           <button
             onClick={handlePrev}
             disabled={currentPage === 1}
-            className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 disabled:opacity-20 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-20 transition-colors cursor-pointer"
             title="Previous Page"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <span>
-            Page <span className="font-semibold text-stone-800">{currentPage}</span> of {totalPages}
+            Page <span className="font-semibold text-on-surface">{currentPage}</span> of {totalPages}
           </span>
           <button
             onClick={handleNext}
             disabled={currentPage === totalPages}
-            className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 disabled:opacity-20 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-20 transition-colors cursor-pointer"
             title="Next Page"
           >
             <ChevronRight className="w-4 h-4" />

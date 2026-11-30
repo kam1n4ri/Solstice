@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Search, X } from 'lucide-react';
-import { RecentFileRecord, ToolCategory, ToolId } from '@shared/types';
+import { RecentFileRecord, ToolId } from '@shared/types';
 import { TOOLS_CATALOG } from '@/data/tools';
 import { HubHeader } from './HubHeader';
 import { HubSidebar, HubViewId } from './HubSidebar';
@@ -13,7 +13,6 @@ import { fetchGitHubReleases, checkHasUnseenUpdate } from '@/lib/hub/updatesServ
 
 export const HubView: React.FC = () => {
   const [activeView, setActiveView] = useState<HubViewId>('apps');
-  const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTools, setActiveTools] = useState<ToolId[]>([]);
   const [recentFiles, setRecentFiles] = useState<RecentFileRecord[]>([]);
@@ -98,39 +97,17 @@ export const HubView: React.FC = () => {
   }, []);
 
 
-  // Filter catalog by search query and category
+  // Filter catalog by search query
   const filteredTools = useMemo(() => {
-    return TOOLS_CATALOG.filter((tool) => {
-      const matchesCategory =
-        selectedCategory === 'all' || tool.category === selectedCategory;
-      const q = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        !q ||
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return TOOLS_CATALOG;
+    return TOOLS_CATALOG.filter(
+      (tool) =>
         tool.name.toLowerCase().includes(q) ||
         tool.tagline.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q);
-      return matchesCategory && matchesSearch;
-    });
-  }, [selectedCategory, searchQuery]);
-
-  // Aggregate active counts for sidebar badges
-  const activeCountsByCategory = useMemo(() => {
-    const counts: Record<ToolCategory, number> = {
-      all: activeTools.length,
-      productivity: 0,
-      media: 0,
-      utility: 0,
-    };
-
-    activeTools.forEach((activeId) => {
-      const found = TOOLS_CATALOG.find((t) => t.id === activeId);
-      if (found) {
-        counts[found.category] = (counts[found.category] || 0) + 1;
-      }
-    });
-
-    return counts;
-  }, [activeTools]);
+        tool.description.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
 
   const filteredRecentFiles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -139,14 +116,6 @@ export const HubView: React.FC = () => {
       (f) => f.fileName.toLowerCase().includes(q) || f.tool.toLowerCase().includes(q)
     );
   }, [recentFiles, searchQuery]);
-
-  const headerTitle = useMemo(() => {
-    if (selectedCategory === 'productivity') return 'Productivity';
-    if (selectedCategory === 'media') return 'Media & Canvas';
-    return 'Welcome back';
-  }, [selectedCategory]);
-
-  const isCenteredHome = activeView === 'apps' && selectedCategory === 'all';
 
   const handleUpdateSeen = useCallback(() => {
     setHasUnseenUpdate(false);
@@ -170,12 +139,6 @@ export const HubView: React.FC = () => {
     <div className="h-screen w-screen overflow-hidden bg-surface-container-low font-sans text-on-surface antialiased select-none flex">
       {/* Left Navigation Rail */}
       <HubSidebar
-        currentCategory={selectedCategory}
-        onSelectCategory={(cat) => {
-          setSelectedCategory(cat);
-          setSearchQuery('');
-        }}
-        activeCountsByCategory={activeCountsByCategory}
         activeView={activeView}
         onSelectView={handleSelectView}
         hasUnseenUpdate={hasUnseenUpdate}
@@ -188,11 +151,11 @@ export const HubView: React.FC = () => {
             searchQuery={searchQuery}
             onSearchChange={handleHeaderSearchChange}
             activeCount={activeTools.length}
-            hideSearch={activeView !== 'apps' || isCenteredHome}
+            hideSearch={true}
           />
 
           <main className="flex-1 overflow-y-auto">
-            <div key={`${activeView}-${selectedCategory}`} className="animate-view-enter">
+            <div key={activeView} className="animate-view-enter">
               {activeView === 'settings' ? (
                 <HubSettingsView onOpenUpdates={() => handleSelectView('updates')} />
               ) : activeView === 'updates' ? (
@@ -201,7 +164,7 @@ export const HubView: React.FC = () => {
                 <HubFontView />
               ) : activeView === 'files' ? (
                 <HubFilesView onLaunchTool={handleLaunchTool} />
-              ) : isCenteredHome ? (
+              ) : (
                 <div className="px-7 pt-8 pb-12 max-w-4xl mx-auto w-full">
                   <div className="flex flex-col items-center text-center mb-9">
                     <div className="flex items-baseline select-none mb-2">
@@ -238,32 +201,11 @@ export const HubView: React.FC = () => {
                   <AppGrid
                     tools={filteredTools}
                     activeTools={activeTools}
-                    selectedCategory={selectedCategory}
                     isSearching={Boolean(searchQuery.trim())}
                     onLaunchTool={handleLaunchTool}
                     recentFiles={filteredRecentFiles}
                     onViewAllFiles={() => handleSelectView('files')}
                   />
-                </div>
-              ) : (
-                <div className="px-7 py-7 max-w-5xl mx-auto w-full">
-                  <header className="mb-6">
-                    <h1 className="text-xl font-semibold text-on-surface tracking-tight">
-                      {headerTitle}
-                    </h1>
-                  </header>
-
-                  <AppGrid
-                    tools={filteredTools}
-                    activeTools={activeTools}
-                    selectedCategory={selectedCategory}
-                    isSearching={Boolean(searchQuery.trim())}
-                    onLaunchTool={handleLaunchTool}
-                    recentFiles={filteredRecentFiles}
-                    onViewAllFiles={() => handleSelectView('files')}
-                  />
-
-                  <div className="pb-10" />
                 </div>
               )}
             </div>

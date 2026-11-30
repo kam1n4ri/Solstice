@@ -1,6 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import {
-  FileText, Clock, LayoutGrid, List as ListIcon, Trash2, ArrowUpDown, FolderOpen, Loader2,
+  FileText,
+  LayoutGrid,
+  List as ListIcon,
+  Trash2,
+  ArrowUpDown,
+  FolderOpen,
+  Plus,
+  Loader2,
 } from 'lucide-react';
 import { RecentDocItem, formatDocsDate } from './DocsRecentStorage';
 import { DocsThumbnailPreview } from './DocsThumbnailPreview';
@@ -12,13 +19,11 @@ interface DocsRecentListProps {
   onOpenDocument: (doc: RecentDocItem) => void;
   onRemoveDocument: (doc: RecentDocItem, e: React.MouseEvent) => void;
   onOpenFilePicker: () => void;
+  onCreateNew: () => void;
+  onClearSearch?: () => void;
   isPreparing?: boolean;
   preparingId?: string | null;
 }
-
-const getFormatBadgeStyle = (_format?: string) => {
-  return 'bg-blue-50/70 text-blue-700/80 border-blue-200/60';
-};
 
 export const DocsRecentList: React.FC<DocsRecentListProps> = ({
   documents,
@@ -26,6 +31,8 @@ export const DocsRecentList: React.FC<DocsRecentListProps> = ({
   onOpenDocument,
   onRemoveDocument,
   onOpenFilePicker,
+  onCreateNew,
+  onClearSearch,
   isPreparing = false,
   preparingId = null,
 }) => {
@@ -51,107 +58,147 @@ export const DocsRecentList: React.FC<DocsRecentListProps> = ({
   }, [documents, searchQuery, sortOrder]);
 
   return (
-    <section className="select-none space-y-3">
-      {/* Controls Header */}
-      <div className="flex items-center justify-between pb-1 text-on-surface">
-        <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4 text-outline" />
-          <span className="text-xs font-semibold text-outline tracking-wider uppercase">
+    <section className="select-none space-y-4">
+      {/* Controls Row */}
+      <div className="flex items-center justify-between gap-3 text-on-surface">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="text-xs font-semibold text-on-surface-variant tracking-wide uppercase">
             Recent documents
-          </span>
+          </h2>
           {filtered.length > 0 && (
-            <span className="text-[11px] font-mono text-outline">({filtered.length})</span>
+            <span className="text-[11px] font-mono text-outline">{filtered.length}</span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onOpenFilePicker}
-            title="Open file from disk (Ctrl+O)"
-            className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface bg-surface-container-low hover:bg-surface-container border border-surface-container transition-colors"
-          >
-            <FolderOpen className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
             onClick={() => setSortOrder((p) => (p === 'recent' ? 'alphabetical' : 'recent'))}
             title={sortOrder === 'recent' ? 'Sort: Last Modified' : 'Sort: Alphabetical'}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low border border-outline-variant/20 transition-colors cursor-pointer"
           >
-            <ArrowUpDown className="h-3.5 w-3.5 text-outline" />
-            <span className="capitalize">{sortOrder}</span>
+            <ArrowUpDown className="h-3 w-3 text-outline" />
+            <span>{sortOrder === 'recent' ? 'Recent' : 'A–Z'}</span>
           </button>
 
-          <div className="flex items-center bg-surface-container-low p-0.5 rounded-lg border border-surface-container">
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              title="Grid view"
-              className={cn('p-1 rounded-md transition-colors', viewMode === 'grid' ? 'bg-white text-on-surface shadow-xs' : 'text-on-surface-variant hover:text-on-surface')}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('list')}
-              title="List view"
-              className={cn('p-1 rounded-md transition-colors', viewMode === 'list' ? 'bg-white text-on-surface shadow-xs' : 'text-on-surface-variant hover:text-on-surface')}
-            >
-              <ListIcon className="h-3.5 w-3.5" />
-            </button>
+          <div
+            className="inline-flex items-center p-1 rounded-xl bg-surface-container-low/80 border border-outline-variant/20"
+            role="group"
+            aria-label="Document layout"
+          >
+            {(['grid', 'list'] as const).map((mode) => {
+              const Icon = mode === 'grid' ? LayoutGrid : ListIcon;
+              const label = mode === 'grid' ? 'Grid view' : 'List view';
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setViewMode(mode)}
+                  title={label}
+                  aria-label={label}
+                  className={cn(
+                    'p-1.5 rounded-lg transition-colors cursor-pointer',
+                    viewMode === mode
+                      ? 'bg-surface-container-lowest text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.05)]'
+                      : 'text-outline hover:text-on-surface'
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Empty State */}
+      {/* Empty State or Documents */}
       {filtered.length === 0 ? (
-        <div className="py-14 flex flex-col items-center justify-center text-center rounded-xl bg-surface-container-low/40 border border-surface-container shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
-          <div className="h-10 w-10 rounded-xl bg-surface-container-low flex items-center justify-center text-outline mb-2 border border-surface-container">
+        <div className="py-16 px-6 flex flex-col items-center justify-center text-center rounded-2xl bg-surface-container-low/45 border border-outline-variant/20">
+          <div className="h-11 w-11 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 flex items-center justify-center text-outline mb-3">
             <FileText className="h-5 w-5" />
           </div>
-          <p className="text-xs font-medium text-on-surface mb-0.5">
-            {searchQuery ? `No documents matching "${searchQuery}"` : 'No recent documents'}
+          <p className="text-sm font-medium text-on-surface">
+            {searchQuery ? `No documents matching "${searchQuery}"` : 'No documents yet'}
           </p>
-          <p className="text-[11px] text-on-surface-variant max-w-xs">
-            {searchQuery ? 'Try checking for typos or searching a different term.' : 'Open an existing file or start with a template.'}
+          <p className="text-xs text-on-surface-variant mt-1 max-w-xs">
+            {searchQuery
+              ? 'Try another search term or clear your search.'
+              : 'Start a fresh document or open an existing Word, Markdown, or text file.'}
           </p>
+          <div className="mt-4 flex items-center gap-2 flex-wrap justify-center">
+            {searchQuery && onClearSearch ? (
+              <button
+                type="button"
+                onClick={onClearSearch}
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+              >
+                Clear search
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onCreateNew}
+                  disabled={isPreparing}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 hover:bg-blue-100/80 transition-colors cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>New Document</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenFilePicker}
+                  disabled={isPreparing}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest border border-outline-variant/30 text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+                >
+                  <FolderOpen className="h-3.5 w-3.5" />
+                  <span>Open File</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       ) : viewMode === 'grid' ? (
-        /* Grid View */
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div
+          key="grid"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 animate-in fade-in duration-150"
+        >
           {filtered.map((doc) => {
             const isItemOpening = isPreparing && preparingId === doc.id;
             return (
-              <div
+              <article
                 key={doc.id}
                 onClick={() => !isPreparing && onOpenDocument(doc)}
                 className={cn(
-                  'group flex flex-col text-left cursor-pointer rounded-xl bg-surface-container-lowest border border-outline-variant/30 hover:border-blue-200 shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_20px_rgba(191,219,254,0.3)] hover:-translate-y-0.5 transition-all duration-200 overflow-hidden',
+                  'group flex flex-col text-left cursor-pointer rounded-2xl bg-surface-container-lowest border border-outline-variant/30 hover:border-blue-200/80 dark:hover:border-blue-800/50 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 transition-all duration-150 overflow-hidden',
                   isPreparing && 'cursor-wait'
                 )}
               >
-                <div className="w-full aspect-[1/1.25] bg-surface-container-low/40 p-2 border-b border-surface-container/60 relative overflow-hidden group-hover:bg-surface-container-lowest transition-colors">
-                  <div className="w-full h-full rounded-md overflow-hidden border border-outline-variant/20 shadow-xs bg-white relative">
-                    <DocsThumbnailPreview title={doc.title} snippet={doc.snippet} previewHtml={doc.previewHtml} />
+                <div className="w-full aspect-[1/1.12] bg-surface-container-low/50 p-2.5 border-b border-outline-variant/15 relative overflow-hidden">
+                  <div className="w-full h-full rounded-xl overflow-hidden border border-outline-variant/20 bg-surface-container-lowest relative">
+                    <DocsThumbnailPreview
+                      title={doc.title}
+                      snippet={doc.snippet}
+                      previewHtml={doc.previewHtml}
+                    />
                     {isItemOpening && (
-                      <div className="absolute inset-0 bg-white/75 backdrop-blur-[1px] flex items-center justify-center">
-                        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+                      <div className="absolute inset-0 bg-surface-container-lowest/80 backdrop-blur-[1px] flex items-center justify-center">
+                        <Loader2 className="h-5 w-5 animate-spin text-outline" />
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="p-3 flex flex-col justify-between gap-1.5">
-                  <span className="text-xs font-medium text-on-surface truncate group-hover:text-blue-600/90 transition-colors">
+                <div className="p-3.5 flex flex-col justify-between gap-2">
+                  <span className="text-xs font-semibold text-on-surface truncate group-hover:text-blue-600/90 dark:group-hover:text-blue-400 transition-colors">
                     {doc.title}
                   </span>
                   <div className="flex items-center justify-between text-[11px] text-outline">
                     <div className="flex items-center gap-1.5 truncate">
-                      <span className={cn('text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-md border font-medium', getFormatBadgeStyle(doc.format))}>
+                      <span className="text-[10px] font-mono uppercase text-blue-600/80 dark:text-blue-400">
                         {doc.format}
                       </span>
+                      <span>&middot;</span>
                       <span className="truncate">{formatDocsDate(doc.lastModified)}</span>
                     </div>
                     <button
@@ -159,70 +206,62 @@ export const DocsRecentList: React.FC<DocsRecentListProps> = ({
                       disabled={isPreparing}
                       onClick={(e) => onRemoveDocument(doc, e)}
                       title="Remove or delete document"
-                      className="p-1 rounded-md text-outline hover:text-slate-700 hover:bg-slate-100/80 transition-colors opacity-0 group-hover:opacity-100 disabled:pointer-events-none"
+                      className="p-1 rounded-lg text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-colors opacity-0 group-hover:opacity-100 disabled:pointer-events-none cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       ) : (
-        /* List View */
-        <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
-          <div className="grid grid-cols-12 py-2 px-4 text-[11px] font-semibold text-outline uppercase tracking-wider bg-surface-container-low border-b border-surface-container">
-            <span className="col-span-6">Name</span>
-            <span className="col-span-2">Format</span>
-            <span className="col-span-3">Last Modified</span>
-            <span className="col-span-1 text-right">Action</span>
-          </div>
-          <div className="divide-y divide-surface-container/50">
-            {filtered.map((doc) => {
-              const isItemOpening = isPreparing && preparingId === doc.id;
-              return (
-                <div
-                  key={doc.id}
-                  onClick={() => !isPreparing && onOpenDocument(doc)}
-                  className={cn(
-                    'grid grid-cols-12 items-center py-2.5 px-4 hover:bg-surface-container-low cursor-pointer transition-colors group',
-                    isPreparing && 'cursor-wait'
-                  )}
-                >
-                  <div className="col-span-6 flex items-center gap-2.5 truncate pr-2">
+        <div
+          key="list"
+          className="divide-y divide-outline-variant/15 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 px-2 py-1 animate-in fade-in duration-150"
+        >
+          {filtered.map((doc) => {
+            const isItemOpening = isPreparing && preparingId === doc.id;
+            return (
+              <div
+                key={doc.id}
+                onClick={() => !isPreparing && onOpenDocument(doc)}
+                className={cn(
+                  'flex items-center justify-between gap-4 px-3 py-2.5 rounded-xl hover:bg-surface-container-low/70 cursor-pointer transition-colors group',
+                  isPreparing && 'cursor-wait'
+                )}
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <span className="w-12 shrink-0 text-[11px] font-mono uppercase text-blue-600/85 dark:text-blue-400">
                     {isItemOpening ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-500/80 shrink-0" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <FileText className="h-4 w-4 text-blue-500/80 shrink-0" />
+                      doc.format
                     )}
-                    <span className="text-xs font-medium text-on-surface truncate group-hover:text-blue-600/90 transition-colors">
-                      {doc.title}
-                    </span>
-                  </div>
-                  <div className="col-span-2">
-                    <span className={cn('text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-md border font-medium', getFormatBadgeStyle(doc.format))}>
-                      {doc.format}
-                    </span>
-                  </div>
-                  <div className="col-span-3 text-xs text-on-surface-variant truncate">
-                    {formatDocsDate(doc.lastModified)}
-                  </div>
-                  <div className="col-span-1 flex items-center justify-end">
-                    <button
-                      type="button"
-                      disabled={isPreparing}
-                      onClick={(e) => onRemoveDocument(doc, e)}
-                      title="Remove or delete document"
-                      className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-outline hover:text-slate-700 hover:bg-slate-100/80 transition-all disabled:pointer-events-none"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  </span>
+                  <span className="text-xs font-medium text-on-surface truncate group-hover:text-blue-600/90 dark:group-hover:text-blue-400 transition-colors">
+                    {doc.title}
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-[11px] text-outline font-mono">
+                    {formatDocsDate(doc.lastModified)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isPreparing}
+                    onClick={(e) => onRemoveDocument(doc, e)}
+                    title="Remove or delete document"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-all disabled:pointer-events-none cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </section>

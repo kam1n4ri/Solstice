@@ -137,7 +137,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
   };
 
   return (
-    <div className="DocsEditor-wrapper flex-1 flex flex-col h-full relative overflow-hidden bg-[#f8fafd] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static">
+    <div className="DocsEditor-wrapper flex-1 flex flex-col h-full relative overflow-hidden bg-surface-container-low/70 dark:bg-surface print:h-auto print:overflow-visible print:p-0 print:bg-white print:static">
       {/* Floating Contextual Table Toolbar pinned at top of document */}
       <DocsTableToolbar editor={editor} />
 
@@ -145,7 +145,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
         ref={scrollContainerRef}
         onClick={handleContainerClick}
         onContextMenu={handleContextMenu}
-        className="DocsEditor-scroll flex-1 flex flex-col h-full overflow-auto transition-colors select-text relative bg-[#f8fafd] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static"
+        className="DocsEditor-scroll flex-1 flex flex-col h-full overflow-auto transition-colors select-text relative bg-surface-container-low/70 dark:bg-surface print:h-auto print:overflow-visible print:p-0 print:bg-white print:static"
       >
         {/* Editor Center Container with standard A4 desktop page width (794px) */}
         <div
@@ -180,10 +180,10 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
                   : undefined,
               }}
               className={cn(
-                'DocsEditor-paper w-full transition-all duration-200 outline-none text-slate-900 print:shadow-none print:border-none print:m-0 print:p-0 print:w-full print:max-w-none print:min-h-0 print:h-auto print:static relative z-10',
+                'DocsEditor-paper w-full transition-all duration-200 outline-none print:shadow-none print:border-none print:m-0 print:p-0 print:w-full print:max-w-none print:min-h-0 print:h-auto print:static relative z-10',
                 isPrintLayout
-                  ? 'w-[794px] max-w-[794px] px-[68px] pt-[76px] pb-[76px] bg-transparent'
-                  : 'max-w-5xl px-8 py-8 min-h-full border-x border-[#e3e6e6] bg-white shadow-xs'
+                  ? 'w-[794px] max-w-[794px] px-[68px] pt-[76px] pb-[76px] bg-transparent text-slate-900'
+                  : 'max-w-5xl px-10 py-9 min-h-full border-x border-outline-variant/20 bg-surface-container-lowest text-on-surface shadow-[0_1px_4px_rgba(15,23,42,0.03)]'
               )}
             >
               {isPrintLayout && (
@@ -205,24 +205,24 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
         onOpenImageModal={onOpenImageModal}
       />
 
-      {/* Floating unobtrusive statistics pill (leaves canvas open and fluid) */}
+      {/* Floating frosted statistics pill */}
       {showLiveWordCount && (
-        <div className="fixed bottom-4 left-6 z-20 flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-xs text-[11px] text-slate-500 font-sans select-none print:hidden">
+        <div className="fixed bottom-4 left-6 z-20 flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/30 shadow-[0_2px_10px_rgba(15,23,42,0.06)] text-[11px] text-on-surface-variant font-sans select-none print:hidden">
           {isPrintLayout && (
             <>
-              <span className="font-medium text-slate-700">
+              <span className="font-medium text-on-surface">
                 Page {currentPage} of {totalPages}
               </span>
-              <span className="text-slate-300">•</span>
+              <span className="text-outline/50">&middot;</span>
             </>
           )}
           <span className="flex items-center gap-1.5">
-            <Type className="h-3 w-3 text-slate-400" />
+            <Type className="h-3 w-3 text-outline" />
             <span>{wordCount} words</span>
           </span>
-          <span className="text-slate-300">•</span>
+          <span className="text-outline/50">&middot;</span>
           <span>{characterCount} chars</span>
-          <span className="text-slate-300">•</span>
+          <span className="text-outline/50">&middot;</span>
           <span>~{readingTime} min</span>
         </div>
       )}

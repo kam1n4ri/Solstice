@@ -206,6 +206,17 @@
   color: transparent !important;
 }
 
+.textLayer mark.pdf-search-match {
+  color: transparent !important;
+  background-color: rgba(253, 224, 71, 0.55) !important;
+  border-radius: 2px;
+}
+
+.textLayer mark.pdf-search-match-active {
+  background-color: rgba(251, 113, 133, 0.5) !important;
+  outline: 1.5px solid rgba(225, 29, 72, 0.6);
+}
+
 /* TipTap ProseMirror Typography & Canvas Styling */
 .ProseMirror {
   outline: none;
@@ -708,5 +719,20 @@
   .ProseMirror blockquote {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+  }
+
+  .pdf-print-page {
+    margin: 0 auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  .pdf-print-page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
   }
 }

@@ -28,11 +28,11 @@ export const PdfWatermarkRotationSection: React.FC<PdfWatermarkRotationSectionPr
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
-          <RotateCw className="w-3.5 h-3.5 text-stone-400" />
+        <label className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
+          <RotateCw className="w-3.5 h-3.5 text-on-surface-variant" />
           <span>Rotation Angle</span>
         </label>
-        <span className="text-[11px] font-mono font-medium text-stone-600 bg-stone-100/80 px-2 py-0.5 rounded-md border border-stone-200/60">
+        <span className="text-[11px] font-mono font-medium text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md border border-outline-variant/25">
           {rotation > 0 ? `+${rotation}°` : `${rotation}°`}
         </span>
       </div>
@@ -45,7 +45,7 @@ export const PdfWatermarkRotationSection: React.FC<PdfWatermarkRotationSectionPr
         step={1}
         value={rotation}
         onChange={handleSliderChange}
-        className="w-full accent-rose-500 cursor-pointer h-1.5 bg-stone-200 rounded-lg appearance-none"
+        className="w-full accent-rose-500 cursor-pointer h-1.5 bg-surface-container rounded-lg appearance-none"
       />
 
       {/* Soft Snap Quick Pills */}
@@ -64,8 +64,8 @@ export const PdfWatermarkRotationSection: React.FC<PdfWatermarkRotationSectionPr
               onClick={() => onChangeRotation(item.value)}
               className={`py-1 text-[11px] font-medium rounded-lg border transition-all cursor-pointer text-center ${
                 isSelected
-                  ? 'bg-rose-50 border-rose-200/80 text-rose-700 font-semibold shadow-2xs'
-                  : 'bg-stone-50/60 hover:bg-stone-100/80 border-stone-200/60 text-stone-600'
+                  ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-200/80 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 font-semibold'
+                  : 'bg-surface-container-low hover:bg-surface-container border-outline-variant/25 text-on-surface-variant'
               }`}
             >
               {item.label}

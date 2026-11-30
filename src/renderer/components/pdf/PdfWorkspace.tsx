@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { usePdfDocument } from './usePdfDocument';
 import { PdfHeader } from './PdfHeader';
 import { PdfCanvas } from './PdfCanvas';
@@ -8,8 +8,11 @@ import { PdfToolbar } from './PdfToolbar';
 import { usePdfAnnotations } from './annotations/usePdfAnnotations';
 import { usePdfFileOps } from './usePdfFileOps';
 import { ActivePdfDocument } from './PdfContainer';
-import { AlertCircle } from 'lucide-react';
 import { PdfOrganizeView } from './organize/PdfOrganizeView';
+import { usePdfKeyboardShortcuts } from './usePdfKeyboardShortcuts';
+import { usePdfPrint } from './usePdfPrint';
+import { PdfPasswordPrompt, PdfErrorView } from './PdfPasswordPrompt';
+import { PdfSearchHighlightState } from './pdfSearchHighlight';
 
 interface PdfWorkspaceProps {
   document: ActivePdfDocument;
@@ -24,63 +27,53 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   onOpenTool,
   onDocumentUpdate,
 }) => {
-  const { doc, numPages, outline, defaultPageDimensions, isLoading, error, getPage } =
+  const { doc, numPages, outline, defaultPageDimensions, isLoading, error, passwordPrompt, submitPassword, getPage } =
     usePdfDocument(document.data);
 
   const [scale, setScale] = useState<number>(1.15);
   const [rotation, setRotation] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [scrollToPage, setScrollToPage] = useState<number | null>(null);
+  const [scrollTarget, setScrollTarget] = useState<{ page: number; seq: number } | null>(null);
+  const scrollSeqRef = useRef<number>(0);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchHighlight, setSearchHighlight] = useState<PdfSearchHighlightState | null>(null);
   const [isOrganizeMode, setIsOrganizeMode] = useState<boolean>(false);
   const [organizeData, setOrganizeData] = useState<Uint8Array | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState<number>(240);
 
   const ann = usePdfAnnotations();
+  const { isPreparingPrint, handlePrint, triggerNativePrint } = usePdfPrint(numPages);
 
   // Passive page change (from user scrolling canvas)
   const handlePageChange = useCallback((page: number) => {
     setCurrentPage(page);
   }, []);
 
-  // Programmatic jump to page (from toolbar input, next/prev buttons, sidebar thumbnails, keyboard)
+  // Programmatic jump to page (re-triggers even when re-selecting the same page)
   const handleJumpToPage = useCallback((page: number) => {
+    scrollSeqRef.current += 1;
     setCurrentPage(page);
-    setScrollToPage(page);
+    setScrollTarget({ page, seq: scrollSeqRef.current });
   }, []);
 
-  // Keyboard navigation shortcuts: Ctrl+F, PageUp, PageDown, Home, End, Space
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const activeEl = window.document.activeElement;
-      const activeTag = (activeEl?.tagName || '').toLowerCase();
-      const isInput =
-        activeTag === 'input' ||
-        activeTag === 'textarea' ||
-        (activeEl as HTMLElement)?.isContentEditable;
-      if (isInput) return;
+  const handleToggleSearch = useCallback(() => {
+    setIsSearchOpen((prev) => !prev);
+  }, []);
 
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
-        e.preventDefault();
-        setIsSearchOpen((prev) => !prev);
-      } else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
-        e.preventDefault();
-        handleJumpToPage(Math.min(numPages, currentPage + 1));
-      } else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
-        e.preventDefault();
-        handleJumpToPage(Math.max(1, currentPage - 1));
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        handleJumpToPage(1);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        handleJumpToPage(numPages);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, numPages, handleJumpToPage]);
+  const handleExitOrganize = useCallback(() => {
+    setIsOrganizeMode(false);
+    setOrganizeData(null);
+  }, []);
+
+  usePdfKeyboardShortcuts({
+    currentPage,
+    numPages,
+    isOrganizeMode,
+    onJumpToPage: handleJumpToPage,
+    onToggleSearch: handleToggleSearch,
+    onExitOrganize: handleExitOrganize,
+  });
 
   const handleSearchFromSelection = useCallback((text: string) => {
     setSearchQuery(text);
@@ -94,7 +87,6 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     });
   }, []);
   const handleRotate = useCallback(() => setRotation((prev) => (prev + 90) % 360), []);
-  const handlePrint = useCallback(() => window.solsticeAPI?.pdfPrint?.(), []);
 
   // Dedicated Auto-Save, Rename, Reveal & Export Operations
   const {
@@ -111,6 +103,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     initialFileName: document.fileName,
     documentData: document.data,
     annotations: ann.annotations,
+    rotation,
     exportDocumentWithAnnotations: ann.exportDocumentWithAnnotations,
   });
 
@@ -121,10 +114,10 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
 
   const handleOpenOrganize = useCallback(async () => {
     await flushAutoSave();
-    const baked = await ann.exportDocumentWithAnnotations(document.data).catch(() => document.data);
+    const baked = await ann.exportDocumentWithAnnotations(document.data, rotation).catch(() => document.data);
     setOrganizeData(baked);
     setIsOrganizeMode(true);
-  }, [flushAutoSave, ann, document.data]);
+  }, [flushAutoSave, ann, document.data, rotation]);
 
   useEffect(() => {
     const unsub = window.solsticeAPI?.onSaveAndCloseRequested?.(async () => {
@@ -144,27 +137,24 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     setScale(Math.max(0.5, Math.min(2.5, containerWidth / (defaultPageDimensions.width || 600))));
   }, [defaultPageDimensions.width, sidebarWidth]);
 
-  if (error) {
+  if (passwordPrompt.required) {
     return (
-      <div className="min-h-screen bg-[#fafbfc] flex flex-col items-center justify-center p-8 text-center font-sans">
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 mb-3 shadow-sm">
-          <AlertCircle className="w-6 h-6" />
-        </div>
-        <h2 className="text-sm font-bold text-slate-800">Failed to Open PDF Document</h2>
-        <p className="text-xs text-slate-500 mt-1 max-w-md">{error}</p>
-        <button
-          onClick={onBackToHome}
-          className="mt-4 px-4 py-2 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-slate-700 hover:bg-stone-50 shadow-sm transition-all"
-        >
-          Return to Studio Home
-        </button>
-      </div>
+      <PdfPasswordPrompt
+        fileName={document.fileName}
+        incorrect={passwordPrompt.incorrect}
+        onSubmit={submitPassword}
+        onBackToHome={onBackToHome}
+      />
     );
+  }
+
+  if (error) {
+    return <PdfErrorView error={error} onBackToHome={onBackToHome} />;
   }
 
   if (isOrganizeMode) {
     return (
-      <div className="h-screen w-screen bg-[#fafbfc] dark:bg-surface flex flex-col font-sans overflow-hidden">
+      <div className="h-screen w-screen bg-surface-container-low dark:bg-surface flex flex-col font-sans overflow-hidden">
         <PdfHeader
           title={title}
           onTitleChange={setTitle}
@@ -178,6 +168,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
             setIsOrganizeMode(false);
             setOrganizeData(null);
           }}
+          backTitle="Return to Reader (Esc)"
         />
         <PdfOrganizeView
           initialFilePath={filePath}
@@ -199,7 +190,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   }
 
   return (
-    <div className="h-screen w-screen bg-[#fafbfc] dark:bg-surface flex flex-col font-sans overflow-hidden">
+    <div className="h-screen w-screen bg-surface-container-low/70 dark:bg-surface flex flex-col font-sans overflow-hidden">
       <PdfHeader
         title={title}
         onTitleChange={setTitle}
@@ -264,11 +255,12 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
               }}
               doc={doc}
               onJumpToPage={handleJumpToPage}
+              onSearchStateChange={setSearchHighlight}
               initialQuery={searchQuery}
             />
 
             {isLoading ? (
-              <div className="flex-1 flex items-center justify-center text-xs text-slate-400 font-medium">
+              <div className="flex-1 flex items-center justify-center text-xs text-on-surface-variant font-medium">
                 <span className="animate-pulse">Rendering PDF document...</span>
               </div>
             ) : (
@@ -280,7 +272,10 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
                 currentPage={currentPage}
                 onPageChange={handlePageChange}
                 defaultDims={defaultPageDimensions}
-                scrollToPage={scrollToPage}
+                scrollTarget={scrollTarget}
+                forceRenderAll={isPreparingPrint}
+                onAllPagesRendered={triggerNativePrint}
+                searchHighlight={searchHighlight}
                 annotations={ann.annotations}
                 activeTool={ann.activeTool}
                 highlightColor={ann.highlightColor}

@@ -22,7 +22,10 @@
 - [x] Removed legacy Electron runtime (`src/main/`, `src/preload/`) and stubbed egui launcher/theme crates (`apps/`, `crates/`).
 - [x] Unified app version sync across `package.json`, `Cargo.toml`, and Hub Updates, added Hub Settings folder/storage utility, and added automated unit tests (`npm test`).
 - [x] Redesigned the Hub shell & Home screen with a rounded inset workspace, clean floating sidebar navigation, centered Home search across apps and recent files, and a collapsible Upcoming apps section.
-- [x] Redesigned Files & Workspaces, Library (formerly Fonts, with open specimen rows and underline tabs), Updates (status card + hairline release history + clean `RELEASE_NOTES.md` workflow), and Settings (full tab with theme previews and workspace storage) alongside Tauri v2 1-click in-app auto-updating.
+- [x] Redesigned Files & Workspaces, Library (formerly Fonts, with open specimen rows and underline tabs), Updates (status card + hairline release history + clean `RELEASE_NOTES.md` workflow), Settings (full tab with theme previews and workspace storage), and trimmed redundant Categories view in Hub alongside Tauri v2 1-click in-app auto-updating.
+- [x] Redesigned Solstice Docs (Docs Home, starter templates, full in-editor toolbar/menus/modals with Light & Dark mode support, plus delete modal & link/image/title fixes).
+- [x] Redesigned Solstice PDF (PDF Home inset workspace shell, reader header/toolbar/sidebars/popovers/organize desk, and all 7 standalone PDF tool panels/cards/results with Light & Dark mode support and pale rose accents), removed 2 unused sidebar files, and fixed Organize thumbnail drag-and-drop, title rename disk sync, repeat page jumps, rotation persistence/annotations, print rendering, mouse-up capture, Esc/Arrow shortcuts, Eraser tool, canvas search highlighting, locked-PDF password prompt, starred-PDF pinning, and offline CMaps.
+- [x] Redesigned Solstice Whiteboard (rounded dot-grid inset desk with quiet top-bar **Boards / Templates** underline tabs, clean hero + recent boards + 4 visual starter templates, dark-aware desk cards & vector illustrations, widened delete modal, synced Excalidraw & top bar/menus/library CSS with Light & Dark modes, and fixed Home board loading payload propagation, PNG async export promise awaiting, cold-load error banner wiring, and Export dropdown Esc dismissal).
 
 ---
 

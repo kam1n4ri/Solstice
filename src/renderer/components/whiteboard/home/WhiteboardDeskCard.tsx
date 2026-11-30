@@ -1,110 +1,76 @@
 import React from 'react';
-import { ArrowUpRight, Trash2, Loader2 } from 'lucide-react';
-import {
-  ArchitectureIllustration,
-  WireframeIllustration,
-  RetroIllustration,
-  NapkinMathIllustration,
-  FreeformIllustration,
-} from './WhiteboardDeskIllustrations';
-
-export type WashiTapeColor = 'yellow' | 'mint' | 'pink' | 'peach';
-
-export interface DeskSheetItem {
-  id: string;
-  title: string;
-  relativeTime: string;
-  statLabel: string;
-  tapeColor: WashiTapeColor;
-  tiltClass: string;
-  illustrationType: 'architecture' | 'wireframe' | 'retro' | 'math' | 'freeform';
-  filePath?: string | null;
-  templateId?: string;
-}
+import { ArrowUpRight, Trash2 } from 'lucide-react';
+import { DeskSheet } from './WhiteboardDeskData';
+import { DeskIllustrationPreview } from './WhiteboardDeskIllustrations';
 
 interface WhiteboardDeskCardProps {
-  sheet: DeskSheetItem;
-  onOpen: (sheet: DeskSheetItem) => void;
-  onRemove?: (id: string, filePath?: string | null, e?: React.MouseEvent) => void;
-  isLoading?: boolean;
+  sheet: DeskSheet;
+  onOpen: (sheet: DeskSheet) => void;
+  onDelete: (sheet: DeskSheet) => void;
 }
 
-const TAPE_CLASSES: Record<WashiTapeColor, string> = {
-  yellow: 'bg-[#fef08a]/90 border-t border-b border-[#fde047]/70 rotate-[-1deg]',
-  mint: 'bg-[#a7f3d0]/85 border-t border-b border-[#6ee7b7]/70 rotate-[1.2deg]',
-  pink: 'bg-[#fecdd3]/90 border-t border-b border-[#fda4af]/70 rotate-[-0.6deg]',
-  peach: 'bg-[#fed7aa]/90 border-t border-b border-[#fdba74]/70 rotate-[0.8deg]',
+const TAPE_CLASSES: Record<DeskSheet['tapeStyle'], string> = {
+  'amber-left': '-top-2.5 left-6 w-12 h-4 bg-amber-100/80 dark:bg-amber-900/45 -rotate-3 border-amber-200/50 dark:border-amber-700/35',
+  'mint-top': '-top-2.5 left-1/2 -translate-x-1/2 w-12 h-4 bg-emerald-100/80 dark:bg-emerald-900/45 rotate-2 border-emerald-200/50 dark:border-emerald-700/35',
+  'pink-right': '-top-2.5 right-6 w-12 h-4 bg-rose-100/80 dark:bg-rose-900/45 rotate-3 border-rose-200/50 dark:border-rose-700/35',
+  'blue-top': '-top-2.5 left-1/2 -translate-x-1/2 w-12 h-4 bg-sky-100/80 dark:bg-sky-900/45 -rotate-2 border-sky-200/50 dark:border-sky-700/35',
 };
 
 export const WhiteboardDeskCard: React.FC<WhiteboardDeskCardProps> = ({
   sheet,
   onOpen,
-  onRemove,
-  isLoading = false,
+  onDelete,
 }) => {
-  const renderIllustration = () => {
-    switch (sheet.illustrationType) {
-      case 'architecture':
-        return <ArchitectureIllustration />;
-      case 'wireframe':
-        return <WireframeIllustration />;
-      case 'retro':
-        return <RetroIllustration />;
-      case 'math':
-        return <NapkinMathIllustration />;
-      default:
-        return <FreeformIllustration />;
-    }
-  };
-
   return (
     <div
-      onClick={() => !isLoading && onOpen(sheet)}
-      className={`group relative flex flex-col bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-[0_4px_18px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1.5 transition-all duration-200 cursor-pointer select-none ${sheet.tiltClass}`}
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(sheet)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen(sheet);
+        }
+      }}
+      className={`group relative bg-surface-container-lowest rounded-2xl p-3 border border-outline-variant/25 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:border-amber-200/80 dark:hover:border-amber-700/50 transition-all duration-200 cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-amber-300/60 ${sheet.tiltClass} hover:rotate-0 hover:-translate-y-0.5`}
     >
-      {/* Washi Tape Strip */}
+      {/* Translucent Washi Tape */}
       <div
-        className={`absolute -top-2.5 left-1/2 -translate-x-1/2 w-14 h-4 rounded-[1.5px] backdrop-blur-[0.5px] shadow-[0_1px_2px_rgba(0,0,0,0.05)] pointer-events-none z-10 ${TAPE_CLASSES[sheet.tapeColor]}`}
+        className={`absolute border backdrop-blur-[1px] pointer-events-none z-10 rounded-[2px] transition-transform duration-200 group-hover:scale-105 ${TAPE_CLASSES[sheet.tapeStyle]}`}
       />
 
-      {/* Inner Miniature Canvas with Dot Grid */}
-      <div className="w-full aspect-[16/10] bg-[#faf8f5] rounded-xl border border-slate-200/60 p-2 relative overflow-hidden flex items-center justify-center bg-[radial-gradient(#e2ddd3_1px,transparent_1px)] [background-size:10px_10px] group-hover:bg-[#fbf9f6] transition-colors">
-        {isLoading ? (
-          <Loader2 className="h-5 w-5 animate-spin text-amber-600 stroke-[2.2]" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center group-hover:scale-[1.03] transition-transform duration-200">
-            {renderIllustration()}
-          </div>
-        )}
+      {/* Delete Button on Hover */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(sheet);
+        }}
+        className="absolute top-4 right-4 z-20 p-1.5 rounded-lg bg-surface-container-lowest/90 hover:bg-rose-50/90 dark:hover:bg-rose-950/60 text-outline hover:text-rose-600 dark:hover:text-rose-300 border border-outline-variant/25 hover:border-rose-200/70 dark:hover:border-rose-800/50 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all shadow-sm cursor-pointer"
+        title="Remove board"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
 
-        {/* Hover Delete Action (for user-saved boards) */}
-        {onRemove && (
-          <button
-            type="button"
-            onClick={(e) => onRemove(sheet.id, sheet.filePath, e)}
-            title="Delete whiteboard"
-            className="absolute top-2 right-2 p-1 rounded-lg bg-white/95 border border-slate-200/70 text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition-all cursor-pointer shadow-2xs z-20"
-          >
-            <Trash2 className="h-3 w-3" />
-          </button>
-        )}
+      {/* Miniature Sketch Canvas */}
+      <div className="aspect-[16/10] w-full rounded-xl bg-surface-container-low/65 border border-outline-variant/20 overflow-hidden mb-3 relative bg-[radial-gradient(rgba(148,163,184,0.22)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:12px_12px] flex items-center justify-center p-2">
+        <DeskIllustrationPreview kind={sheet.illustration} />
       </div>
 
-      {/* Title & External Link */}
-      <div className="pt-3 pb-1 flex items-center justify-between gap-2">
-        <span className="text-xs font-bold text-slate-900 truncate group-hover:text-amber-800 transition-colors">
+      {/* Footer Info */}
+      <div className="px-1 flex items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold text-on-surface truncate group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
           {sheet.title}
-        </span>
-        <ArrowUpRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-800 transition-colors shrink-0" />
+        </h3>
+        <ArrowUpRight className="h-3.5 w-3.5 text-outline opacity-0 group-hover:opacity-100 transition-all shrink-0 -translate-x-1 group-hover:translate-x-0 group-hover:text-amber-600 dark:group-hover:text-amber-400" />
       </div>
 
-      {/* Footer Metadata */}
-      <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400">
-        <span className="font-caveat text-sm text-slate-500 font-bold">
+      <div className="px-1 flex items-baseline justify-between mt-1">
+        <span className="font-caveat text-sm text-on-surface-variant leading-none">
           {sheet.relativeTime}
         </span>
-        <span className="text-[9.5px] font-mono tracking-wider font-semibold text-slate-400">
-          {sheet.statLabel}
+        <span className="text-[10px] font-medium text-outline uppercase tracking-wider">
+          Canvas
         </span>
       </div>
     </div>

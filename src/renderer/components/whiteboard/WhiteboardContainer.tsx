@@ -79,18 +79,18 @@ export const WhiteboardContainer: React.FC = () => {
 
   if (isColdLoading) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen w-screen bg-[#faf8f5] bg-[radial-gradient(#dcd7cc_1.2px,transparent_1.2px)] [background-size:26px_26px] text-slate-800 select-none">
+      <div className="flex flex-col items-center justify-center h-screen w-screen bg-surface-container-low bg-[radial-gradient(rgba(148,163,184,0.22)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:24px_24px] text-on-surface select-none">
         <div className="flex flex-col items-center gap-3">
           <div className="flex items-baseline">
-            <span className="text-2xl font-extrabold tracking-tight text-slate-900">
+            <span className="text-2xl font-bold tracking-tight text-on-surface">
               Solstice
             </span>
-            <span className="font-caveat text-3xl font-bold text-amber-600/90 ml-2 lowercase tracking-wide">
+            <span className="font-caveat text-3xl font-bold text-amber-600/90 dark:text-amber-400 ml-2 lowercase tracking-wide">
               whiteboard
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium mt-1">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600/90" />
+          <div className="flex items-center gap-2 text-xs text-on-surface-variant font-medium mt-1">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600/90 dark:text-amber-400" />
             <span>Opening whiteboard...</span>
           </div>
         </div>
@@ -113,9 +113,9 @@ export const WhiteboardContainer: React.FC = () => {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col items-center justify-center h-screen w-screen bg-[#faf8f5] bg-[radial-gradient(#dcd7cc_1.2px,transparent_1.2px)] [background-size:26px_26px] text-slate-800 select-none">
-          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Loader2 className="h-4 w-4 animate-spin text-amber-600/90" />
+        <div className="flex flex-col items-center justify-center h-screen w-screen bg-surface-container-low bg-[radial-gradient(rgba(148,163,184,0.22)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:24px_24px] text-on-surface select-none">
+          <div className="flex items-center gap-2 text-xs text-on-surface-variant font-medium">
+            <Loader2 className="h-4 w-4 animate-spin text-amber-600/90 dark:text-amber-400" />
             <span>Loading canvas...</span>
           </div>
         </div>

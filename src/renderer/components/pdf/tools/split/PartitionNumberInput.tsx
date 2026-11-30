@@ -97,7 +97,7 @@ export const PartitionNumberInput: React.FC<PartitionNumberInputProps> = ({
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       aria-label={ariaLabel}
-      className={`w-14 px-2 py-1 rounded-lg border border-stone-200/90 bg-white text-xs font-mono text-center text-stone-800 transition-colors focus:outline-none focus:border-rose-300 focus:ring-2 focus:ring-rose-100/60 ${className}`}
+      className={`w-14 px-2 py-1 rounded-lg border border-outline-variant/30 bg-surface-container-low text-xs font-mono text-center text-on-surface transition-colors focus:outline-none focus:border-rose-300/70 focus:bg-surface-container-lowest ${className}`}
     />
   );
 };

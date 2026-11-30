@@ -97,6 +97,24 @@ export const PdfContainer: React.FC = () => {
     setActiveTool(toolId as ActivePdfTool);
   }, []);
 
+  // Close active standalone tool modal with Escape (blur focused form controls first)
+  useEffect(() => {
+    if (!activeTool) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tag = activeEl?.tagName?.toLowerCase();
+      if (activeEl && (tag === 'input' || tag === 'textarea' || tag === 'select')) {
+        activeEl.blur();
+        return;
+      }
+      e.preventDefault();
+      setActiveTool(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTool]);
+
   return (
     <>
       {/* 1. Studio Home or Document Viewer */}

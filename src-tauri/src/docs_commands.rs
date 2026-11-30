@@ -175,6 +175,9 @@ pub async fn docs_export_file(
     payload: DocsExportPayload,
 ) -> Result<DocsExportResult, String> {
     let ext = payload.format.to_lowercase();
+    if ext == "pdf" && payload.data.is_none() {
+        return Err("PDF export requires rendered PDF bytes or system print dialog.".to_string());
+    }
     let default_name = format!("{}.{}", sanitize_doc_title(&payload.title), ext);
 
     let mut dialog = rfd::AsyncFileDialog::new()

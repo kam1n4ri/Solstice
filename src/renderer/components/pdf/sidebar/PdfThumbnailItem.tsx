@@ -91,8 +91,8 @@ const PdfThumbnailItemComponent: React.FC<PdfThumbnailItemProps> = ({
         style={{ width: previewWidth ? `${previewWidth}px` : undefined }}
         className={`p-1 rounded-lg transition-all border flex items-center justify-center ${
           isSelected
-            ? 'bg-stone-100 border-stone-300/90 shadow-2xs'
-            : 'bg-white border-stone-200/80 hover:border-stone-300 hover:shadow-2xs'
+            ? 'bg-rose-50/75 dark:bg-rose-950/40 border-rose-300/80 dark:border-rose-700/60 shadow-2xs'
+            : 'bg-surface-container-lowest border-outline-variant/25 hover:border-outline-variant/50 hover:shadow-2xs'
         }`}
       >
         <div className="relative bg-white w-full flex items-center justify-center rounded overflow-hidden min-h-[90px]">
@@ -101,7 +101,7 @@ const PdfThumbnailItemComponent: React.FC<PdfThumbnailItemProps> = ({
             className="block rounded shadow-[0_1px_3px_rgba(44,38,30,0.08)] max-w-full h-auto"
           />
           {!isRendered && (
-            <div className="absolute inset-0 bg-stone-50 flex items-center justify-center text-[10px] text-slate-400 font-mono">
+            <div className="absolute inset-0 bg-surface-container flex items-center justify-center text-[10px] text-on-surface-variant font-mono">
               p. {pageNumber}
             </div>
           )}
@@ -109,7 +109,7 @@ const PdfThumbnailItemComponent: React.FC<PdfThumbnailItemProps> = ({
       </div>
       <span
         className={`text-[11px] font-mono mt-1.5 transition-colors ${
-          isSelected ? 'font-bold text-slate-800' : 'text-slate-500 group-hover:text-slate-800'
+          isSelected ? 'font-bold text-rose-700 dark:text-rose-300' : 'text-on-surface-variant group-hover:text-on-surface'
         }`}
       >
         {pageNumber}

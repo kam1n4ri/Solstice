@@ -1,24 +1,22 @@
 import React, { useEffect } from 'react';
-import { Trash2, X, FolderX } from 'lucide-react';
-import { DeskSheetItem } from './WhiteboardDeskCard';
+import { FolderX, Trash2, X } from 'lucide-react';
+import { DeskSheet } from './WhiteboardDeskData';
 
 interface WhiteboardDeleteConfirmModalProps {
-  isOpen: boolean;
-  sheet: DeskSheetItem | null;
+  sheet: DeskSheet | null;
   onClose: () => void;
-  onRemoveFromRecents: (sheet: DeskSheetItem) => void;
-  onDeleteFromDisk: (sheet: DeskSheetItem) => void;
+  onRemoveFromRecents: (sheet: DeskSheet) => void;
+  onDeleteFromDisk: (sheet: DeskSheet) => void;
 }
 
 export const WhiteboardDeleteConfirmModal: React.FC<WhiteboardDeleteConfirmModalProps> = ({
-  isOpen,
   sheet,
   onClose,
   onRemoveFromRecents,
   onDeleteFromDisk,
 }) => {
   useEffect(() => {
-    if (!isOpen) return;
+    if (!sheet) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -27,9 +25,9 @@ export const WhiteboardDeleteConfirmModal: React.FC<WhiteboardDeleteConfirmModal
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [sheet, onClose]);
 
-  if (!isOpen || !sheet) return null;
+  if (!sheet) return null;
 
   const hasFilePath = Boolean(sheet.filePath);
 
@@ -38,65 +36,66 @@ export const WhiteboardDeleteConfirmModal: React.FC<WhiteboardDeleteConfirmModal
       role="dialog"
       aria-modal="true"
       aria-labelledby="whiteboard-delete-dialog-title"
-      className="fixed inset-0 z-50 bg-slate-900/20 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-150 select-none font-sans"
+      className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-150 select-none font-sans"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl border border-[#e8e4dc] shadow-xl max-w-sm w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150"
+        className="bg-surface-container-lowest text-on-surface rounded-2xl border border-outline-variant/35 shadow-xl max-w-md w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-[#faf8f5] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
           title="Close dialog"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-50/90 text-amber-700/90 border border-amber-200/70 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 text-rose-600/90 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/40 flex items-center justify-center shrink-0">
             <Trash2 className="h-4 w-4" />
           </div>
-          <div className="flex-1 pr-4">
-            <h3 id="whiteboard-delete-dialog-title" className="text-sm font-semibold text-slate-900">
-              Remove Whiteboard
+          <div className="flex-1 pr-5">
+            <h3 id="whiteboard-delete-dialog-title" className="text-sm font-semibold text-on-surface">
+              Remove &ldquo;{sheet.title}&rdquo;
             </h3>
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Remove <strong className="text-slate-800 font-medium">&ldquo;{sheet.title}&rdquo;</strong> from your desk
-              {hasFilePath ? ', or permanently delete the file from disk?' : '?'}
+            <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+              Deleting removes only your Solstice working copy. Your original external board and exported files stay safe.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant/15">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer whitespace-nowrap"
           >
             Cancel
           </button>
 
-          <button
-            type="button"
-            onClick={() => onRemoveFromRecents(sheet)}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <FolderX className="h-3.5 w-3.5 text-slate-500" />
-            <span>Remove from Recents</span>
-          </button>
-
-          {hasFilePath && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => onDeleteFromDisk(sheet)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100/80 text-rose-600 border border-rose-200/60 transition-colors flex items-center gap-1.5 cursor-pointer"
+              onClick={() => onRemoveFromRecents(sheet)}
+              className="px-3 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low hover:bg-surface-container border border-outline-variant/25 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Delete from Disk</span>
+              <FolderX className="h-3.5 w-3.5 text-outline shrink-0" />
+              <span>Remove from Recents</span>
             </button>
-          )}
+
+            {hasFilePath && (
+              <button
+                type="button"
+                onClick={() => onDeleteFromDisk(sheet)}
+                className="px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700/90 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/50 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                <span>Delete File</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

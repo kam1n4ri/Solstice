@@ -110,17 +110,17 @@ export const PdfPageNumberPreview: React.FC<PdfPageNumberPreviewProps> = ({
       : 'sans-serif';
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-between p-6 overflow-y-auto select-none bg-stone-100/50">
+    <div className="flex-1 flex flex-col items-center justify-between p-6 overflow-y-auto select-none bg-surface-container-low/70">
       {/* Centered Preview Canvas */}
       <div className="flex-1 flex items-center justify-center p-4 w-full">
         <div
-          className="relative bg-white rounded-2xl shadow-md border border-stone-200/80 overflow-hidden transition-all flex items-center justify-center"
+          className="relative bg-white rounded-2xl shadow-md border border-outline-variant/30 overflow-hidden transition-all flex items-center justify-center"
           style={{ width: pageSize.width, height: pageSize.height }}
         >
           <canvas ref={canvasRef} className="block w-full h-full" />
 
           {!isRendered && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-stone-300">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-stone-400">
               <FileText className="w-8 h-8 animate-pulse" />
               <span className="text-xs font-mono mt-1">Page {currentPage}</span>
             </div>
@@ -128,8 +128,8 @@ export const PdfPageNumberPreview: React.FC<PdfPageNumberPreviewProps> = ({
 
           {/* Excluded Page Notice */}
           {!isNumberActiveOnPage() && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 border border-stone-200 shadow-2xs text-[11px] text-stone-500 font-medium flex items-center gap-1.5 backdrop-blur-xs">
-              <Ban className="w-3.5 h-3.5 text-rose-500" />
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-surface-container-lowest/95 border border-outline-variant/30 shadow-2xs text-[11px] text-on-surface-variant font-medium flex items-center gap-1.5 backdrop-blur-xs">
+              <Ban className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
               <span>Page {currentPage} skipped (no page number)</span>
             </div>
           )}
@@ -159,22 +159,22 @@ export const PdfPageNumberPreview: React.FC<PdfPageNumberPreviewProps> = ({
 
       {/* Page Stepper Navigation */}
       {totalPages > 1 && (
-        <div className="flex items-center gap-3 p-1.5 px-3 rounded-2xl bg-white/90 border border-stone-200/80 shadow-2xs text-xs font-medium text-stone-600">
+        <div className="flex items-center gap-3 p-1.5 px-3 rounded-2xl bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-2xs text-xs font-medium text-on-surface-variant">
           <button
             onClick={handlePrev}
             disabled={currentPage === 1}
-            className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 disabled:opacity-20 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-20 transition-colors cursor-pointer"
             title="Previous Page"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <span>
-            Page <span className="font-semibold text-stone-800">{currentPage}</span> of {totalPages}
+            Page <span className="font-semibold text-on-surface">{currentPage}</span> of {totalPages}
           </span>
           <button
             onClick={handleNext}
             disabled={currentPage === totalPages}
-            className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 disabled:opacity-20 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-20 transition-colors cursor-pointer"
             title="Next Page"
           >
             <ChevronRight className="w-4 h-4" />

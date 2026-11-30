@@ -60,7 +60,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
     const val = e.target.value;
     setLocalTitle(val);
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    debounceTimerRef.current = setTimeout(() => commitTitle(val), 1500);
+    debounceTimerRef.current = setTimeout(() => commitTitle(val), 450);
   };
 
   const showToast = (msg: string) => {
@@ -111,16 +111,19 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
   ];
 
   return (
-    <header className="bg-[#f8fafd] dark:bg-surface text-slate-800 dark:text-on-surface select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
+    <header className="bg-surface-container-low/70 dark:bg-surface text-on-surface select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
       <div className="px-4 flex items-center justify-between gap-4">
         {/* Left: Back Arrow, Brand Text Logo, Title, Status, and Menu Bar */}
         <div className="flex items-center gap-3">
           {onBackToHome && (
             <button
               type="button"
-              onClick={onBackToHome}
+              onClick={() => {
+                commitTitle();
+                onBackToHome();
+              }}
               title="Return to Docs Home"
-              className="p-1.5 rounded-lg text-slate-500 dark:text-on-surface-variant hover:text-slate-900 dark:hover:text-on-surface hover:bg-slate-200/60 dark:hover:bg-surface-container-high transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -128,7 +131,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
 
           {/* Solstice Docs Brand Text (The Logo) */}
           <div className="flex items-baseline select-none shrink-0 pr-1">
-            <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-on-surface">
+            <span className="text-base font-bold tracking-tight text-on-surface">
               Solstice
             </span>
             <span className="font-caveat text-xl font-bold text-blue-600/90 dark:text-blue-400 ml-1.5 lowercase tracking-wide">
@@ -136,7 +139,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
             </span>
           </div>
 
-          <div className="h-5 w-px bg-slate-300/60 mx-1 shrink-0" />
+          <div className="h-5 w-px bg-outline-variant/30 mx-1 shrink-0" />
 
           <div className="flex flex-col justify-center pl-1">
             {/* Title, Folder & Status Row */}
@@ -161,7 +164,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
                   }
                 }}
                 placeholder="Untitled document"
-                className="bg-transparent hover:outline hover:outline-1 hover:outline-slate-300 focus:bg-white px-2 py-0.5 rounded text-[18px] font-normal text-slate-800 leading-tight focus:outline-none focus:ring-1 focus:ring-blue-300 transition-colors w-64"
+                className="bg-transparent hover:bg-surface-container/60 focus:bg-surface-container-lowest px-2 py-0.5 rounded-lg text-[17px] font-medium text-on-surface leading-tight focus:outline-none focus:ring-1 focus:ring-blue-300/70 transition-colors w-64"
               />
 
               {/* Folder (Reveal in File Explorer) button */}
@@ -180,17 +183,17 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
                 className={cn(
                   'p-1 rounded-full transition-colors',
                   filePath
-                    ? 'text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 cursor-pointer'
-                    : 'text-slate-300 opacity-50 cursor-not-allowed'
+                    ? 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container cursor-pointer'
+                    : 'text-outline/50 cursor-not-allowed'
                 )}
               >
                 <Folder className="h-4 w-4" />
               </button>
 
-              {/* Quiet muted status text matching Google Docs */}
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 ml-1">
-                <CloudCheck className="h-3.5 w-3.5 text-slate-400" />
-                <span className="text-[11px] font-sans text-slate-500">{statusText}</span>
+              {/* Quiet muted status text */}
+              <div className="flex items-center gap-1.5 text-xs text-outline ml-1">
+                <CloudCheck className="h-3.5 w-3.5 text-outline" />
+                <span className="text-[11px] font-sans text-outline">{statusText}</span>
               </div>
             </div>
 
@@ -210,11 +213,11 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
           <button
             onClick={() => setShowExportMenu((prev) => !prev)}
             title="Export Document"
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium text-[#001d35] bg-[#c2e7ff] hover:bg-[#b3defa] transition-colors shadow-none"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 active:scale-[0.98] transition-all cursor-pointer"
           >
-            <Download className="h-3.5 w-3.5 text-[#001d35]" />
+            <Download className="h-3.5 w-3.5" />
             <span>Export</span>
-            <ChevronDown className="h-3 w-3 text-[#001d35] opacity-70" />
+            <ChevronDown className="h-3 w-3 opacity-75" />
           </button>
 
           {showExportMenu && (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Copy } from 'lucide-react';
 
 interface PdfContextMenuProps {
@@ -7,6 +7,15 @@ interface PdfContextMenuProps {
 }
 
 export const PdfContextMenu: React.FC<PdfContextMenuProps> = ({ position, onClose }) => {
+  useEffect(() => {
+    if (!position) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [position, onClose]);
+
   if (!position) return null;
 
   const handleCopy = (e: React.MouseEvent) => {
@@ -25,16 +34,16 @@ export const PdfContextMenu: React.FC<PdfContextMenuProps> = ({ position, onClos
     <div
       style={{ left: `${left}px`, top: `${top}px` }}
       onMouseDown={(e) => e.stopPropagation()}
-      className="fixed z-50 min-w-[130px] bg-white/95 backdrop-blur-md rounded-xl border border-stone-200/90 shadow-xl p-1 text-xs font-sans animate-in fade-in zoom-in-95 duration-100 select-none"
+      className="fixed z-50 min-w-[130px] bg-surface-container-lowest/95 backdrop-blur-md rounded-xl border border-outline-variant/30 shadow-xl p-1 text-xs font-sans animate-in fade-in zoom-in-95 duration-100 select-none"
     >
       <button
         type="button"
         onClick={handleCopy}
-        className="flex items-center gap-2 w-full px-2.5 py-1.5 rounded-lg text-slate-700 hover:text-slate-900 hover:bg-stone-100 transition-colors cursor-pointer text-left font-medium"
+        className="flex items-center gap-2 w-full px-2.5 py-1.5 rounded-lg text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer text-left font-medium"
       >
-        <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <Copy className="w-3.5 h-3.5 text-on-surface-variant shrink-0" />
         <span className="flex-1">Copy</span>
-        <span className="text-[10px] text-slate-400 font-mono tracking-tight">Ctrl+C</span>
+        <span className="text-[10px] text-on-surface-variant/70 font-mono tracking-tight">Ctrl+C</span>
       </button>
     </div>
   );

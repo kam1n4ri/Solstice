@@ -92,7 +92,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
             setShowHighlightPicker(false);
           }}
           title="Text Color"
-          className="flex items-center gap-0.5 p-1.5 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
+          className="flex items-center gap-0.5 p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
         >
           <div className="flex flex-col items-center">
             <Palette className="h-3.5 w-3.5" />
@@ -170,10 +170,10 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
           }}
           title="Highlight Color"
           className={cn(
-            'flex items-center gap-0.5 p-1.5 rounded-full transition-colors',
+            'flex items-center gap-0.5 p-1.5 rounded-full transition-colors cursor-pointer',
             editor.isActive('highlight')
-              ? 'bg-blue-50/80 text-blue-700/90'
-              : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
+              ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300'
+              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
           )}
         >
           <div className="flex flex-col items-center">

@@ -57,18 +57,18 @@ const PdfSidebarComponent: React.FC<PdfSidebarProps> = ({
   return (
     <aside
       style={{ width: `${width}px` }}
-      className="h-full border-r border-stone-200/90 bg-[#fafbfc] flex flex-col shrink-0 z-10 relative select-none"
+      className="h-full border-r border-outline-variant/20 bg-surface-container-low/60 dark:bg-surface-container-low flex flex-col shrink-0 z-10 relative select-none"
     >
       {/* 1. Header & Tab Switcher */}
-      <div className="p-2.5 border-b border-stone-200/80 flex items-center shrink-0">
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-stone-200/60 border border-stone-200/80 flex-1">
+      <div className="p-2.5 border-b border-outline-variant/15 flex items-center shrink-0">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-container/70 border border-outline-variant/20 flex-1">
           <button
             type="button"
             onClick={() => setActiveTab('thumbnails')}
-            className={`flex-1 py-1 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 py-1 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'thumbnails'
-                ? 'bg-white text-slate-800 shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-surface-container-lowest text-on-surface shadow-2xs font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -78,10 +78,10 @@ const PdfSidebarComponent: React.FC<PdfSidebarProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('outline')}
-            className={`flex-1 py-1 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 py-1 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'outline'
-                ? 'bg-white text-slate-800 shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-surface-container-lowest text-on-surface shadow-2xs font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             <ListTree className="w-3.5 h-3.5" />
@@ -110,10 +110,10 @@ const PdfSidebarComponent: React.FC<PdfSidebarProps> = ({
           /* Outline Bookmarks Tree */
           <div>
             {!outline || outline.length === 0 || !doc ? (
-              <div className="p-6 text-center flex flex-col items-center justify-center text-slate-400">
-                <BookmarkX className="w-8 h-8 text-stone-300 mb-2" />
-                <p className="text-xs font-medium text-slate-500">No bookmarks found</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+              <div className="p-6 text-center flex flex-col items-center justify-center text-outline">
+                <BookmarkX className="w-8 h-8 text-outline/50 mb-2" />
+                <p className="text-xs font-medium text-on-surface-variant">No bookmarks found</p>
+                <p className="text-[11px] text-outline mt-0.5">
                   This document does not contain an embedded table of contents.
                 </p>
               </div>

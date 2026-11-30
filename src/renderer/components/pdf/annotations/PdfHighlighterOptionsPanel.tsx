@@ -17,9 +17,9 @@ export const PdfHighlighterOptionsPanel: React.FC<PdfHighlighterOptionsPanelProp
     <div className="pt-2 space-y-2.5">
       {/* Highlighter Color Section */}
       <div>
-        <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 tracking-wider uppercase mb-1.5">
+        <div className="flex items-center justify-between text-[10px] font-semibold text-on-surface-variant tracking-wider uppercase mb-1.5">
           <span>Highlight Tone</span>
-          <span className="font-medium text-slate-600 capitalize">{activeHighlight.name}</span>
+          <span className="font-medium text-on-surface capitalize">{activeHighlight.name}</span>
         </div>
         <div className="grid grid-cols-5 gap-1.5">
           {HIGHLIGHT_COLORS.map((c) => {
@@ -31,8 +31,8 @@ export const PdfHighlighterOptionsPanel: React.FC<PdfHighlighterOptionsPanelProp
                 onClick={() => onSelectHighlightColor(c.color)}
                 className={`h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
                   isSelected
-                    ? 'ring-2 ring-stone-400 ring-offset-2 scale-105 border-stone-400/80 shadow-2xs'
-                    : 'border-stone-200 hover:scale-105'
+                    ? 'ring-2 ring-rose-300 dark:ring-rose-500/60 ring-offset-2 ring-offset-surface-container-lowest scale-105 border-outline-variant/60 shadow-2xs'
+                    : 'border-outline-variant/30 hover:scale-105'
                 }`}
                 style={{ backgroundColor: c.color }}
                 title={c.name}
@@ -48,7 +48,7 @@ export const PdfHighlighterOptionsPanel: React.FC<PdfHighlighterOptionsPanelProp
       </div>
 
       {/* Highlighter Live Text Preview */}
-      <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200/60 text-center select-none">
+      <div className="p-2.5 rounded-xl bg-white/95 border border-outline-variant/25 text-center select-none">
         <span
           className="px-2 py-0.5 rounded text-[11px] font-medium text-slate-800 transition-colors leading-relaxed"
           style={{ backgroundColor: highlightColor }}

@@ -110,6 +110,9 @@ export function usePdfAnnotations() {
         case 'h':
           setActiveTool('highlight');
           break;
+        case 'e':
+          setActiveTool('eraser');
+          break;
         case 'escape':
           setActiveTool('select');
           break;
@@ -121,8 +124,8 @@ export function usePdfAnnotations() {
   }, [undo, redo]);
 
   const exportDocumentWithAnnotations = useCallback(
-    async (originalBytes: Uint8Array): Promise<Uint8Array> => {
-      return await embedAnnotationsIntoPdf(originalBytes, annotations);
+    async (originalBytes: Uint8Array, rotationDelta: number = 0): Promise<Uint8Array> => {
+      return await embedAnnotationsIntoPdf(originalBytes, annotations, rotationDelta);
     },
     [annotations]
   );

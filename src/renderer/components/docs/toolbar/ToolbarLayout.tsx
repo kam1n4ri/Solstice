@@ -64,16 +64,16 @@ export const ToolbarLayout: React.FC<ToolbarLayoutProps> = ({ editor, onOpenLink
         type="button"
         onClick={onOpenLinkModal}
         title="Insert link (Ctrl+K)"
-        className={cn('p-1.5 rounded-full transition-colors', editor.isActive('link') ? 'bg-blue-50/80 text-blue-700/90' : 'text-slate-700 hover:bg-slate-200/60')}
+        className={cn('p-1.5 rounded-full transition-colors cursor-pointer', editor.isActive('link') ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container')}
       ><Link2 className="h-3.5 w-3.5" /></button>
       <button
         type="button"
         onClick={onOpenImageModal}
         title="Insert image"
-        className="p-1.5 rounded-full text-slate-700 hover:bg-slate-200/60 transition-colors"
+        className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
       ><ImageIcon className="h-3.5 w-3.5" /></button>
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5" />
 
       {/* Alignment Dropdown */}
       <div className="relative">
@@ -82,21 +82,21 @@ export const ToolbarLayout: React.FC<ToolbarLayoutProps> = ({ editor, onOpenLink
           onClick={() => { setShowAlign(!showAlign); setShowSpacing(false); }}
           title="Alignment"
           className={cn(
-            'flex items-center gap-0.5 p-1.5 rounded-full transition-colors',
-            showAlign ? 'bg-slate-200/80 text-slate-900' : 'text-slate-700 hover:bg-slate-200/60'
+            'flex items-center gap-0.5 p-1.5 rounded-full transition-colors cursor-pointer',
+            showAlign ? 'bg-surface-container text-on-surface' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
           )}
         >
           <AlignIcon className="h-3.5 w-3.5" /><ChevronDown className="h-2.5 w-2.5 opacity-60" />
         </button>
         {showAlign && (
-          <div className="absolute top-full left-0 mt-1.5 p-1 bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-lg z-50 flex gap-0.5 animate-in fade-in duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-1 bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 rounded-xl shadow-lg z-50 flex gap-0.5 animate-in fade-in duration-100">
             {ALIGNS.map(({ id, title, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => { editor.chain().focus().setTextAlign(id).run(); setShowAlign(false); }}
                 title={title}
-                className={cn('p-1.5 rounded-md transition-colors', editor.isActive({ textAlign: id }) ? 'bg-blue-50/80 text-blue-700/90' : 'text-slate-700 hover:bg-slate-100/80')}
+                className={cn('p-1.5 rounded-md transition-colors cursor-pointer', editor.isActive({ textAlign: id }) ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container')}
               ><Icon className="h-3.5 w-3.5" /></button>
             ))}
           </div>
@@ -110,27 +110,27 @@ export const ToolbarLayout: React.FC<ToolbarLayoutProps> = ({ editor, onOpenLink
           onClick={() => { setShowSpacing(!showSpacing); setShowAlign(false); }}
           title="Line & paragraph spacing"
           className={cn(
-            'flex items-center gap-0.5 p-1.5 rounded-full transition-colors',
-            showSpacing ? 'bg-slate-200/80 text-slate-900' : 'text-slate-700 hover:bg-slate-200/60'
+            'flex items-center gap-0.5 p-1.5 rounded-full transition-colors cursor-pointer',
+            showSpacing ? 'bg-surface-container text-on-surface' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
           )}
         >
           <MoveVertical className="h-3.5 w-3.5" /><ChevronDown className="h-2.5 w-2.5 opacity-60" />
         </button>
         {showSpacing && (
-          <div className="absolute top-full left-0 mt-1.5 p-1 w-32 bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-lg z-50 text-xs flex flex-col gap-0.5 animate-in fade-in duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-1 w-32 bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 rounded-xl shadow-lg z-50 text-xs flex flex-col gap-0.5 animate-in fade-in duration-100">
             {['1.0', '1.15', '1.5', '2.0'].map((lh) => (
               <button
                 key={lh}
                 type="button"
                 onClick={() => { editor.chain().focus().setLineHeight(lh).run(); setShowSpacing(false); }}
-                className="w-full text-left px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100/80 transition-colors font-medium"
+                className="w-full text-left px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-medium cursor-pointer"
               >{lh === '1.0' ? 'Single' : lh === '2.0' ? 'Double' : lh}</button>
             ))}
           </div>
         )}
       </div>
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5" />
 
       {/* Lists */}
       {LISTS.map(({ id, title, icon: Icon, act }) => (
@@ -139,20 +139,20 @@ export const ToolbarLayout: React.FC<ToolbarLayoutProps> = ({ editor, onOpenLink
           type="button"
           onClick={() => act(editor)}
           title={title}
-          className={cn('p-1.5 rounded-full transition-colors', editor.isActive(id) ? 'bg-blue-50/80 text-blue-700/90' : 'text-slate-700 hover:bg-slate-200/60')}
+          className={cn('p-1.5 rounded-full transition-colors cursor-pointer', editor.isActive(id) ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container')}
         ><Icon className="h-3.5 w-3.5" /></button>
       ))}
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5 hidden md:block" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5 hidden md:block" />
 
       {/* Indent / Outdent */}
-      <button type="button" onClick={() => editor.chain().focus().outdent().run()} title="Decrease indent" className="p-1.5 rounded-full text-slate-700 hover:bg-slate-200/60 transition-colors hidden md:inline-flex"><OutdentIcon className="h-3.5 w-3.5" /></button>
-      <button type="button" onClick={() => editor.chain().focus().indent().run()} title="Increase indent" className="p-1.5 rounded-full text-slate-700 hover:bg-slate-200/60 transition-colors hidden md:inline-flex"><IndentIcon className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={() => editor.chain().focus().outdent().run()} title="Decrease indent" className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors hidden md:inline-flex cursor-pointer"><OutdentIcon className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={() => editor.chain().focus().indent().run()} title="Increase indent" className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors hidden md:inline-flex cursor-pointer"><IndentIcon className="h-3.5 w-3.5" /></button>
 
-      <div className="h-4 w-px bg-slate-300/50 mx-0.5 hidden lg:block" />
+      <div className="h-4 w-px bg-outline-variant/30 mx-0.5 hidden lg:block" />
 
       {/* Clear Formatting */}
-      <button type="button" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} title="Clear formatting (Ctrl+\)" className="p-1.5 rounded-full text-slate-700 hover:bg-slate-200/60 transition-colors hidden lg:inline-flex"><RemoveFormatting className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} title="Clear formatting (Ctrl+\)" className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors hidden lg:inline-flex cursor-pointer"><RemoveFormatting className="h-3.5 w-3.5" /></button>
     </div>
   );
 };
