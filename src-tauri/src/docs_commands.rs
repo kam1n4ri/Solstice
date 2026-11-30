@@ -143,7 +143,9 @@ pub async fn docs_auto_save(
     app: AppHandle,
     payload: DocsAutoSavePayload,
 ) -> Result<DocsAutoSaveResult, String> {
-    let draft_id = payload.draft_id.unwrap_or_else(|| "draft-000000".to_string());
+    let draft_id = payload
+        .draft_id
+        .unwrap_or_else(|| "draft-000000".to_string());
     match save_working_doc(
         &app,
         &payload.title,
@@ -205,8 +207,7 @@ pub async fn docs_export_file(
     }
 
     if let Some(data) = payload.data {
-        fs::write(&path, data)
-            .map_err(|e| format!("Failed to export document: {}", e))?;
+        fs::write(&path, data).map_err(|e| format!("Failed to export document: {}", e))?;
     } else if ext == "docx" {
         return Err("Missing binary Word (.docx) payload for export".to_string());
     } else {
@@ -216,8 +217,7 @@ pub async fn docs_export_file(
             payload.html_content.as_bytes().to_vec()
         };
 
-        fs::write(&path, write_content)
-            .map_err(|e| format!("Failed to export document: {}", e))?;
+        fs::write(&path, write_content).map_err(|e| format!("Failed to export document: {}", e))?;
     }
 
     Ok(DocsExportResult {

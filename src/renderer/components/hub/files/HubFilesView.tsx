@@ -1,13 +1,9 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import {
-  Search,
-  RefreshCw,
-  FolderArchive,
-  AlertCircle,
-  X,
-} from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { RefreshCw, FolderArchive, AlertCircle, X } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
+import { cn } from '@/lib/utils';
 import { HubFileCard } from './HubFileCard';
+import { HubFilesToolbar, ToolFilterId } from './HubFilesToolbar';
 import { HubDeleteConfirmModal } from './HubDeleteConfirmModal';
 
 interface HubFilesViewProps {
@@ -17,8 +13,11 @@ interface HubFilesViewProps {
 export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
   const [files, setFiles] = useState<RecentFileRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedToolFilter, setSelectedToolFilter] = useState<'all' | 'docs' | 'whiteboard' | 'pdf'>('all');
+  const [selectedToolFilter, setSelectedToolFilter] = useState<ToolFilterId>('all');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSpinning, setIsSpinning] = useState(false);
+  const spinTimerRef = useRef<number | null>(null);
   const [pendingDeleteFile, setPendingDeleteFile] = useState<RecentFileRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -36,8 +35,18 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
     }
   }, []);
 
+  const handleRefreshClick = useCallback(() => {
+    setIsSpinning(true);
+    if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
+    spinTimerRef.current = window.setTimeout(() => setIsSpinning(false), 500);
+    loadFiles();
+  }, [loadFiles]);
+
   useEffect(() => {
     loadFiles();
+    return () => {
+      if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
+    };
   }, [loadFiles]);
 
   const handleOpen = (tool: ToolId, filePath: string) => {
@@ -76,11 +85,25 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
     }
   };
 
+  const countsByTool = useMemo(() => {
+    const counts: Record<ToolFilterId, number> = {
+      all: files.length,
+      docs: 0,
+      pdf: 0,
+      whiteboard: 0,
+    };
+    for (const file of files) {
+      if (file.tool === 'docs' || file.tool === 'pdf' || file.tool === 'whiteboard') {
+        counts[file.tool] += 1;
+      }
+    }
+    return counts;
+  }, [files]);
+
   const filteredFiles = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
     return files.filter((f) => {
-      const matchesTool =
-        selectedToolFilter === 'all' || f.tool === selectedToolFilter;
-      const q = searchQuery.toLowerCase().trim();
+      const matchesTool = selectedToolFilter === 'all' || f.tool === selectedToolFilter;
       const matchesSearch =
         !q ||
         f.fileName.toLowerCase().includes(q) ||
@@ -89,70 +112,40 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
     });
   }, [files, selectedToolFilter, searchQuery]);
 
-  const toolFilters = [
-    { id: 'all', label: 'All Files' },
-    { id: 'docs', label: 'Docs' },
-    { id: 'whiteboard', label: 'Whiteboards' },
-    { id: 'pdf', label: 'PDFs' },
-  ];
+  const hasActiveFilter = selectedToolFilter !== 'all' || searchQuery.trim().length > 0;
 
   return (
-    <div className="flex flex-col w-full px-margin py-space-xl max-w-7xl mx-auto">
-      {/* Header */}
-      <header className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-on-surface tracking-tight">
+    <div className="flex flex-col w-full px-7 pt-4 pb-12 max-w-5xl mx-auto">
+      <header className="mb-6 flex items-center justify-between gap-4">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-xl font-semibold text-on-surface tracking-tight">
             Files &amp; Workspaces
           </h1>
-          <p className="text-sm text-on-surface-variant mt-1">
-            Access, organize, and open your recent documents across all Solstice applications.
-          </p>
+          <span className="text-xs text-outline">
+            {files.length} {files.length === 1 ? 'file' : 'files'}
+          </span>
         </div>
 
         <button
           type="button"
-          onClick={loadFiles}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-surface-container text-on-surface hover:bg-secondary-container hover:text-on-secondary-fixed-variant transition-colors cursor-pointer self-start sm:self-auto"
+          onClick={handleRefreshClick}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/25 active:scale-[0.97] transition-all cursor-pointer"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={cn('h-3.5 w-3.5', (isLoading || isSpinning) && 'animate-spin')} />
           <span>Refresh</span>
         </button>
       </header>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-surface-container">
-        {/* Tool Filter Pills */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-container/60 border border-outline-variant/20 self-start">
-          {toolFilters.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSelectedToolFilter(tab.id as any)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                selectedToolFilter === tab.id
-                  ? 'bg-surface-container-lowest text-on-surface shadow-xs font-semibold'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      <HubFilesToolbar
+        selectedToolFilter={selectedToolFilter}
+        onSelectToolFilter={setSelectedToolFilter}
+        countsByTool={countsByTool}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
 
-        {/* Search Input */}
-        <div className="relative min-w-[240px]">
-          <Search className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter files by name or path..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-surface-container-lowest border border-outline-variant/30 text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-outline focus:ring-1 focus:ring-outline/20 transition-all"
-          />
-        </div>
-      </div>
-
-      {/* Error Banner */}
       {errorMessage && (
         <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -169,13 +162,20 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
         </div>
       )}
 
-      {/* Content Grid or Empty State */}
       {filteredFiles.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div
+          key={viewMode}
+          className={
+            viewMode === 'list'
+              ? 'divide-y divide-outline-variant/15 rounded-2xl border border-outline-variant/25 bg-surface-container-lowest px-2 py-1 animate-in fade-in duration-150'
+              : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in duration-150'
+          }
+        >
           {filteredFiles.map((file) => (
             <HubFileCard
               key={file.filePath}
               file={file}
+              viewMode={viewMode}
               onOpen={handleOpen}
               onReveal={handleReveal}
               onDelete={handleRequestDelete}
@@ -183,16 +183,30 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-surface-container/60 border border-outline-variant/30 text-on-surface-variant flex items-center justify-center mb-3">
-            <FolderArchive className="w-6 h-6" />
+        <div className="flex flex-col items-center justify-center py-20 text-center rounded-2xl bg-surface-container-low/40 border border-outline-variant/20">
+          <div className="w-11 h-11 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 text-on-surface-variant flex items-center justify-center mb-3">
+            <FolderArchive className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-semibold text-on-surface">No recent files found</h3>
+          <h3 className="text-sm font-medium text-on-surface">
+            {hasActiveFilter ? 'No matching files' : 'No saved files yet'}
+          </h3>
           <p className="text-xs text-on-surface-variant mt-1 max-w-sm">
-            {searchQuery
-              ? 'No files matched your filter query. Clear your search to view all recent files.'
-              : 'Files created or opened in Solstice Docs, Whiteboard, or PDF Studio will appear here automatically.'}
+            {hasActiveFilter
+              ? 'Try another search term or switch back to all files.'
+              : 'Files you create or open in Docs, PDF, or Whiteboard will appear here.'}
           </p>
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedToolFilter('all');
+              }}
+              className="mt-4 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+            >
+              Show all files
+            </button>
+          )}
         </div>
       )}
 

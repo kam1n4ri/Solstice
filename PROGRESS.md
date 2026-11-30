@@ -21,6 +21,8 @@
 - [x] Bug-fix pass across PDF Decrypt/Tools/Recents, Docs Save/Export/Find/Zoom/Shortcuts/Status, Whiteboard listeners/snapshots, Font downloads/cleanup, and Hub UI/Updates.
 - [x] Removed legacy Electron runtime (`src/main/`, `src/preload/`) and stubbed egui launcher/theme crates (`apps/`, `crates/`).
 - [x] Unified app version sync across `package.json`, `Cargo.toml`, and Hub Updates, added Hub Settings folder/storage utility, and added automated unit tests (`npm test`).
+- [x] Redesigned the Hub shell & Home screen with a rounded inset workspace, clean floating sidebar navigation, centered Home search across apps and recent files, and a collapsible Upcoming apps section.
+- [x] Redesigned Files & Workspaces, Library (formerly Fonts, with open specimen rows and underline tabs), Updates (status card + hairline release history + clean `RELEASE_NOTES.md` workflow), and Settings (full tab with theme previews and workspace storage) alongside Tauri v2 1-click in-app auto-updating.
 
 ---
 

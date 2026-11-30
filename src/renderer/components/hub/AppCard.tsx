@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowUpRight, Loader2 } from 'lucide-react';
 import { ToolDefinition } from '@shared/types';
 import { cn } from '@/lib/utils';
 
@@ -8,6 +8,18 @@ interface AppCardProps {
   isOpen: boolean;
   onLaunch: (toolId: ToolDefinition['id']) => Promise<void>;
 }
+
+const SHORT_LABEL: Record<string, string> = {
+  docs: 'Write, format, and export documents',
+  pdf: 'Read, annotate, merge, and convert PDFs',
+  whiteboard: 'Sketch diagrams and freeform notes',
+};
+
+const CARD_HOVER_BORDER: Record<string, string> = {
+  docs: 'hover:border-blue-200/80 dark:hover:border-blue-800/50',
+  pdf: 'hover:border-rose-200/80 dark:hover:border-rose-800/50',
+  whiteboard: 'hover:border-amber-200/80 dark:hover:border-amber-800/50',
+};
 
 export const AppCard: React.FC<AppCardProps> = ({ tool, isOpen, onLaunch }) => {
   const [isLaunching, setIsLaunching] = useState(false);
@@ -22,25 +34,39 @@ export const AppCard: React.FC<AppCardProps> = ({ tool, isOpen, onLaunch }) => {
     }
   };
 
+  if (!tool.isAvailable) {
+    return (
+      <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/15">
+        <div className="flex items-baseline gap-1 min-w-0">
+          <span className="text-xs font-semibold text-on-surface/80">Solstice</span>
+          <span className={cn('font-caveat text-base font-bold lowercase', tool.brandColorClass || 'text-on-surface-variant')}>
+            {tool.brandSuffix || tool.id}
+          </span>
+        </div>
+        <span className="text-[10px] font-medium text-outline shrink-0">Soon</span>
+      </div>
+    );
+  }
+
+  const cardHover = CARD_HOVER_BORDER[tool.id] || CARD_HOVER_BORDER.docs;
+  const shortDesc = SHORT_LABEL[tool.id] || tool.tagline;
+
   return (
     <article
+      onClick={handleLaunch}
       className={cn(
-        'group relative flex flex-col justify-between p-space-lg rounded-xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(0,0,0,0.03)] border border-outline-variant/30 transition-all duration-300',
-        tool.isAvailable
-          ? cn('hover:shadow-[0_8px_20px_rgba(0,0,0,0.05)]', tool.cardHoverBorder || 'hover:border-outline-variant/60')
-          : 'opacity-85'
+        'group flex flex-col justify-between p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 transition-all duration-150 cursor-pointer',
+        'shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)]',
+        cardHover
       )}
     >
-      <div className="flex flex-col">
-        {/* Top Header Row with Logo as in App, Running Badge, or Coming Soon Pill */}
-        <div className="flex items-center justify-between mb-space-sm min-h-[32px]">
+      <div>
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline select-none">
-            <span className="text-lg font-extrabold tracking-tight text-on-surface transition-colors">
-              Solstice
-            </span>
+            <span className="text-[18px] font-bold tracking-tight text-on-surface">Solstice</span>
             <span
               className={cn(
-                'font-caveat text-2xl font-bold ml-1.5 lowercase tracking-wide transition-transform duration-200 group-hover:scale-105 origin-left',
+                'font-caveat text-2xl font-bold ml-1.5 lowercase tracking-wide leading-none',
                 tool.brandColorClass || 'text-on-surface-variant'
               )}
             >
@@ -48,56 +74,40 @@ export const AppCard: React.FC<AppCardProps> = ({ tool, isOpen, onLaunch }) => {
             </span>
           </div>
 
-          {isOpen ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/50 px-2 py-0.5 rounded-full shrink-0">
+          {isOpen && (
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/50 dark:border-emerald-800/40 px-2 py-0.5 rounded-full shrink-0">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Running
             </span>
-          ) : !tool.isAvailable ? (
-            <span className="text-[10px] font-medium text-on-surface-variant bg-surface-container/60 border border-outline-variant/25 px-2 py-0.5 rounded-full shrink-0">
-              Coming Soon
-            </span>
-          ) : null}
+          )}
         </div>
 
-        {/* Short Description */}
-        <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed mt-space-xs">
-          {tool.description}
-        </p>
+        <p className="text-xs text-on-surface-variant mt-2 leading-relaxed">{shortDesc}</p>
       </div>
 
-      {/* Bottom Action Row: Greyed out and unclickable for unmade apps */}
-      <div className="pt-space-md mt-space-lg flex items-center justify-start border-t border-surface-container/50">
+      <div className="mt-5">
         <button
-          onClick={handleLaunch}
-          disabled={!tool.isAvailable || isLaunching}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleLaunch();
+          }}
+          disabled={isLaunching}
           type="button"
-          title={!tool.isAvailable ? 'This application is currently in development' : undefined}
           className={cn(
-            'inline-flex items-center gap-1.5 px-space-md h-8 rounded-lg text-xs font-medium transition-all duration-200 select-none',
-            !tool.isAvailable
-              ? 'bg-surface-container/30 text-on-surface-variant/40 border border-outline-variant/20 cursor-not-allowed opacity-60'
-              : isOpen
-                ? 'bg-secondary-container text-on-secondary-fixed-variant hover:bg-secondary-container/80 shadow-sm cursor-pointer'
-                : 'bg-surface-container text-on-surface hover:bg-secondary-container hover:text-on-secondary-fixed-variant cursor-pointer'
+            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/70',
+            isOpen
+              ? 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-200/60 dark:border-emerald-800/50'
+              : 'bg-surface-container-low text-on-surface border-outline-variant/30 group-hover:bg-surface-container'
           )}
         >
           {isLaunching ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <Loader2 className="h-3 w-3 animate-spin" />
           ) : isOpen ? (
-            <>
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Focus</span>
-            </>
+            <span>Focus</span>
           ) : (
             <>
-              <span>Launch</span>
-              <ArrowRight
-                className={cn(
-                  'h-3.5 w-3.5 transition-transform duration-200',
-                  tool.isAvailable ? 'group-hover:translate-x-0.5' : 'opacity-30'
-                )}
-              />
+              <span>Open</span>
+              <ArrowUpRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </>
           )}
         </button>

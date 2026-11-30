@@ -46,7 +46,9 @@ export const INITIAL_RELEASE_HISTORY: ReleaseNote[] = [
 ];
 
 const STORAGE_KEY_SEEN = 'solstice-last-seen-update-version';
-const STORAGE_KEY_CACHE = 'solstice-cached-releases';
+const STORAGE_KEY_CACHE = 'solstice-cached-releases-v2';
+
+const GENERIC_RELEASE_LINE_RE = /^see the release assets below to download and install solstice/i;
 
 export interface UpdatesCheckResult {
   releases: ReleaseNote[];
@@ -81,42 +83,49 @@ export function selectPlatformDownloadUrl(assets: unknown): string | undefined {
 }
 
 function parseReleaseNotes(data: unknown[]): ReleaseNote[] {
+  const builtinByVersion = new Map(
+    INITIAL_RELEASE_HISTORY.map((item) => [item.version, item])
+  );
+
   return data
     .filter((item: any) => item && !item.draft)
     .map((item: any): ReleaseNote => {
       const tag = typeof item.tag_name === 'string' && item.tag_name ? item.tag_name : CURRENT_APP_VERSION;
       const cleanTag = tag.startsWith('v') ? tag : `v${tag}`;
-      const title = item.name || `Release ${cleanTag}`;
+      const fallbackBuiltin = builtinByVersion.get(cleanTag);
       const published = item.published_at
         ? new Date(item.published_at).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
           })
-        : 'Recent';
+        : fallbackBuiltin?.releaseDate || 'Recent';
 
       const bodyText: string = typeof item.body === 'string' ? item.body : '';
-      const lines: string[] = bodyText
+      const rawLines: string[] = bodyText
         .split('\n')
         .map((l: string) => l.trim())
-        .filter(Boolean);
-      const highlights = lines
+        .filter((l: string) => l.length > 0 && !GENERIC_RELEASE_LINE_RE.test(l.replace(/^[-*•]\s+/, '')));
+
+      const highlights = rawLines
         .filter((l: string) => l.startsWith('- ') || l.startsWith('* ') || l.startsWith('• '))
         .map((l: string) => l.replace(/^[-*•]\s+/, ''));
-      const summaryLine = lines.find(
+      const summaryLine = rawLines.find(
         (l: string) =>
           !l.startsWith('- ') && !l.startsWith('* ') && !l.startsWith('• ') && !l.startsWith('#')
       );
 
+      // If GitHub only had generic boilerplate, prefer rich local notes when known.
+      const useBuiltinFallback = rawLines.length === 0 && Boolean(fallbackBuiltin);
+
       return {
         version: cleanTag,
-        title,
+        title: fallbackBuiltin?.title || item.name || `Release ${cleanTag}`,
         releaseDate: published,
-        summary: summaryLine || 'Feature and performance release.',
-        highlights:
-          highlights.length > 0
-            ? highlights
-            : [bodyText.slice(0, 160) || 'Routine maintenance and optimizations.'],
+        summary: useBuiltinFallback
+          ? fallbackBuiltin!.summary
+          : summaryLine || 'Stability and quality-of-life improvements.',
+        highlights: useBuiltinFallback ? fallbackBuiltin!.highlights : highlights,
         htmlUrl: item.html_url || 'https://github.com/kam1n4ri/Solstice/releases',
         downloadUrl: selectPlatformDownloadUrl(item.assets),
       };

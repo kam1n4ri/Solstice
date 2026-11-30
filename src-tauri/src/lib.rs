@@ -1,32 +1,34 @@
 pub mod commands;
-pub mod workspace_commands;
-pub mod window_close;
-pub mod pdf_engine;
-pub mod pdf_commands;
-pub mod pdf_tool_commands;
-pub mod docs_types;
+pub mod docs_commands;
 pub mod docs_engine;
 pub mod docs_save;
-pub mod docs_commands;
-pub mod whiteboard_types;
-pub mod whiteboard_engine;
-pub mod whiteboard_commands;
-pub mod font_types;
-pub mod font_engine;
+pub mod docs_types;
 pub mod font_commands;
+pub mod font_engine;
+pub mod font_types;
+pub mod pdf_commands;
+pub mod pdf_engine;
+pub mod pdf_tool_commands;
+pub mod whiteboard_commands;
+pub mod whiteboard_engine;
+pub mod whiteboard_types;
+pub mod window_close;
+pub mod workspace_commands;
 
 use commands::*;
-use workspace_commands::{get_solstice_storage_info, open_solstice_folder};
-use window_close::{cancel_close, close_window, handle_window_event, CloseHandshakeState};
+use docs_commands::*;
+use font_commands::*;
 use pdf_commands::*;
 use pdf_tool_commands::*;
-use docs_commands::*;
 use whiteboard_commands::*;
-use font_commands::*;
+use window_close::{cancel_close, close_window, handle_window_event, CloseHandshakeState};
+use workspace_commands::{get_solstice_storage_info, open_solstice_folder};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .manage(CloseHandshakeState::default())
         .on_window_event(|window, event| {

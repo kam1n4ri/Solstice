@@ -9,6 +9,7 @@
   - **Do NOT** use harsh, heavily saturated, or intense solid color boxes (e.g. solid saturated royal blues, bright highlighter colors, or thick colored borders).
   - Hover states, active buttons, selection indicators, badges, and icon buttons must always use gentle, delicate tones (e.g. `bg-blue-50/70`, `bg-blue-100/70`, `border-blue-200`, `text-blue-600/90`, `bg-surface-container/50`, `border-outline-variant/25`).
   - Keep interactive elements soft, restrained, and aesthetically calm.
+- **Living Design Taste Board**: Refer to `docs/DESIGN_TASTE.md` for the user's cumulative UI inspiration gallery and aesthetic principles (update it whenever the user shares new design references without overwriting older ones).
 
 ## Architecture & Code Discipline
 - Refer to `AGENT_RULES.md` for all core architectural rules:

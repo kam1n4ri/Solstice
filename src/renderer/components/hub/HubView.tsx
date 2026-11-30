@@ -1,22 +1,39 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { ToolCategory, ToolId } from '@shared/types';
+import { Search, X } from 'lucide-react';
+import { RecentFileRecord, ToolCategory, ToolId } from '@shared/types';
 import { TOOLS_CATALOG } from '@/data/tools';
 import { HubHeader } from './HubHeader';
-import { HubSidebar } from './HubSidebar';
+import { HubSidebar, HubViewId } from './HubSidebar';
 import { AppGrid } from './AppGrid';
-import { HubSettingsModal } from './settings/HubSettingsModal';
+import { HubSettingsView } from './settings/HubSettingsView';
 import { HubFontView } from './fonts/HubFontView';
 import { HubFilesView } from './files/HubFilesView';
 import { HubUpdatesView } from './updates/HubUpdatesView';
 import { fetchGitHubReleases, checkHasUnseenUpdate } from '@/lib/hub/updatesService';
 
 export const HubView: React.FC = () => {
-  const [activeView, setActiveView] = useState<'apps' | 'files' | 'fonts' | 'updates'>('apps');
+  const [activeView, setActiveView] = useState<HubViewId>('apps');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTools, setActiveTools] = useState<ToolId[]>([]);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [recentFiles, setRecentFiles] = useState<RecentFileRecord[]>([]);
   const [hasUnseenUpdate, setHasUnseenUpdate] = useState<boolean>(false);
+
+  const loadRecentFiles = useCallback(() => {
+    if (!window.solsticeAPI?.getRecentFiles) return;
+    window.solsticeAPI.getRecentFiles().then((list) => setRecentFiles(list || [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (activeView === 'apps') {
+      loadRecentFiles();
+    }
+  }, [activeView, loadRecentFiles]);
+
+  useEffect(() => {
+    window.addEventListener('focus', loadRecentFiles);
+    return () => window.removeEventListener('focus', loadRecentFiles);
+  }, [loadRecentFiles]);
 
   // Check for unseen updates on initial load
   useEffect(() => {
@@ -115,17 +132,21 @@ export const HubView: React.FC = () => {
     return counts;
   }, [activeTools]);
 
-  const headerTitle = useMemo(() => {
-    if (searchQuery.trim()) return 'Search Results';
-    if (selectedCategory === 'productivity') return 'Productivity & Office';
-    if (selectedCategory === 'media') return 'Media & Creation';
-    return 'All Apps';
-  }, [selectedCategory, searchQuery]);
+  const filteredRecentFiles = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return recentFiles;
+    return recentFiles.filter(
+      (f) => f.fileName.toLowerCase().includes(q) || f.tool.toLowerCase().includes(q)
+    );
+  }, [recentFiles, searchQuery]);
 
-  const headerSubtitle = useMemo(() => {
-    if (searchQuery.trim()) return `Matching applications for "${searchQuery.trim()}"`;
-    return 'Access and launch your suite of creative, productivity, and utility applications.';
-  }, [searchQuery]);
+  const headerTitle = useMemo(() => {
+    if (selectedCategory === 'productivity') return 'Productivity';
+    if (selectedCategory === 'media') return 'Media & Canvas';
+    return 'Welcome back';
+  }, [selectedCategory]);
+
+  const isCenteredHome = activeView === 'apps' && selectedCategory === 'all';
 
   const handleUpdateSeen = useCallback(() => {
     setHasUnseenUpdate(false);
@@ -138,7 +159,7 @@ export const HubView: React.FC = () => {
     }
   }, []);
 
-  const handleSelectView = useCallback((view: 'apps' | 'files' | 'fonts' | 'updates') => {
+  const handleSelectView = useCallback((view: HubViewId) => {
     setActiveView(view);
     if (view !== 'apps') {
       setSearchQuery('');
@@ -146,8 +167,8 @@ export const HubView: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-surface font-sans text-on-surface antialiased select-none">
-      {/* Fixed Left Navigation Rail */}
+    <div className="h-screen w-screen overflow-hidden bg-surface-container-low font-sans text-on-surface antialiased select-none flex">
+      {/* Left Navigation Rail */}
       <HubSidebar
         currentCategory={selectedCategory}
         onSelectCategory={(cat) => {
@@ -160,56 +181,95 @@ export const HubView: React.FC = () => {
         hasUnseenUpdate={hasUnseenUpdate}
       />
 
-      {/* Main Content Area offset by 64 (w-64 sidebar) */}
-      <div className="pl-64 flex flex-col min-h-screen">
-        <HubHeader
-          searchQuery={searchQuery}
-          onSearchChange={handleHeaderSearchChange}
-          activeCount={activeTools.length}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-        />
+      {/* Inset Rounded Workspace Canvas */}
+      <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
+        <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden">
+          <HubHeader
+            searchQuery={searchQuery}
+            onSearchChange={handleHeaderSearchChange}
+            activeCount={activeTools.length}
+            hideSearch={activeView !== 'apps' || isCenteredHome}
+          />
 
-        <main className="w-full pt-14 bg-surface flex-1">
-          {activeView === 'updates' ? (
-            <HubUpdatesView onUpdateSeen={handleUpdateSeen} />
-          ) : activeView === 'fonts' ? (
-            <HubFontView />
-          ) : activeView === 'files' ? (
-            <HubFilesView onLaunchTool={handleLaunchTool} />
-          ) : (
-            <div className="flex flex-col w-full">
-              <div className="px-margin py-space-xl max-w-7xl mx-auto w-full">
-                {/* Header Headline */}
-                <header className="mb-space-xl">
-                  <h1 className="text-2xl font-semibold text-on-surface tracking-tight">
-                    {headerTitle}
-                  </h1>
-                  <p className="text-sm text-on-surface-variant mt-space-xs">
-                    {headerSubtitle}
-                  </p>
-                </header>
+          <main className="flex-1 overflow-y-auto">
+            <div key={`${activeView}-${selectedCategory}`} className="animate-view-enter">
+              {activeView === 'settings' ? (
+                <HubSettingsView onOpenUpdates={() => handleSelectView('updates')} />
+              ) : activeView === 'updates' ? (
+                <HubUpdatesView onUpdateSeen={handleUpdateSeen} />
+              ) : activeView === 'fonts' ? (
+                <HubFontView />
+              ) : activeView === 'files' ? (
+                <HubFilesView onLaunchTool={handleLaunchTool} />
+              ) : isCenteredHome ? (
+                <div className="px-7 pt-8 pb-12 max-w-4xl mx-auto w-full">
+                  <div className="flex flex-col items-center text-center mb-9">
+                    <div className="flex items-baseline select-none mb-2">
+                      <span className="text-2xl font-bold tracking-tight text-on-surface">
+                        Solstice
+                      </span>
+                    </div>
+                    <h1 className="text-lg font-medium text-on-surface-variant tracking-tight mb-5">
+                      What would you like to open?
+                    </h1>
 
-                {/* Categorized App Grid */}
-                <AppGrid
-                  tools={filteredTools}
-                  activeTools={activeTools}
-                  selectedCategory={selectedCategory}
-                  isSearching={Boolean(searchQuery.trim())}
-                  onLaunchTool={handleLaunchTool}
-                />
+                    <div className="w-full max-w-xl relative flex items-center">
+                      <Search className="absolute left-3.5 text-outline pointer-events-none h-4 w-4" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => handleHeaderSearchChange(e.target.value)}
+                        placeholder="Search apps or recent files..."
+                        className="w-full h-11 pl-10 pr-9 rounded-2xl bg-surface-container-low/80 text-on-surface placeholder:text-outline text-xs border border-outline-variant/30 shadow-[0_2px_10px_rgba(15,23,42,0.03)] focus:outline-none focus:bg-surface-container-lowest focus:border-outline-variant/70 transition-all"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          aria-label="Clear search"
+                          className="absolute right-3 p-1 rounded-lg text-outline hover:text-on-surface transition-colors cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-                <div className="pb-16" />
-              </div>
+                  <AppGrid
+                    tools={filteredTools}
+                    activeTools={activeTools}
+                    selectedCategory={selectedCategory}
+                    isSearching={Boolean(searchQuery.trim())}
+                    onLaunchTool={handleLaunchTool}
+                    recentFiles={filteredRecentFiles}
+                    onViewAllFiles={() => handleSelectView('files')}
+                  />
+                </div>
+              ) : (
+                <div className="px-7 py-7 max-w-5xl mx-auto w-full">
+                  <header className="mb-6">
+                    <h1 className="text-xl font-semibold text-on-surface tracking-tight">
+                      {headerTitle}
+                    </h1>
+                  </header>
+
+                  <AppGrid
+                    tools={filteredTools}
+                    activeTools={activeTools}
+                    selectedCategory={selectedCategory}
+                    isSearching={Boolean(searchQuery.trim())}
+                    onLaunchTool={handleLaunchTool}
+                    recentFiles={filteredRecentFiles}
+                    onViewAllFiles={() => handleSelectView('files')}
+                  />
+
+                  <div className="pb-10" />
+                </div>
+              )}
             </div>
-          )}
-        </main>
+          </main>
+        </div>
       </div>
-
-      {/* Settings Modal */}
-      <HubSettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-      />
     </div>
   );
 };

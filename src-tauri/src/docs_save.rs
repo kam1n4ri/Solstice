@@ -26,7 +26,11 @@ pub async fn execute_docs_save(
         let default_name = format!("{}.{}", clean_title, default_ext);
 
         let mut dialog = rfd::AsyncFileDialog::new()
-            .set_title(if is_save_as { "Save Document As" } else { "Save Document" })
+            .set_title(if is_save_as {
+                "Save Document As"
+            } else {
+                "Save Document"
+            })
             .set_file_name(&default_name);
 
         if let Some((_, label, exts)) = DOC_FILTERS.iter().find(|(id, _, _)| *id == default_ext) {
@@ -37,7 +41,10 @@ pub async fn execute_docs_save(
                 dialog = dialog.add_filter(label, exts);
             }
         }
-        dialog = dialog.add_filter("All Supported Documents", &["html", "htm", "docx", "md", "txt"]);
+        dialog = dialog.add_filter(
+            "All Supported Documents",
+            &["html", "htm", "docx", "md", "txt"],
+        );
 
         match dialog.save_file().await {
             Some(h) => h.path().to_path_buf(),

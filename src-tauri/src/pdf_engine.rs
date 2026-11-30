@@ -89,7 +89,10 @@ fn sanitize_pdf_title(raw: &str) -> String {
 pub fn ensure_working_copy(app: &AppHandle, source_path_str: &str) -> Result<PathBuf, String> {
     let source_path = PathBuf::from(source_path_str);
     if !source_path.exists() {
-        return Err(format!("Source PDF file does not exist: {}", source_path_str));
+        return Err(format!(
+            "Source PDF file does not exist: {}",
+            source_path_str
+        ));
     }
 
     let solstice_dir = get_solstice_pdf_dir(app);
@@ -142,14 +145,20 @@ pub fn save_working_pdf(
 ) -> Result<(String, String), String> {
     let solstice_dir = get_solstice_pdf_dir(app);
 
-    let raw_title = title.or(file_name).unwrap_or_else(|| "Untitled.pdf".to_string());
+    let raw_title = title
+        .or(file_name)
+        .unwrap_or_else(|| "Untitled.pdf".to_string());
     let clean_title = raw_title
         .trim_end_matches(".pdf")
         .trim_end_matches(".PDF")
         .replace(['/', '\\', '?', '%', '*', ':', '|', '"', '<', '>'], "-")
         .trim()
         .to_string();
-    let clean_title = if clean_title.is_empty() { "Untitled".to_string() } else { clean_title };
+    let clean_title = if clean_title.is_empty() {
+        "Untitled".to_string()
+    } else {
+        clean_title
+    };
     let desired_name = format!("{}.pdf", clean_title);
 
     let target_path = match file_path {
@@ -213,8 +222,7 @@ pub fn rename_working_pdf(
     }
 
     if normalize_path(&new_path) != normalize_path(&old_path) {
-        fs::rename(&old_path, &new_path)
-            .map_err(|e| format!("Failed to rename PDF: {}", e))?;
+        fs::rename(&old_path, &new_path).map_err(|e| format!("Failed to rename PDF: {}", e))?;
 
         let mut map = load_working_copy_map(app);
         let norm_old = normalize_path(&old_path);

@@ -1,8 +1,8 @@
+use crate::font_types::InstalledFont;
+use base64::Engine;
 use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager};
-use crate::font_types::InstalledFont;
-use base64::Engine;
 
 pub fn sanitize_font_filename(raw: &str) -> Result<String, String> {
     let base = Path::new(raw)
@@ -150,7 +150,10 @@ mod tests {
 
     #[test]
     fn sanitize_and_safe_path_rejects_traversal() {
-        assert_eq!(sanitize_font_filename("../../Inter.woff2").unwrap(), "Inter.woff2");
+        assert_eq!(
+            sanitize_font_filename("../../Inter.woff2").unwrap(),
+            "Inter.woff2"
+        );
         assert!(sanitize_font_filename("..").is_err());
         assert!(sanitize_font_filename(".").is_err());
         assert!(sanitize_font_filename("").is_err());
@@ -200,7 +203,10 @@ mod tests {
             data_url: None,
             bold_data_url: None,
         };
-        let removed = vec![mk("a.woff2", Some("a-bold.woff2")), mk("shared.woff2", None)];
+        let removed = vec![
+            mk("a.woff2", Some("a-bold.woff2")),
+            mk("shared.woff2", None),
+        ];
         let remaining = vec![mk("shared.woff2", None)];
         remove_orphan_font_files(&dir, &removed, &remaining).unwrap();
 

@@ -69,7 +69,10 @@ pub struct PdfRenameResult {
 }
 
 #[tauri::command]
-pub async fn pdf_open_file(app: AppHandle, file_path: Option<String>) -> Result<PdfOpenResult, String> {
+pub async fn pdf_open_file(
+    app: AppHandle,
+    file_path: Option<String>,
+) -> Result<PdfOpenResult, String> {
     let source_path_str = match file_path {
         Some(p) if !p.is_empty() => p,
         _ => {
@@ -195,7 +198,10 @@ pub fn pdf_save_file(app: AppHandle, payload: PdfSavePayload) -> Result<PdfSaveR
 }
 
 #[tauri::command]
-pub async fn pdf_export_file(data: Vec<u8>, default_name: Option<String>) -> Result<PdfSaveResult, String> {
+pub async fn pdf_export_file(
+    data: Vec<u8>,
+    default_name: Option<String>,
+) -> Result<PdfSaveResult, String> {
     let def_name = default_name.unwrap_or_else(|| "Exported_Document.pdf".to_string());
     let dialog = rfd::AsyncFileDialog::new()
         .add_filter("PDF Documents", &["pdf"])
@@ -241,7 +247,10 @@ pub async fn pdf_export_file(data: Vec<u8>, default_name: Option<String>) -> Res
 }
 
 #[tauri::command]
-pub fn pdf_rename_file(app: AppHandle, payload: PdfRenamePayload) -> Result<PdfRenameResult, String> {
+pub fn pdf_rename_file(
+    app: AppHandle,
+    payload: PdfRenamePayload,
+) -> Result<PdfRenameResult, String> {
     match rename_working_pdf(&app, &payload.old_path, &payload.new_title) {
         Ok((new_path, new_file_name)) => Ok(PdfRenameResult {
             success: true,
@@ -284,9 +293,7 @@ pub fn reveal_in_folder(file_path: String) -> Result<(), String> {
 
     #[cfg(target_os = "linux")]
     {
-        let _ = std::process::Command::new("xdg-open")
-            .arg(target)
-            .spawn();
+        let _ = std::process::Command::new("xdg-open").arg(target).spawn();
     }
 
     Ok(())

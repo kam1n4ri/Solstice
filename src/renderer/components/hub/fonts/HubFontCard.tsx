@@ -10,7 +10,16 @@ interface HubFontCardProps {
   onDownload: () => void;
   onDelete?: () => void;
   sampleText?: string;
+  previewOverride?: string;
 }
+
+const CATEGORY_LABEL: Record<string, string> = {
+  serif: 'Serif',
+  handwriting: 'Script',
+  display: 'Display',
+  monospace: 'Mono',
+  'sans-serif': 'Sans',
+};
 
 export const HubFontCard: React.FC<HubFontCardProps> = ({
   font,
@@ -20,98 +29,83 @@ export const HubFontCard: React.FC<HubFontCardProps> = ({
   onDownload,
   onDelete,
   sampleText = 'Sphinx of black quartz, judge my vow.',
+  previewOverride = '',
 }) => {
-  const [text, setText] = useState<string>(sampleText);
+  const [text, setText] = useState<string>(previewOverride || sampleText);
 
   useEffect(() => {
-    setText(sampleText);
-  }, [sampleText]);
+    setText(previewOverride || sampleText);
+  }, [previewOverride, sampleText]);
 
-  const categoryBadge =
-    font.category === 'serif'
-      ? 'Serif'
-      : font.category === 'handwriting'
-      ? 'Script'
-      : font.category === 'display'
-      ? 'Display'
-      : font.category === 'monospace'
-      ? 'Mono'
-      : 'Sans';
+  const categoryBadge = CATEGORY_LABEL[font.category] || 'Sans';
+  const weightsLabel = 'weights' in font ? font.weights : 'Regular, Bold';
 
   return (
-    <div className="flex flex-col justify-between p-4 rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-xs hover:border-outline-variant/60 hover:shadow-sm transition-all text-on-surface">
-      {/* Top Header Row */}
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="font-medium text-sm text-on-surface tracking-tight truncate">
-              {font.name}
-            </h3>
-            <span className="text-[10px] px-1.5 py-0.5 rounded font-normal bg-surface-container text-on-surface-variant border border-outline-variant/30 shrink-0">
-              {categoryBadge}
-            </span>
-          </div>
-          {'tagline' in font && (
-            <p className="text-xs text-on-surface-variant mt-0.5 line-clamp-1">
-              {font.tagline}
-            </p>
-          )}
-        </div>
-
-        {/* Action Button: simple, subtle icons adhering to Hub theme */}
-        <div className="shrink-0 flex items-center">
-          {isDownloading ? (
-            <div className="p-1.5 text-on-surface-variant flex items-center justify-center">
-              <Loader2 className="h-4 w-4 animate-spin stroke-[1.75]" />
-            </div>
-          ) : isInstalled || isPreinstalled ? (
-            <div className="flex items-center gap-0.5">
-              <span
-                title={isPreinstalled ? 'Suite Font' : 'Installed'}
-                className="p-1.5 text-outline flex items-center justify-center select-none"
-              >
-                <Check className="h-4 w-4 stroke-[2]" />
-              </span>
-              {!isPreinstalled && onDelete && (
-                <button
-                  type="button"
-                  onClick={onDelete}
-                  title="Remove font"
-                  className="p-1.5 rounded-lg text-outline hover:text-error hover:bg-error-container/20 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="h-4 w-4 stroke-[1.75]" />
-                </button>
-              )}
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={onDownload}
-              title={`Download ${font.name}`}
-              className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            >
-              <Download className="h-4 w-4 stroke-[1.75]" />
-            </button>
-          )}
-        </div>
+    <article className="group flex flex-col md:flex-row md:items-center justify-between gap-4 py-5 px-3 rounded-xl hover:bg-surface-container-low/50 transition-colors text-on-surface">
+      {/* Left Metadata Rail */}
+      <div className="md:w-48 shrink-0">
+        <h3 className="font-semibold text-sm text-on-surface tracking-tight truncate">
+          {font.name}
+        </h3>
+        <p className="text-[11px] text-outline mt-0.5 truncate">
+          {categoryBadge} &middot; {weightsLabel}
+        </p>
+        {'tagline' in font && (
+          <p className="text-[11px] text-on-surface-variant/80 mt-0.5 truncate">
+            {font.tagline}
+          </p>
+        )}
       </div>
 
-      {/* Live Preview Text Area */}
-      <div className="my-2 p-2.5 rounded-lg bg-surface-container-low border border-surface-container min-h-[58px] flex items-center">
+      {/* Center Open Type Specimen */}
+      <div className="flex-1 min-w-0">
         <input
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          aria-label={`Preview ${font.name}`}
           style={{ fontFamily: `'${font.name}', sans-serif` }}
-          className="w-full bg-transparent border-none text-base text-on-surface focus:outline-none truncate"
+          className="w-full px-2 py-1 -mx-2 rounded-lg bg-transparent text-[22px] sm:text-[26px] leading-snug text-on-surface hover:bg-surface-container-low/70 focus:bg-surface-container-lowest focus:outline-none transition-colors truncate"
         />
       </div>
 
-      {/* Footer weights & info */}
-      <div className="flex items-center justify-between text-[11px] text-outline pt-2 border-t border-surface-container/60">
-        <span>{'weights' in font ? font.weights : 'Regular, Bold'}</span>
-        <span className="text-[10px] text-outline">Click preview to type</span>
+      {/* Right Status / Action */}
+      <div className="shrink-0 flex items-center gap-1.5 md:justify-end">
+        {isDownloading ? (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] text-on-surface-variant bg-surface-container-low border border-outline-variant/25">
+            <Loader2 className="h-3 w-3 animate-spin" />
+            <span>Adding...</span>
+          </span>
+        ) : isInstalled || isPreinstalled ? (
+          <>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40 select-none">
+              <Check className="h-3 w-3" />
+              <span>{isPreinstalled ? 'Built-in' : 'Installed'}</span>
+            </span>
+            {!isPreinstalled && onDelete && (
+              <button
+                type="button"
+                onClick={onDelete}
+                title="Remove font"
+                aria-label={`Remove ${font.name}`}
+                className="p-1.5 rounded-lg text-outline opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-all cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={onDownload}
+            title={`Download ${font.name}`}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/30 transition-colors cursor-pointer"
+          >
+            <Download className="h-3 w-3" />
+            <span>Add</span>
+          </button>
+        )}
       </div>
-    </div>
+    </article>
   );
 };

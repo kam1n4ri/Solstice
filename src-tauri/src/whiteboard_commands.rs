@@ -101,7 +101,9 @@ pub async fn whiteboard_auto_save(
     let target_path = match payload.file_path {
         Some(ref fp) if !fp.is_empty() => {
             let path = PathBuf::from(fp);
-            let canon_dir = whiteboards_dir.canonicalize().unwrap_or_else(|_| whiteboards_dir.clone());
+            let canon_dir = whiteboards_dir
+                .canonicalize()
+                .unwrap_or_else(|_| whiteboards_dir.clone());
             let canon_parent = path
                 .parent()
                 .and_then(|p| p.canonicalize().ok())

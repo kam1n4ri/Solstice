@@ -52,7 +52,9 @@ pub struct PdfSaveFilesToFolderResult {
 }
 
 #[tauri::command]
-pub async fn pdf_select_files(options: Option<PdfSelectFilesOptions>) -> Result<PdfSelectFilesResult, String> {
+pub async fn pdf_select_files(
+    options: Option<PdfSelectFilesOptions>,
+) -> Result<PdfSelectFilesResult, String> {
     let is_multiple = options.as_ref().and_then(|o| o.multiple).unwrap_or(true);
     let title = options
         .as_ref()
@@ -131,16 +133,15 @@ pub async fn pdf_select_images() -> Result<Vec<String>, String> {
         .await;
 
     match handles {
-        Some(list) => Ok(list
-            .into_iter()
-            .map(|h| normalize_path(h.path()))
-            .collect()),
+        Some(list) => Ok(list.into_iter().map(|h| normalize_path(h.path())).collect()),
         None => Ok(vec![]),
     }
 }
 
 #[tauri::command]
-pub async fn pdf_save_files_to_folder(files: Vec<FileToSave>) -> Result<PdfSaveFilesToFolderResult, String> {
+pub async fn pdf_save_files_to_folder(
+    files: Vec<FileToSave>,
+) -> Result<PdfSaveFilesToFolderResult, String> {
     let folder = rfd::AsyncFileDialog::new()
         .set_title("Select Destination Folder")
         .pick_folder()

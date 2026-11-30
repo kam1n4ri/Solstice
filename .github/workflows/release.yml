@@ -67,14 +67,32 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci || npm install
 
+      - name: Load release notes
+        id: release_notes
+        shell: bash
+        run: |
+          if [ -f RELEASE_NOTES.md ]; then
+            {
+              echo "body<<EOF_SOLSTICE_NOTES"
+              cat RELEASE_NOTES.md
+              echo ""
+              echo "EOF_SOLSTICE_NOTES"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "body=Bug fixes and performance improvements." >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build & Publish Release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
           releaseName: 'Solstice v__VERSION__'
-          releaseBody: 'See the release assets below to download and install Solstice for Windows (.exe / .msi), macOS (.dmg), or Linux (.AppImage / .deb).'
+          releaseBody: ${{ steps.release_notes.outputs.body }}
+          uploadUpdaterJson: true
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

@@ -63,15 +63,11 @@ pub async fn open_tool_window(
 
     let title = format!("Solstice — {}", capitalize(&tool_id));
 
-    let window_res = WebviewWindowBuilder::new(
-        &app,
-        &win_label,
-        WebviewUrl::App(url_str.into()),
-    )
-    .title(&title)
-    .inner_size(1280.0, 840.0)
-    .min_inner_size(900.0, 600.0)
-    .build();
+    let window_res = WebviewWindowBuilder::new(&app, &win_label, WebviewUrl::App(url_str.into()))
+        .title(&title)
+        .inner_size(1280.0, 840.0)
+        .min_inner_size(900.0, 600.0)
+        .build();
 
     match window_res {
         Ok(_) => {

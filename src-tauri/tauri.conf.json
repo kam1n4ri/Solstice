@@ -28,6 +28,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -35,5 +36,14 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU5QkZDQUEzNzFDNkYwQzQKUldURThNWnhvOHEvNlNDOUMyb1JIcEJIbExYL2lzb0Z0Q28vb1ZyeUlNM0xZN1lDZ2hMdG1INUsK",
+      "endpoints": [
+        "https://github.com/kam1n4ri/Solstice/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true
+    }
   }
 }

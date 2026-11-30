@@ -1,170 +1,204 @@
 import React from 'react';
-import {
-  FileText,
-  Table,
-  Presentation,
-  PenTool,
-  Image as ImageIcon,
-  BookOpen,
-  FolderOpen,
-  Trash2,
-  ExternalLink,
-  Volume2,
-  Video,
-} from 'lucide-react';
+import { ArrowUpRight, FolderOpen, Trash2 } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
+import { cn } from '@/lib/utils';
 
 interface HubFileCardProps {
   file: RecentFileRecord;
+  viewMode?: 'grid' | 'list';
   onOpen: (tool: ToolId, filePath: string) => void;
   onReveal: (filePath: string) => void;
   onDelete: (filePath: string) => void;
 }
 
-const TOOL_CONFIG: Record<
-  string,
-  { label: string; icon: React.ComponentType<{ className?: string }>; bg: string; text: string; border: string }
-> = {
+const TOOL_BRAND: Record<string, { text: string; colorCls: string; hoverBorder: string }> = {
   docs: {
-    label: 'Solstice Docs',
-    icon: FileText,
-    bg: 'bg-blue-50/70',
-    text: 'text-blue-700/90',
-    border: 'border-blue-200/60',
-  },
-  sheets: {
-    label: 'Solstice Sheets',
-    icon: Table,
-    bg: 'bg-emerald-50/70',
-    text: 'text-emerald-700/90',
-    border: 'border-emerald-200/60',
-  },
-  slides: {
-    label: 'Solstice Slides',
-    icon: Presentation,
-    bg: 'bg-orange-50/70',
-    text: 'text-orange-700/90',
-    border: 'border-orange-200/60',
-  },
-  whiteboard: {
-    label: 'Solstice Whiteboard',
-    icon: PenTool,
-    bg: 'bg-amber-50/70',
-    text: 'text-amber-800/90',
-    border: 'border-amber-200/60',
+    text: 'docs',
+    colorCls: 'text-blue-600/90 dark:text-blue-400',
+    hoverBorder: 'hover:border-blue-200/80 dark:hover:border-blue-800/50',
   },
   pdf: {
-    label: 'Solstice PDF',
-    icon: BookOpen,
-    bg: 'bg-rose-50/70',
-    text: 'text-rose-700/90',
-    border: 'border-rose-200/60',
+    text: 'pdf',
+    colorCls: 'text-rose-500/90 dark:text-rose-400',
+    hoverBorder: 'hover:border-rose-200/80 dark:hover:border-rose-800/50',
+  },
+  whiteboard: {
+    text: 'whiteboard',
+    colorCls: 'text-amber-600/90 dark:text-amber-400',
+    hoverBorder: 'hover:border-amber-200/80 dark:hover:border-amber-800/50',
+  },
+  sheets: {
+    text: 'sheets',
+    colorCls: 'text-emerald-600/90 dark:text-emerald-400',
+    hoverBorder: 'hover:border-emerald-200/80 dark:hover:border-emerald-800/50',
+  },
+  slides: {
+    text: 'slides',
+    colorCls: 'text-orange-500/90 dark:text-orange-400',
+    hoverBorder: 'hover:border-orange-200/80 dark:hover:border-orange-800/50',
   },
   photo: {
-    label: 'Solstice Photo',
-    icon: ImageIcon,
-    bg: 'bg-teal-50/70',
-    text: 'text-teal-700/90',
-    border: 'border-teal-200/60',
+    text: 'photo',
+    colorCls: 'text-teal-600/90 dark:text-teal-400',
+    hoverBorder: 'hover:border-teal-200/80 dark:hover:border-teal-800/50',
   },
   audio: {
-    label: 'Solstice Audio',
-    icon: Volume2,
-    bg: 'bg-violet-50/70',
-    text: 'text-violet-700/90',
-    border: 'border-violet-200/60',
+    text: 'audio',
+    colorCls: 'text-violet-600/90 dark:text-violet-400',
+    hoverBorder: 'hover:border-violet-200/80 dark:hover:border-violet-800/50',
   },
   video: {
-    label: 'Solstice Video',
-    icon: Video,
-    bg: 'bg-indigo-50/70',
-    text: 'text-indigo-700/90',
-    border: 'border-indigo-200/60',
+    text: 'video',
+    colorCls: 'text-indigo-600/90 dark:text-indigo-400',
+    hoverBorder: 'hover:border-indigo-200/80 dark:hover:border-indigo-800/50',
   },
 };
 
+function formatLocation(filePath: string): string {
+  const parts = filePath.split(/[/\\]+/).filter(Boolean);
+  if (parts.length <= 1) return 'Local workspace';
+  const folders = parts.slice(0, -1);
+  const solsticeIndex = folders.lastIndexOf('Solstice');
+  if (solsticeIndex !== -1) {
+    return folders.slice(solsticeIndex).join(' / ');
+  }
+  return folders.slice(-2).join(' / ');
+}
+
+function formatModified(timestamp: number): string {
+  if (!timestamp) return 'Recently';
+  const diffDays = Math.floor((Date.now() - timestamp) / 86_400_000);
+  if (diffDays <= 0) {
+    return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  if (diffDays === 1) return 'Yesterday';
+  return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 export const HubFileCard: React.FC<HubFileCardProps> = ({
   file,
+  viewMode = 'grid',
   onOpen,
   onReveal,
   onDelete,
 }) => {
-  const config = TOOL_CONFIG[file.tool] || {
-    label: file.tool,
-    icon: FileText,
-    bg: 'bg-surface-container/60',
-    text: 'text-on-surface-variant',
-    border: 'border-outline-variant/25',
+  const brand = TOOL_BRAND[file.tool] || {
+    text: file.tool,
+    colorCls: 'text-on-surface-variant',
+    hoverBorder: 'hover:border-outline-variant/60',
   };
 
-  const IconComp = config.icon;
-  const formattedDate = new Date(file.lastModified).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const locationLabel = formatLocation(file.filePath);
+  const modifiedLabel = formatModified(file.lastModified);
 
-  return (
-    <div
-      onClick={() => onOpen(file.tool, file.filePath)}
-      className="group relative flex flex-col justify-between p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 hover:border-outline-variant/60 hover:shadow-xs transition-all duration-150 cursor-pointer select-none"
-    >
-      <div>
-        {/* Top Badges & Tool Icon */}
-        <div className="flex items-center justify-between mb-3">
-          <div
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium ${config.bg} ${config.text} ${config.border}`}
+  const actionButtons = (
+    <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onReveal(file.filePath);
+        }}
+        title="Reveal in folder"
+        aria-label={`Reveal ${file.fileName} in folder`}
+        className="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container/80 transition-colors cursor-pointer"
+      >
+        <FolderOpen className="w-3.5 h-3.5" />
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(file.filePath);
+        }}
+        title="Delete file"
+        aria-label={`Delete ${file.fileName}`}
+        className="p-1.5 rounded-lg text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+
+  if (viewMode === 'list') {
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => onOpen(file.tool, file.filePath)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpen(file.tool, file.filePath);
+          }
+        }}
+        className="group flex items-center justify-between gap-4 px-3 py-2.5 rounded-xl hover:bg-surface-container-low/80 transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/70"
+      >
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <span
+            className={cn(
+              'w-20 shrink-0 font-caveat text-lg font-bold lowercase tracking-wide leading-none whitespace-nowrap',
+              brand.colorCls
+            )}
           >
-            <IconComp className="w-3.5 h-3.5 shrink-0" />
-            <span>{config.label}</span>
-          </div>
-
-          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onReveal(file.filePath);
-              }}
-              title="Reveal in folder"
-              className="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            >
-              <FolderOpen className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(file.filePath);
-              }}
-              title="Delete file"
-              className="p-1.5 rounded-lg text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
+            {brand.text}
+          </span>
+          <p className="text-xs font-medium text-on-surface truncate">
+            {file.fileName}
+          </p>
         </div>
 
-        {/* File Name */}
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="hidden md:inline text-[11px] text-outline truncate max-w-[180px]" title={file.filePath}>
+            {locationLabel}
+          </span>
+          {actionButtons}
+          <span className="text-[11px] text-outline font-mono w-16 text-right">
+            {modifiedLabel}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <article
+      onClick={() => onOpen(file.tool, file.filePath)}
+      className={cn(
+        'group flex flex-col justify-between p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 transition-all duration-150 cursor-pointer select-none',
+        'shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(15,23,42,0.05)]',
+        brand.hoverBorder
+      )}
+    >
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <span
+            className={cn(
+              'font-caveat text-[21px] font-bold lowercase tracking-wide leading-none',
+              brand.colorCls
+            )}
+          >
+            {brand.text}
+          </span>
+          {actionButtons}
+        </div>
+
         <h4 className="text-sm font-semibold text-on-surface tracking-tight truncate">
           {file.fileName}
         </h4>
 
-        {/* Truncated File Path */}
-        <p className="text-[11px] text-outline font-mono truncate mt-0.5" title={file.filePath}>
-          {file.filePath}
+        <p className="text-[11px] text-outline truncate mt-0.5" title={file.filePath}>
+          {locationLabel}
         </p>
       </div>
 
-      {/* Footer Info */}
-      <div className="mt-4 pt-3 border-t border-surface-container/60 flex items-center justify-between text-[11px] text-on-surface-variant">
-        <span>Modified {formattedDate}</span>
-        <span className="flex items-center gap-1 text-outline group-hover:text-on-surface transition-colors font-medium">
+      <div className="mt-4 pt-3 border-t border-outline-variant/15 flex items-center justify-between text-[11px] text-on-surface-variant">
+        <span>{modifiedLabel}</span>
+        <span className="inline-flex items-center gap-1 text-outline group-hover:text-on-surface transition-colors font-medium">
           <span>Open</span>
-          <ExternalLink className="w-3 h-3" />
+          <ArrowUpRight className="w-3 h-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>
-    </div>
+    </article>
   );
 };
