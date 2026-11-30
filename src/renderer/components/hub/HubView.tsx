@@ -47,13 +47,22 @@ export const HubView: React.FC = () => {
   useEffect(() => {
     const syncActiveTools = () => {
       if (window.solsticeAPI?.getActiveTools) {
-        window.solsticeAPI.getActiveTools().then(setActiveTools).catch(console.error);
+        window.solsticeAPI
+          .getActiveTools()
+          .then((next) => {
+            setActiveTools((prev) =>
+              prev.length === next.length && prev.every((id, i) => id === next[i])
+                ? prev
+                : next
+            );
+          })
+          .catch(console.error);
       }
     };
 
     syncActiveTools();
     window.addEventListener('focus', syncActiveTools);
-    const interval = setInterval(syncActiveTools, 1500);
+    const interval = setInterval(syncActiveTools, 3000);
 
     let unsubscribe: (() => void) | undefined;
     if (window.solsticeAPI?.onToolWindowStateChanged) {
