@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, RotateCcw } from 'lucide-react';
+import { Plus, RotateCcw, ArrowDownAZ, ArrowUpDown } from 'lucide-react';
 import { PdfImageCard } from './PdfImageCard';
 import { PdfConvertResultView } from './PdfConvertResultView';
 import { PdfImagesEmptyState } from './PdfImagesEmptyState';
@@ -18,7 +18,8 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
   const {
     images, fitMode, setFitMode, orientation, setOrientation, margin, setMargin,
     outputName, setOutputName, isProcessing, error, result, draggedIdx, setDraggedIdx,
-    handleSelectImages, handleDropFiles, handleMove, handleRemove, handleClear, handleReset,
+    handleSelectImages, handleDropFiles, handleMove, handleRemove, handleClear,
+    handleSortByName, handleReverseOrder, handleReset,
     handleDragStart, handleDragOver, handleConvert,
   } = usePdfImagesToPdf();
 
@@ -46,7 +47,30 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
                   Image Sequence <span className="font-normal text-stone-400">({images.length} images • Drag cards to rearrange)</span>
                 </span>
                 <div className="flex items-center gap-2">
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleSortByName}
+                        title="Sort naturally by file name (1, 2, ... 27)"
+                        className="px-2.5 py-1 rounded-lg border border-stone-200/80 hover:bg-stone-50 text-stone-600 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <ArrowDownAZ className="w-3.5 h-3.5 text-stone-400" />
+                        <span>Sort A–Z</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleReverseOrder}
+                        title="Reverse current image order"
+                        className="px-2.5 py-1 rounded-lg border border-stone-200/80 hover:bg-stone-50 text-stone-600 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <ArrowUpDown className="w-3.5 h-3.5 text-stone-400" />
+                        <span>Reverse</span>
+                      </button>
+                    </>
+                  )}
                   <button
+                    type="button"
                     onClick={handleClear}
                     className="px-2.5 py-1 rounded-lg border border-stone-200/80 hover:bg-stone-50 text-stone-600 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
                   >

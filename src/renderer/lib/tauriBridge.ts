@@ -281,8 +281,8 @@ export function initTauriBridge(): void {
         await open(url);
         return true;
       } catch {
-        window.open(url, '_blank', 'noopener,noreferrer');
-        return true;
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        return Boolean(win);
       }
     },
   };

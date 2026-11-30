@@ -25,6 +25,11 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
     applySavedTheme();
   }
 });
+window.addEventListener('storage', (e) => {
+  if (e.key === 'solstice-theme') {
+    applySavedTheme();
+  }
+});
 
 const rootElement = document.getElementById('root');
 

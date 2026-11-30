@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { ActivePdfDocument } from '../../PdfContainer';
 import { MergeFileItem, MergeResultData } from './PdfMergeTypes';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
+import { sortByNaturalFileName } from '@/lib/pdf/pdfFileOrder';
 
 export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
   const [files, setFiles] = useState<MergeFileItem[]>(() => {
@@ -34,14 +35,16 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
       if (!res.canceled && res.files && res.files.length > 0) {
         setFiles((prev) => {
           const existingPaths = new Set(prev.map((f) => f.filePath));
-          const newItems: MergeFileItem[] = res.files
-            .filter((f) => !existingPaths.has(f.filePath))
-            .map((f, i) => ({
-              id: `${f.filePath}-${Date.now()}-${i}`,
-              filePath: f.filePath,
-              fileName: f.fileName,
-              fileSize: f.fileSize,
-            }));
+          const newItems: MergeFileItem[] = sortByNaturalFileName(
+            res.files
+              .filter((f) => !existingPaths.has(f.filePath))
+              .map((f, i) => ({
+                id: `${f.filePath}-${Date.now()}-${i}`,
+                filePath: f.filePath,
+                fileName: f.fileName,
+                fileSize: f.fileSize,
+              }))
+          );
           return [...prev, ...newItems];
         });
         setError(null);
@@ -74,7 +77,8 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
       }
     }
     if (newItems.length > 0) {
-      setFiles((prev) => [...prev, ...newItems]);
+      const sorted = sortByNaturalFileName(newItems);
+      setFiles((prev) => [...prev, ...sorted]);
       setError(null);
     }
   };
@@ -105,9 +109,10 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
       });
     }
     if (newItems.length > 0) {
+      const sorted = sortByNaturalFileName(newItems);
       setFiles((prev) => {
         const existing = new Set(prev.map((f) => f.filePath).filter(Boolean));
-        return [...prev, ...newItems.filter((item) => !existing.has(item.filePath))];
+        return [...prev, ...sorted.filter((item) => !existing.has(item.filePath))];
       });
       setError(null);
     }
@@ -132,7 +137,7 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
   };
 
   const handleSortAlphabetical = () => {
-    setFiles((prev) => [...prev].sort((a, b) => a.fileName.localeCompare(b.fileName)));
+    setFiles((prev) => sortByNaturalFileName(prev));
   };
 
   const handleDragStart = (_e: React.DragEvent, index: number) => {

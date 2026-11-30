@@ -186,7 +186,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ initialDocument, onBackToHom
   });
 
   return (
-    <div className="DocsView-container flex flex-col h-screen w-screen overflow-hidden bg-[#f8fafd] text-slate-800 animate-in fade-in duration-150 ease-out print:h-auto print:w-auto print:overflow-visible print:bg-white print:static">
+    <div className="DocsView-container flex flex-col h-screen w-screen overflow-hidden bg-[#f8fafd] dark:bg-surface text-slate-800 dark:text-on-surface animate-in fade-in duration-150 ease-out print:h-auto print:w-auto print:overflow-visible print:bg-white print:static">
       <input
         ref={fileInputRef}
         type="file"

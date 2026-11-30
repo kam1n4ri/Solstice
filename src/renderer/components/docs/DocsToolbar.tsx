@@ -46,13 +46,13 @@ export const DocsToolbar: React.FC<DocsToolbarProps> = ({
   }, [editor]);
 
   if (!editor) {
-    return <div className="h-11 bg-[#f8fafd]" />;
+    return <div className="h-11 bg-[#f8fafd] dark:bg-surface" />;
   }
 
   return (
-    <div className="bg-[#f8fafd] px-4 py-1 select-none shrink-0 z-20 print:hidden">
+    <div className="bg-[#f8fafd] dark:bg-surface px-4 py-1 select-none shrink-0 z-20 print:hidden">
       {/* Sleek rounded full-width pill matching Google Docs with visible overflow to prevent menu clipping & vertical scroll */}
-      <div className="flex items-center justify-between w-full bg-[#edf2fa] px-2.5 py-1 rounded-full border border-slate-200/50 shadow-none relative overflow-visible">
+      <div className="flex items-center justify-between w-full bg-[#edf2fa] dark:bg-surface-container px-2.5 py-1 rounded-full border border-slate-200/50 dark:border-outline-variant/40 shadow-none relative overflow-visible">
         <div className="flex items-center gap-1 min-w-0 overflow-visible">
           <ToolbarHistory
             editor={editor}

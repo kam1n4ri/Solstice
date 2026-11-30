@@ -31,10 +31,10 @@ export const PdfHomeView: React.FC<PdfHomeViewProps> = ({
   } = usePdfHome({ onDocumentSelected, disableFileDrop });
 
   return (
-    <div className="flex h-screen w-screen bg-[#f8fafc] text-slate-800 select-none overflow-hidden font-sans animate-in fade-in duration-150 selection:bg-rose-100 selection:text-rose-900">
+    <div className="flex h-screen w-screen bg-[#f8fafc] dark:bg-surface text-slate-800 dark:text-on-surface select-none overflow-hidden font-sans animate-in fade-in duration-150 selection:bg-rose-100 selection:text-rose-900">
       <PdfHomeSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar bg-white">
+      <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar bg-white dark:bg-surface">
         <main className="flex-1 max-w-5xl w-full mx-auto px-8 pb-16 flex flex-col">
           <PdfHomeHeader
             activeTab={activeTab}

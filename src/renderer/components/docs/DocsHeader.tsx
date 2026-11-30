@@ -111,7 +111,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
   ];
 
   return (
-    <header className="bg-[#f8fafd] text-slate-800 select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
+    <header className="bg-[#f8fafd] dark:bg-surface text-slate-800 dark:text-on-surface select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
       <div className="px-4 flex items-center justify-between gap-4">
         {/* Left: Back Arrow, Brand Text Logo, Title, Status, and Menu Bar */}
         <div className="flex items-center gap-3">
@@ -120,7 +120,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
               type="button"
               onClick={onBackToHome}
               title="Return to Docs Home"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-on-surface-variant hover:text-slate-900 dark:hover:text-on-surface hover:bg-slate-200/60 dark:hover:bg-surface-container-high transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -128,10 +128,10 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
 
           {/* Solstice Docs Brand Text (The Logo) */}
           <div className="flex items-baseline select-none shrink-0 pr-1">
-            <span className="text-base font-extrabold tracking-tight text-slate-900">
+            <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-on-surface">
               Solstice
             </span>
-            <span className="font-caveat text-xl font-bold text-blue-600/90 ml-1.5 lowercase tracking-wide">
+            <span className="font-caveat text-xl font-bold text-blue-600/90 dark:text-blue-400 ml-1.5 lowercase tracking-wide">
               docs
             </span>
           </div>

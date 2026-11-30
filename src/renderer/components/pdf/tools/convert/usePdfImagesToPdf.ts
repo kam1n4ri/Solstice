@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { ImageItem, FitMode, Orientation, ConvertResultData } from './PdfConvertTypes';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
+import { sortByNaturalFileName } from '@/lib/pdf/pdfFileOrder';
+import { readImagePreviewBatch } from './pdfImagePreviewHelper';
 
 function revokePreviews(items: ImageItem[]): void {
   items.forEach((img) => {
@@ -21,9 +23,42 @@ export function usePdfImagesToPdf() {
 
   const latestImagesRef = useRef<ImageItem[]>([]);
   latestImagesRef.current = images;
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
-    return () => revokePreviews(latestImagesRef.current);
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      revokePreviews(latestImagesRef.current);
+    };
+  }, []);
+
+  const hydrateSelectedImagePreviews = useCallback(async (itemsToLoad: ImageItem[]) => {
+    const batchSize = 4;
+    for (let i = 0; i < itemsToLoad.length; i += batchSize) {
+      if (!isMountedRef.current) return;
+      const validUpdates = await readImagePreviewBatch(itemsToLoad.slice(i, i + batchSize));
+      if (validUpdates.length === 0) continue;
+
+      if (!isMountedRef.current) {
+        validUpdates.forEach((u) => URL.revokeObjectURL(u.previewUrl));
+        return;
+      }
+
+      const updateMap = new Map(validUpdates.map((u) => [u.id, u]));
+      setImages((prev) => {
+        const currentIds = new Set(prev.map((img) => img.id));
+        validUpdates.forEach((u) => {
+          if (!currentIds.has(u.id)) URL.revokeObjectURL(u.previewUrl);
+        });
+        return prev.map((img) => {
+          const match = updateMap.get(img.id);
+          if (!match) return img;
+          if (img.previewUrl) URL.revokeObjectURL(img.previewUrl);
+          return { ...img, fileSize: match.fileSize, previewUrl: match.previewUrl };
+        });
+      });
+    }
   }, []);
 
   const handleSelectImages = async () => {
@@ -31,17 +66,22 @@ export function usePdfImagesToPdf() {
       if (!window.solsticeAPI?.pdfSelectImages) return;
       const res = await window.solsticeAPI.pdfSelectImages();
       if (!res.canceled && res.filePaths.length > 0) {
-        const existingPaths = new Set(images.map((img) => img.filePath));
-        const newItems: ImageItem[] = res.filePaths
-          .filter((fp) => !existingPaths.has(fp))
-          .map((fp, i) => ({
-            id: `${fp}-${Date.now()}-${i}`,
-            filePath: fp,
-            fileName: fp.split(/[/\\]/).pop() || `Image_${i + 1}`,
-            fileSize: 0,
-          }));
-        setImages((prev) => [...prev, ...newItems]);
-        setError(null);
+        const existingPaths = new Set(latestImagesRef.current.map((img) => img.filePath));
+        const newItems: ImageItem[] = sortByNaturalFileName(
+          res.filePaths
+            .filter((fp) => !existingPaths.has(fp))
+            .map((fp, i) => ({
+              id: `${fp}-${Date.now()}-${i}`,
+              filePath: fp,
+              fileName: fp.split(/[/\\]/).pop() || `Image_${i + 1}`,
+              fileSize: 0,
+            }))
+        );
+        if (newItems.length > 0) {
+          setImages((prev) => [...prev, ...newItems]);
+          setError(null);
+          void hydrateSelectedImagePreviews(newItems);
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to select images');
@@ -52,7 +92,9 @@ export function usePdfImagesToPdf() {
     e.preventDefault();
     if (!e.dataTransfer.files || e.dataTransfer.files.length === 0) return;
 
-    const existingKeys = new Set(images.map((img) => img.filePath || `${img.fileName}:${img.fileSize}`));
+    const existingKeys = new Set(
+      latestImagesRef.current.map((img) => img.filePath || `${img.fileName}:${img.fileSize}`)
+    );
     const newItems: ImageItem[] = [];
     for (let i = 0; i < e.dataTransfer.files.length; i++) {
       const file = e.dataTransfer.files[i];
@@ -75,7 +117,8 @@ export function usePdfImagesToPdf() {
       }
     }
     if (newItems.length > 0) {
-      setImages((prev) => [...prev, ...newItems]);
+      const sorted = sortByNaturalFileName(newItems);
+      setImages((prev) => [...prev, ...sorted]);
       setError(null);
     }
   };
@@ -109,9 +152,10 @@ export function usePdfImagesToPdf() {
       });
     }
     if (newItems.length > 0) {
+      const sorted = sortByNaturalFileName(newItems);
       setImages((prev) => {
         const existing = new Set(prev.map((img) => img.filePath).filter(Boolean));
-        return [...prev, ...newItems.filter((item) => !existing.has(item.filePath))];
+        return [...prev, ...sorted.filter((item) => !existing.has(item.filePath))];
       });
       setError(null);
     }
@@ -144,6 +188,14 @@ export function usePdfImagesToPdf() {
       revokePreviews(prev);
       return [];
     });
+  };
+
+  const handleSortByName = () => {
+    setImages((prev) => sortByNaturalFileName(prev));
+  };
+
+  const handleReverseOrder = () => {
+    setImages((prev) => [...prev].reverse());
   };
 
   const handleReset = () => {
@@ -211,7 +263,8 @@ export function usePdfImagesToPdf() {
   return {
     images, fitMode, setFitMode, orientation, setOrientation, margin, setMargin,
     outputName, setOutputName, isProcessing, error, result, draggedIdx, setDraggedIdx,
-    handleSelectImages, handleDropFiles, handleMove, handleRemove, handleClear, handleReset,
+    handleSelectImages, handleDropFiles, handleMove, handleRemove, handleClear,
+    handleSortByName, handleReverseOrder, handleReset,
     handleDragStart, handleDragOver, handleConvert,
   };
 }

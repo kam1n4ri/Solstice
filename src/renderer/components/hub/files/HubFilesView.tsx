@@ -3,9 +3,12 @@ import {
   Search,
   RefreshCw,
   FolderArchive,
+  AlertCircle,
+  X,
 } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { HubFileCard } from './HubFileCard';
+import { HubDeleteConfirmModal } from './HubDeleteConfirmModal';
 
 interface HubFilesViewProps {
   onLaunchTool: (toolId: ToolId, filePath?: string) => void;
@@ -16,6 +19,9 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedToolFilter, setSelectedToolFilter] = useState<'all' | 'docs' | 'whiteboard' | 'pdf'>('all');
   const [isLoading, setIsLoading] = useState(false);
+  const [pendingDeleteFile, setPendingDeleteFile] = useState<RecentFileRecord | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadFiles = useCallback(async () => {
     if (!window.solsticeAPI?.getRecentFiles) return;
@@ -44,22 +50,29 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
     }
   };
 
-  const handleDelete = async (filePath: string) => {
-    if (!window.solsticeAPI?.deleteFile) return;
-    const confirmDelete = window.confirm(
-      'Are you sure you want to delete this file? This will remove the file from your computer.'
-    );
-    if (!confirmDelete) return;
+  const handleRequestDelete = (filePath: string) => {
+    const match = files.find((f) => f.filePath === filePath) || null;
+    setPendingDeleteFile(match);
+  };
 
+  const handleConfirmDelete = async (file: RecentFileRecord) => {
+    if (!window.solsticeAPI?.deleteFile) return;
+    setIsDeleting(true);
     try {
-      const res = await window.solsticeAPI.deleteFile(filePath);
+      const res = await window.solsticeAPI.deleteFile(file.filePath);
       if (res.success) {
-        setFiles((prev) => prev.filter((f) => f.filePath !== filePath));
+        setFiles((prev) => prev.filter((f) => f.filePath !== file.filePath));
+        setPendingDeleteFile(null);
+        setErrorMessage(null);
       } else {
-        alert(res.error || 'Failed to delete file.');
+        setErrorMessage(res.error || 'Failed to delete file.');
+        setPendingDeleteFile(null);
       }
     } catch (err) {
-      console.error('Failed to delete file:', err);
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to delete file.');
+      setPendingDeleteFile(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -139,6 +152,23 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
         </div>
       </div>
 
+      {/* Error Banner */}
+      {errorMessage && (
+        <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span className="truncate">{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="p-0.5 rounded-md hover:bg-rose-100/70 dark:hover:bg-rose-900/40 cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Content Grid or Empty State */}
       {filteredFiles.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -148,7 +178,7 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
               file={file}
               onOpen={handleOpen}
               onReveal={handleReveal}
-              onDelete={handleDelete}
+              onDelete={handleRequestDelete}
             />
           ))}
         </div>
@@ -165,6 +195,13 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
           </p>
         </div>
       )}
+
+      <HubDeleteConfirmModal
+        file={pendingDeleteFile}
+        isDeleting={isDeleting}
+        onClose={() => setPendingDeleteFile(null)}
+        onConfirmDelete={handleConfirmDelete}
+      />
     </div>
   );
 };

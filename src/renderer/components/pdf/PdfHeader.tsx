@@ -36,13 +36,13 @@ export const PdfHeader: React.FC<PdfHeaderProps> = ({
   onOpenTool,
 }) => {
   return (
-    <header className="h-12 border-b border-stone-200/90 bg-[#fafbfc]/95 backdrop-blur-md px-4 flex items-center justify-between sticky top-0 z-20 select-none">
+    <header className="h-12 border-b border-stone-200/90 dark:border-outline-variant/40 bg-[#fafbfc]/95 dark:bg-surface/95 backdrop-blur-md px-4 flex items-center justify-between sticky top-0 z-20 select-none">
       {/* 1. Left: Back Arrow, Brand Logo, Title Input, Explorer Folder, Saving Status */}
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <button
           type="button"
           onClick={onBackToHome}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+          className="p-1.5 rounded-lg text-slate-500 dark:text-on-surface-variant hover:text-slate-900 dark:hover:text-on-surface hover:bg-slate-200/60 dark:hover:bg-surface-container-high transition-colors cursor-pointer shrink-0"
           title="Return to PDF Home"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -50,10 +50,10 @@ export const PdfHeader: React.FC<PdfHeaderProps> = ({
 
         {/* Solstice PDF Brand Logo Text */}
         <div className="flex items-baseline select-none shrink-0 pr-1">
-          <span className="text-base font-extrabold tracking-tight text-slate-900">
+          <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-on-surface">
             Solstice
           </span>
-          <span className="font-caveat text-xl font-bold text-rose-500/90 ml-1.5 lowercase tracking-wide">
+          <span className="font-caveat text-xl font-bold text-rose-500/90 dark:text-rose-400 ml-1.5 lowercase tracking-wide">
             pdf
           </span>
         </div>

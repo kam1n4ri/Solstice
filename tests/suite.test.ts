@@ -6,6 +6,7 @@ import { htmlToMarkdown, markdownToHtml } from '../src/shared/formatConverter';
 import { createDocxFromHtml } from '../src/shared/docx/docxConverter';
 import { findMatchesInDoc } from '../src/renderer/components/docs/docsSearchHelper';
 import { compareVersions, selectPlatformDownloadUrl } from '../src/renderer/lib/hub/updatesService';
+import { sortByNaturalFileName } from '../src/renderer/lib/pdf/pdfFileOrder';
 import { Schema } from '@tiptap/pm/model';
 
 export async function runAllTests(): Promise<void> {
@@ -101,6 +102,21 @@ export async function runAllTests(): Promise<void> {
     const selected = selectPlatformDownloadUrl(assets);
     assert.equal(selected, 'https://example.com/app.AppImage');
     results.push('updatesService semver + asset filtering');
+  }
+
+  // 6. Natural numeric filename ordering for Images to PDF / PDF Merge
+  {
+    const reversed = Array.from({ length: 27 }, (_, i) => ({
+      fileName: `${String(27 - i).padStart(4, '0')}.png`,
+    }));
+    const sorted = sortByNaturalFileName(reversed);
+    assert.equal(sorted[0].fileName, '0001.png');
+    assert.equal(sorted[26].fileName, '0027.png');
+
+    const mixedNums = [{ fileName: 'page10.jpg' }, { fileName: 'page2.jpg' }, { fileName: 'page1.jpg' }];
+    const mixedSorted = sortByNaturalFileName(mixedNums).map((x) => x.fileName);
+    assert.deepEqual(mixedSorted, ['page1.jpg', 'page2.jpg', 'page10.jpg']);
+    results.push('pdfFileOrder natural numeric sort');
   }
 
   console.log(`Passed ${results.length} TypeScript unit test suites:`);
