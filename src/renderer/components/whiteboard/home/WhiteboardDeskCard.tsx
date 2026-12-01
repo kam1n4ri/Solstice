@@ -32,7 +32,7 @@ export const WhiteboardDeskCard: React.FC<WhiteboardDeskCardProps> = ({
           onOpen(sheet);
         }
       }}
-      className={`group relative bg-surface-container-lowest rounded-2xl p-3 border border-outline-variant/25 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:border-amber-200/80 dark:hover:border-amber-700/50 transition-all duration-200 cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-amber-300/60 ${sheet.tiltClass} hover:rotate-0 hover:-translate-y-0.5`}
+      className={`group relative bg-surface-container-lowest dark:bg-surface-container/75 dark:hover:bg-surface-container/95 rounded-2xl p-3 border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-[0_8px_22px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:border-amber-200/80 dark:hover:border-amber-700/50 transition-all duration-200 cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-amber-300/60 ${sheet.tiltClass} hover:rotate-0 hover:-translate-y-0.5`}
     >
       {/* Translucent Washi Tape */}
       <div

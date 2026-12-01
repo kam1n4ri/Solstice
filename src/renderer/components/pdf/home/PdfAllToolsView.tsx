@@ -88,7 +88,7 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
                 key={tool.id}
                 type="button"
                 onClick={() => onOpenTool(tool.id)}
-                className="group p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:border-rose-200/80 dark:hover:border-rose-800/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between text-left cursor-pointer active:scale-[0.99]"
+                className="group p-5 rounded-2xl bg-surface-container-lowest dark:bg-surface-container/70 dark:hover:bg-surface-container/95 border border-outline-variant/30 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_8px_22px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.04)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:border-rose-200/80 dark:hover:border-rose-800/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between text-left cursor-pointer active:scale-[0.99]"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3.5">

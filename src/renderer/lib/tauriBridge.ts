@@ -6,6 +6,7 @@ import { ToolId, WindowOpenResult, WindowStateInfo } from '@shared/types';
 import { toByteArray } from './byteUtils';
 import { tauriPdfBridge } from './pdf/tauriPdfBridge';
 import { tauriWhiteboardBridge } from './whiteboard/tauriWhiteboardBridge';
+import { tauriPhotoBridge } from './photo/tauriPhotoBridge';
 import { tauriFontBridge } from './hub/tauriFontBridge';
 import { tauriHubBridge } from './hub/tauriHubBridge';
 
@@ -196,6 +197,9 @@ export function initTauriBridge(): void {
     // Native Whiteboard File & Engine IPC
     ...tauriWhiteboardBridge,
 
+    // Native Photo Studio IPC
+    ...tauriPhotoBridge,
+
     revealInFolder: async (filePath: string) => {
       try {
         await invoke('reveal_in_folder', { filePath });
@@ -225,11 +229,12 @@ export function initTauriBridge(): void {
       let isUnsubscribed = false;
       let unlistenFn: (() => void) | null = null;
 
-      listen<string>('open-file-requested', (event) => {
-        if (!isUnsubscribed && event.payload) {
-          callback(event.payload);
-        }
-      })
+      getCurrentWebviewWindow()
+        .listen<string>('open-file-requested', (event) => {
+          if (!isUnsubscribed && event.payload) {
+            callback(event.payload);
+          }
+        })
         .then((unlisten) => {
           if (isUnsubscribed) unlisten();
           else unlistenFn = unlisten;
@@ -247,10 +252,13 @@ export function initTauriBridge(): void {
     onSaveAndCloseRequested: (callback: () => void) => {
       let isUnsubscribed = false;
       let unlistenFn: (() => void) | null = null;
+      const currentWin = getCurrentWebviewWindow();
 
-      getCurrentWebviewWindow()
-        .listen('save-and-close-requested', () => {
-          if (!isUnsubscribed) callback();
+      currentWin
+        .listen<string>('save-and-close-requested', (event) => {
+          if (!isUnsubscribed && (!event.payload || event.payload === currentWin.label)) {
+            callback();
+          }
         })
         .then((unlisten) => {
           if (isUnsubscribed) unlisten();

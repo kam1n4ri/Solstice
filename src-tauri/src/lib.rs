@@ -9,6 +9,9 @@ pub mod font_types;
 pub mod pdf_commands;
 pub mod pdf_engine;
 pub mod pdf_tool_commands;
+pub mod photo_commands;
+pub mod photo_engine;
+pub mod photo_types;
 pub mod whiteboard_commands;
 pub mod whiteboard_engine;
 pub mod whiteboard_types;
@@ -20,6 +23,7 @@ use docs_commands::*;
 use font_commands::*;
 use pdf_commands::*;
 use pdf_tool_commands::*;
+use photo_commands::*;
 use whiteboard_commands::*;
 use window_close::{cancel_close, close_window, handle_window_event, CloseHandshakeState};
 use workspace_commands::{get_solstice_storage_info, open_solstice_folder};
@@ -64,6 +68,10 @@ pub fn run() {
             whiteboard_save_file,
             whiteboard_auto_save,
             whiteboard_export_file,
+            photo_open_file,
+            photo_pick_image_layer,
+            photo_auto_save,
+            photo_export_file,
             save_installed_font,
             import_local_font,
             delete_installed_font,

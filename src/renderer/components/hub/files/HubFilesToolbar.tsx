@@ -2,7 +2,7 @@ import React from 'react';
 import { LayoutGrid, List, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type ToolFilterId = 'all' | 'docs' | 'pdf' | 'whiteboard';
+export type ToolFilterId = 'all' | 'docs' | 'pdf' | 'whiteboard' | 'photo';
 
 interface HubFilesToolbarProps {
   selectedToolFilter: ToolFilterId;
@@ -19,6 +19,7 @@ const TOOL_FILTERS: Array<{ id: ToolFilterId; label: string }> = [
   { id: 'docs', label: 'Docs' },
   { id: 'pdf', label: 'PDFs' },
   { id: 'whiteboard', label: 'Whiteboards' },
+  { id: 'photo', label: 'Photos' },
 ];
 
 /** Filter tabs, search input, and layout toggle for Files & Workspaces. */

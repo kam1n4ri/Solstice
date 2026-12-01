@@ -21,6 +21,10 @@ const TOOL_BRAND: Record<string, { text: string; colorCls: string }> = {
     text: 'whiteboard',
     colorCls: 'text-amber-600/90 dark:text-amber-400',
   },
+  photo: {
+    text: 'photo',
+    colorCls: 'text-fuchsia-700/80 dark:text-fuchsia-300/90',
+  },
 };
 
 function formatModified(timestamp: number): string {
@@ -57,7 +61,7 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
       </div>
 
       {files.length === 0 ? (
-        <div className="rounded-2xl bg-surface-container-low/50 px-4 py-8 text-center text-xs text-outline">
+        <div className="rounded-2xl bg-surface-container-low/50 dark:bg-surface-container/40 border border-transparent dark:border-white/[0.06] px-4 py-8 text-center text-xs text-outline">
           Files you open or create in Docs, PDF, or Whiteboard will show up here.
         </div>
       ) : (
@@ -69,7 +73,7 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
                 key={file.filePath}
                 type="button"
                 onClick={() => onOpenFile(file.tool, file.filePath)}
-                className="group w-full flex items-center justify-between gap-4 px-2.5 py-2.5 rounded-xl hover:bg-surface-container-low/80 transition-colors cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/70"
+                className="group w-full flex items-center justify-between gap-4 px-2.5 py-2.5 rounded-xl hover:bg-surface-container-low/80 dark:hover:bg-surface-container/65 transition-colors cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/70"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span

@@ -59,7 +59,7 @@ export const WhiteboardTemplatesView: React.FC<WhiteboardTemplatesViewProps> = (
             key={tmpl.id}
             type="button"
             onClick={() => onSelectTemplate(tmpl)}
-            className="group w-full text-left bg-surface-container-lowest rounded-2xl p-3.5 border border-outline-variant/25 hover:border-amber-200/80 dark:hover:border-amber-700/50 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] transition-all duration-200 cursor-pointer flex flex-col items-stretch active:scale-[0.99]"
+            className="group w-full text-left bg-surface-container-lowest dark:bg-surface-container/75 dark:hover:bg-surface-container/95 rounded-2xl p-3.5 border border-outline-variant/25 dark:border-white/[0.08] hover:border-amber-200/80 dark:hover:border-amber-700/50 shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-[0_8px_22px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.04)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] transition-all duration-200 cursor-pointer flex flex-col items-stretch active:scale-[0.99]"
           >
             <div className="aspect-[16/10] w-full rounded-xl bg-surface-container-low/65 border border-outline-variant/20 overflow-hidden mb-3 relative bg-[radial-gradient(rgba(148,163,184,0.22)_1px,transparent_1px)] dark:bg-[radial-gradient(rgba(148,163,184,0.12)_1px,transparent_1px)] [background-size:12px_12px] flex items-center justify-center p-2">
               <DeskIllustrationPreview kind={tmpl.illustration} />

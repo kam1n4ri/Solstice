@@ -63,7 +63,7 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
 
   return (
     <div className="no-print w-full flex justify-center bg-transparent select-none shrink-0 relative z-40 pointer-events-none">
-      <div className="pointer-events-auto bg-surface-container-lowest/95 backdrop-blur-md border-x border-b border-outline-variant/30 rounded-b-2xl px-3 py-1 flex items-center gap-1.5 shadow-[0_2px_10px_rgba(15,23,42,0.05)] text-xs font-sans relative">
+      <div className="pointer-events-auto bg-surface-container-lowest/95 dark:bg-surface-container/90 backdrop-blur-md border-x border-b border-outline-variant/30 dark:border-white/[0.09] rounded-b-2xl px-3 py-1 flex items-center gap-1.5 shadow-[0_2px_10px_rgba(15,23,42,0.05)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] text-xs font-sans relative">
         {/* Precision Page Navigation (Prev, Jump-to-Page Input, Next) */}
         <PdfPageNavigator
           currentPage={currentPage}

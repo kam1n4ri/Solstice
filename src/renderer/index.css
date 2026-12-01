@@ -121,19 +121,19 @@
 
   html.dark {
     color-scheme: dark;
-    --solstice-surface: 18 20 24;
-    --solstice-surface-dim: 14 16 19;
-    --solstice-surface-container-lowest: 26 29 35;
-    --solstice-surface-container-low: 22 25 30;
-    --solstice-surface-container: 32 36 44;
-    --solstice-surface-container-high: 40 45 55;
-    --solstice-surface-container-highest: 49 55 67;
-    --solstice-on-surface: 236 239 244;
-    --solstice-on-surface-variant: 178 185 199;
-    --solstice-outline: 134 142 158;
-    --solstice-outline-variant: 62 69 82;
-    --solstice-secondary-container: 46 58 84;
-    --solstice-on-secondary-fixed-variant: 214 226 252;
+    --solstice-surface: 10 11 15;
+    --solstice-surface-dim: 7 8 11;
+    --solstice-surface-container-lowest: 20 22 29;
+    --solstice-surface-container-low: 12 13 18;
+    --solstice-surface-container: 30 33 43;
+    --solstice-surface-container-high: 40 44 58;
+    --solstice-surface-container-highest: 52 57 74;
+    --solstice-on-surface: 241 243 247;
+    --solstice-on-surface-variant: 173 179 194;
+    --solstice-outline: 129 136 156;
+    --solstice-outline-variant: 96 104 128;
+    --solstice-secondary-container: 42 52 76;
+    --solstice-on-secondary-fixed-variant: 219 230 252;
   }
 
   body {
@@ -159,10 +159,10 @@
     background: #94a3b8;
   }
   html.dark ::-webkit-scrollbar-thumb {
-    background: #3e4552;
+    background: #323747;
   }
   html.dark ::-webkit-scrollbar-thumb:hover {
-    background: #525b6c;
+    background: #474e63;
   }
 }
 
@@ -434,6 +434,22 @@
   text-decoration-color: rgba(29, 78, 216, 0.8);
 }
 
+html.dark .ProseMirror .page-break-divider .page-break-label {
+  background-color: #1e212b;
+  color: #adb3c2;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .ProseMirror a {
+  color: #93c5fd;
+  text-decoration-color: rgba(147, 197, 253, 0.45);
+}
+
+html.dark .ProseMirror a:hover {
+  color: #bfdbfe;
+  text-decoration-color: rgba(191, 219, 254, 0.85);
+}
+
 /* TipTap Image & Alignment Styling */
 .ProseMirror img {
   display: block;
@@ -513,6 +529,24 @@
   box-shadow: 0 12px 32px 0 rgba(37, 99, 235, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
 }
 
+html.dark .glass-panel {
+  background: rgba(20, 22, 29, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 36px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+html.dark .glass-card {
+  background: rgba(28, 31, 41, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 22px 0 rgba(0, 0, 0, 0.32), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+html.dark .glass-card:hover {
+  background: rgba(36, 40, 54, 0.95);
+  border-color: rgba(147, 197, 253, 0.28);
+  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.42), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
 /* ==========================================================================
    Solstice Whiteboard Canvas — Warm Drafting Desk Theming
    Aligns Tldraw infinite canvas, tools, and panels with the Whiteboard Desk Hub
@@ -520,6 +554,10 @@
 
 .solstice-whiteboard-canvas {
   background-color: #faf8f5;
+}
+
+html.dark .solstice-whiteboard-canvas {
+  background-color: #0b0c10;
 }
 
 .solstice-whiteboard-canvas .tl-theme__light,

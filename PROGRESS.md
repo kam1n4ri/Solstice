@@ -11,6 +11,7 @@
 - **Docs**: Rich document editor with Word (`.docx`), Markdown (`.md`), HTML, and `.txt` support, Find & Replace, zoom (`50%`–`200%`), keyboard shortcuts, outline navigation, and background auto-save to `~/Documents/Solstice/Documents/`.
 - **PDF Studio**: Native PDF reader plus 9 offline tools (Merge, Split, Organize, Watermark, Page Numbers, Protect/Encrypt, Unlock/Decrypt, Images to PDF, PDF to Images) using isolated working copies in `~/Documents/Solstice/PDFs/`.
 - **Whiteboard**: Drawing & diagram canvas (`.excalidraw`, `.tldr`, `.solstice`, JSON snapshots) with SVG/PNG export and auto-save in `~/Documents/Solstice/Whiteboards/`.
+- **Photo Studio**: Multi-layer photo & design studio (`.png`, `.jpg`, `.webp`, `.svg`, `.solphoto`) with full-height `Assets | Layers` & `Navigator | Adjust | Layout` panels, draggable Tone Curve, Crop, Brush/Eraser, Text with Solstice Fonts, Shapes, Eyedropper, Rounded Frame, Undo/Redo, and auto-save in `~/Documents/Solstice/Photos/`.
 - **Fonts Studio**: Google Fonts downloader and local font importer (`.ttf`, `.otf`, `.woff`, `.woff2`) stored in `~/Documents/Solstice/Fonts/` and synced live across windows.
 
 ---
@@ -26,14 +27,15 @@
 - [x] Redesigned Solstice Docs (Docs Home, starter templates, full in-editor toolbar/menus/modals with Light & Dark mode support, plus delete modal & link/image/title fixes).
 - [x] Redesigned Solstice PDF (PDF Home inset workspace shell, reader header/toolbar/sidebars/popovers/organize desk, and all 7 standalone PDF tool panels/cards/results with Light & Dark mode support and pale rose accents), removed 2 unused sidebar files, and fixed Organize thumbnail drag-and-drop, title rename disk sync, repeat page jumps, rotation persistence/annotations, print rendering, mouse-up capture, Esc/Arrow shortcuts, Eraser tool, canvas search highlighting, locked-PDF password prompt, starred-PDF pinning, and offline CMaps.
 - [x] Redesigned Solstice Whiteboard (rounded dot-grid inset desk with quiet top-bar **Boards / Templates** underline tabs, clean hero + recent boards + 4 visual starter templates, dark-aware desk cards & vector illustrations, widened delete modal, synced Excalidraw & top bar/menus/library CSS with Light & Dark modes, and fixed Home board loading payload propagation, PNG async export promise awaiting, cold-load error banner wiring, and Export dropdown Esc dismissal).
+- [x] Overhauled global Dark Theme (`html.dark` tokens, `.glass-*`, Docs/Whiteboard dark rules, and elevated dark card/input layers across Hub, Docs, PDF, and Whiteboard so surfaces separate cleanly instead of blending flat).
+- [x] Fixed multi-window close/file-open isolation (`emit_to` + window-label checks so closing one tool window no longer closes other open Solstice apps).
+- [x] Rebuilt **Solstice Photo** from the ground up: gallery-first Light/Dark Home with soft plum/lavender-rose accents, inline **New Canvas** popover & `.solphoto` working copies in `~/Documents/Solstice/Photos/`, plus Image #2-faithful 3-column Studio with full-height `Assets | Layers`, slim top center strip, bottom floating dock pill, top-right live Navigator with `Fit` badge, draggable Tone Curve, `Auto | B&W | Film`, Blur & Rounded Frame, and `PNG / JPG / WebP / .solphoto` export.
 
 ---
 
 ## Up Next
 
-1. **Solstice Photo (From-Scratch Rebuild)**:
-   - Plan a clean design first in plain language before coding: fast pixel engine in Rust + smooth zoom/pan canvas + reliable cropping, tone adjustments, layers, and export.
-2. **Future Suite Apps ("Coming Soon")**:
+1. **Future Suite Apps ("Coming Soon")**:
    - **Solstice Sheets**: Offline spreadsheet & formula engine.
    - **Solstice Slides**: Presentation designer.
    - **Audio / Video & Automations**: Offline media tools and local workflow recipes.

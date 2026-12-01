@@ -170,7 +170,7 @@ export const DocsRecentList: React.FC<DocsRecentListProps> = ({
                 key={doc.id}
                 onClick={() => !isPreparing && onOpenDocument(doc)}
                 className={cn(
-                  'group flex flex-col text-left cursor-pointer rounded-2xl bg-surface-container-lowest border border-outline-variant/30 hover:border-blue-200/80 dark:hover:border-blue-800/50 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 transition-all duration-150 overflow-hidden',
+                  'group flex flex-col text-left cursor-pointer rounded-2xl bg-surface-container-lowest dark:bg-surface-container/70 dark:hover:bg-surface-container/95 border border-outline-variant/30 dark:border-white/[0.08] hover:border-blue-200/80 dark:hover:border-blue-800/50 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_6px_22px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.04)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 transition-all duration-150 overflow-hidden',
                   isPreparing && 'cursor-wait'
                 )}
               >

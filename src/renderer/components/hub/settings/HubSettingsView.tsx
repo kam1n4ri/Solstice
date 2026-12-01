@@ -94,7 +94,7 @@ export const HubSettingsView: React.FC<HubSettingsViewProps> = ({ onOpenUpdates 
                     'group text-left p-3 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer',
                     isSelected
                       ? 'bg-blue-50/45 dark:bg-blue-950/30 border-blue-200/90 dark:border-blue-700/60 shadow-[0_1px_4px_rgba(15,23,42,0.04)]'
-                      : 'bg-surface-container-low/50 border-outline-variant/25 hover:border-outline-variant/50 hover:bg-surface-container-low'
+                      : 'bg-surface-container-low/50 dark:bg-surface-container/50 border-outline-variant/25 dark:border-white/[0.08] hover:border-outline-variant/50 hover:bg-surface-container-low dark:hover:bg-surface-container/80'
                   )}
                 >
                   {/* Miniature Theme Preview */}
@@ -108,22 +108,22 @@ export const HubSettingsView: React.FC<HubSettingsViewProps> = ({ onOpenUpdates 
                             <div className="h-1 w-8 rounded-full bg-slate-200" />
                           </div>
                         </div>
-                        <div className="w-1/2 bg-[#16181d] p-2 flex gap-1.5">
-                          <div className="flex-1 rounded bg-[#22252d] p-1.5 space-y-1">
-                            <div className="h-1.5 w-6 rounded-full bg-slate-500" />
-                            <div className="h-1 w-8 rounded-full bg-slate-700" />
+                        <div className="w-1/2 bg-[#0c0d12] p-2 flex gap-1.5">
+                          <div className="flex-1 rounded bg-[#1c1f29] p-1.5 space-y-1">
+                            <div className="h-1.5 w-6 rounded-full bg-zinc-400" />
+                            <div className="h-1 w-8 rounded-full bg-zinc-600" />
                           </div>
                         </div>
                       </>
                     ) : opt.id === 'dark' ? (
-                      <div className="w-full bg-[#16181d] p-2 flex gap-2">
-                        <div className="w-6 rounded-md bg-[#1d2027] p-1 space-y-1">
-                          <div className="h-1 w-3 rounded-full bg-slate-600" />
-                          <div className="h-1 w-4 rounded-full bg-slate-700" />
+                      <div className="w-full bg-[#0c0d12] p-2 flex gap-2">
+                        <div className="w-6 rounded-md bg-[#14161d] p-1 space-y-1">
+                          <div className="h-1 w-3 rounded-full bg-zinc-500" />
+                          <div className="h-1 w-4 rounded-full bg-zinc-700" />
                         </div>
-                        <div className="flex-1 rounded-lg bg-[#22252d] p-2 space-y-1.5">
-                          <div className="h-1.5 w-10 rounded-full bg-slate-400" />
-                          <div className="h-1 w-14 rounded-full bg-slate-600" />
+                        <div className="flex-1 rounded-lg bg-[#1c1f29] p-2 space-y-1.5">
+                          <div className="h-1.5 w-10 rounded-full bg-zinc-300" />
+                          <div className="h-1 w-14 rounded-full bg-zinc-600" />
                         </div>
                       </div>
                     ) : (

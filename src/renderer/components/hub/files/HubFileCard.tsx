@@ -39,8 +39,8 @@ const TOOL_BRAND: Record<string, { text: string; colorCls: string; hoverBorder: 
   },
   photo: {
     text: 'photo',
-    colorCls: 'text-teal-600/90 dark:text-teal-400',
-    hoverBorder: 'hover:border-teal-200/80 dark:hover:border-teal-800/50',
+    colorCls: 'text-fuchsia-700/80 dark:text-fuchsia-300/90',
+    hoverBorder: 'hover:border-fuchsia-200/80 dark:hover:border-fuchsia-800/45',
   },
   audio: {
     text: 'audio',

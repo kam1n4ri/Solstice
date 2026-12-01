@@ -44,7 +44,7 @@ export const DocsHomeView: React.FC<DocsHomeViewProps> = ({
 
   return (
     <div className="min-h-screen bg-surface-container-low font-sans text-on-surface antialiased select-none p-2.5 flex flex-col animate-in fade-in duration-150 ease-out">
-      <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden">
         <DocsHomeHeader
           onNewDocument={handleCreateNewBlank}
           onOpenFile={handleOpenFilePicker}
@@ -67,7 +67,7 @@ export const DocsHomeView: React.FC<DocsHomeViewProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search documents by title, format, or text..."
-                  className="w-full h-11 pl-10 pr-9 rounded-2xl bg-surface-container-low/80 text-on-surface placeholder:text-outline text-xs border border-outline-variant/30 shadow-[0_2px_10px_rgba(15,23,42,0.03)] focus:outline-none focus:bg-surface-container-lowest focus:border-outline-variant/70 transition-all"
+                  className="w-full h-11 pl-10 pr-9 rounded-2xl bg-surface-container-low/80 dark:bg-surface-container/70 text-on-surface placeholder:text-outline text-xs border border-outline-variant/30 dark:border-white/[0.09] shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] focus:outline-none focus:bg-surface-container-lowest dark:focus:bg-surface-container focus:border-outline-variant/70 dark:focus:border-white/20 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -94,7 +94,7 @@ export const DocsHomeView: React.FC<DocsHomeViewProps> = ({
                         disabled={isPreparing}
                         onClick={() => handleSelectTemplate(tmpl)}
                         title={tmpl.description}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container-low/70 text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container-low/70 dark:bg-surface-container/65 text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high border border-outline-variant/25 dark:border-white/[0.08] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
                       >
                         {isItemPreparing ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600/80 dark:text-blue-400" />

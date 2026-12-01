@@ -91,9 +91,10 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
       docs: 0,
       pdf: 0,
       whiteboard: 0,
+      photo: 0,
     };
     for (const file of files) {
-      if (file.tool === 'docs' || file.tool === 'pdf' || file.tool === 'whiteboard') {
+      if (file.tool === 'docs' || file.tool === 'pdf' || file.tool === 'whiteboard' || file.tool === 'photo') {
         counts[file.tool] += 1;
       }
     }

@@ -52,7 +52,7 @@ export const DocsToolbar: React.FC<DocsToolbarProps> = ({
   return (
     <div className="bg-surface-container-low/70 dark:bg-surface px-4 py-1 select-none shrink-0 z-20 print:hidden">
       {/* Sleek rounded full-width pill with visible overflow to prevent menu clipping & vertical scroll */}
-      <div className="flex items-center justify-between w-full bg-surface-container-lowest/90 dark:bg-surface-container px-2.5 py-1 rounded-full border border-outline-variant/25 shadow-[0_1px_2px_rgba(15,23,42,0.03)] relative overflow-visible">
+      <div className="flex items-center justify-between w-full bg-surface-container-lowest/90 dark:bg-surface-container px-2.5 py-1 rounded-full border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.3)] relative overflow-visible">
         <div className="flex items-center gap-1 min-w-0 overflow-visible">
           <ToolbarHistory
             editor={editor}

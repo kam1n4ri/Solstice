@@ -53,7 +53,7 @@ export const PdfToolsStrip: React.FC<PdfToolsStripProps> = ({
               key={tool.id}
               type="button"
               onClick={() => onOpenTool(tool.id)}
-              className="py-3.5 px-3 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_2px_rgba(15,23,42,0.02)] hover:border-rose-200/80 dark:hover:border-rose-800/50 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(15,23,42,0.05)] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group active:scale-[0.98]"
+              className="py-3.5 px-3 rounded-2xl bg-surface-container-lowest dark:bg-surface-container/65 dark:hover:bg-surface-container/95 border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.02)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-rose-200/80 dark:hover:border-rose-800/50 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(15,23,42,0.05)] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer group active:scale-[0.98]"
             >
               <div className="w-8 h-8 rounded-xl bg-rose-50/70 dark:bg-rose-950/35 border border-rose-200/45 dark:border-rose-800/40 text-rose-600/85 dark:text-rose-300 flex items-center justify-center transition-transform group-hover:scale-105">
                 <Icon className="w-4 h-4 stroke-[1.9]" />

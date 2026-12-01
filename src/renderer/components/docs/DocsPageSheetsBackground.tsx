@@ -27,7 +27,7 @@ export const DocsPageSheetsBackground: React.FC<DocsPageSheetsBackgroundProps> =
             height: `${A4_PAGE_HEIGHT_PX}px`,
             marginBottom: i < pageCount - 1 ? `${PAGE_GAP_PX}px` : 0,
           }}
-          className="bg-white rounded-[2px] border border-[#e3e6e6] shadow-[0_1px_3px_1px_rgba(60,64,67,0.15)] relative pointer-events-none select-none transition-all duration-200"
+          className="bg-white rounded-[2px] border border-[#e3e6e6] dark:border-white/10 shadow-[0_1px_3px_1px_rgba(60,64,67,0.15)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.48)] relative pointer-events-none select-none transition-all duration-200"
         >
           {/* Subtle Page Number Footer Marker */}
           <div className="absolute bottom-5 right-8 text-[11px] font-mono text-slate-300/90 select-none pointer-events-none">

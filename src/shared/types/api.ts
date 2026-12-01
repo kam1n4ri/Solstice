@@ -48,6 +48,14 @@ import {
   PdfUnlockResult,
 } from './pdf';
 import { InstalledFont } from './fonts';
+import {
+  PhotoOpenResult,
+  PhotoPickImageResult,
+  PhotoAutoSavePayload,
+  PhotoSaveResult,
+  PhotoExportPayload,
+  PhotoExportResult,
+} from './photo';
 
 export interface SolsticeAPI {
   openToolWindow: (toolId: ToolId, initialPath?: string) => Promise<WindowOpenResult>;
@@ -73,6 +81,12 @@ export interface SolsticeAPI {
   whiteboardAutoSave?: (payload: WhiteboardAutoSavePayload) => Promise<WhiteboardAutoSaveResult>;
   whiteboardExportFile?: (payload: WhiteboardExportPayload) => Promise<WhiteboardExportResult>;
   getWhiteboardDraftsPath?: () => Promise<string>;
+
+  // Native Photo File & Export IPC
+  photoOpenFile?: (filePath?: string) => Promise<PhotoOpenResult>;
+  photoPickImageLayer?: () => Promise<PhotoPickImageResult>;
+  photoAutoSave?: (payload: PhotoAutoSavePayload) => Promise<PhotoSaveResult>;
+  photoExportFile?: (payload: PhotoExportPayload) => Promise<PhotoExportResult>;
 
   // Native PDF File & Offline Tools IPC
   pdfOpenFile?: (filePath?: string) => Promise<PdfOpenResult>;

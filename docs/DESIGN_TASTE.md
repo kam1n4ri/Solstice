@@ -40,3 +40,13 @@
 ### Ref #6 — Frosted Minimal Modal & Tab Contrast (Dark liquid-glass sign-in)
 - **What resonated**: Large confident active vs softly faded inactive headings (`Sign In` / `Join`) with just one tiny warm accent bar underneath as the indicator, clean minimal inputs, frosted glass panel feel (`backdrop-blur`), zero clutter.
 - **Useful for**: Modals (**Settings**, **Delete/Export**), large view switches (e.g. **Library** `Discover` / `Installed` tabs), and dark-mode surfaces.
+
+### Ref #7 — `PHOTO.WORKSHOP` & Studio Timeline References
+- **What resonated**: High-craft dark photo editor side menus, buttons, and Tone Curve graphs (`PHOTO.WORKSHOP`), plus multi-track dark timelines (`Torenno` / cut-shot timeline) for future Video/Audio tools.
+- **Note**: Side menus and buttons need genuine visual craft and polish — do not rush or copy Whiteboard layouts onto Photo.
+
+### Ref #8 — `3D Studio` & `Node Canvas` References
+- **What resonated**: Cool dark architectural/blueprint workspace feel (`3D Studio` and Unreal Blueprint-like `Node Canvas`), atmospheric depth, crisp floating inspector surfaces.
+
+### Ref #9 — Explicitly Disliked: Stark Black-and-White Dashboard (`Coders`)
+- **What did NOT work**: Plain black-and-white / flat gray monochrome styles feel sterile and uninspiring; avoid using Image #4 (`Coders`) as inspiration. Always align closely on layout and visual direction with the user before building **Solstice Photo** again from the ground up.

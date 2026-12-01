@@ -48,7 +48,7 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
           'w-full rounded-2xl border border-dashed p-7 sm:p-9 flex flex-col items-center justify-center text-center transition-all duration-150',
           isDragOver
             ? 'bg-rose-50/70 dark:bg-rose-950/35 border-rose-300 dark:border-rose-700 ring-4 ring-rose-200/30 dark:ring-rose-900/30'
-            : 'bg-surface-container-low/45 border-outline-variant/40'
+            : 'bg-surface-container-low/45 dark:bg-surface-container/40 border-outline-variant/40 dark:border-white/[0.12]'
         )}
       >
         <div className="w-11 h-11 rounded-2xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-800/40 flex items-center justify-center text-rose-600/90 dark:text-rose-300 mb-3">
@@ -80,7 +80,7 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
           <button
             type="button"
             onClick={onCreateBlank}
-            className="px-4 py-2 rounded-full bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+            className="px-4 py-2 rounded-full bg-surface-container-lowest dark:bg-surface-container/80 hover:bg-surface-container dark:hover:bg-surface-container-high border border-outline-variant/30 dark:border-white/[0.09] text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
           >
             <FileText className="w-3.5 h-3.5 text-outline" />
             <span>New Blank Note</span>

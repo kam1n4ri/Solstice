@@ -13,6 +13,13 @@ import {
   rectBaseToViewport,
 } from '../src/renderer/components/pdf/annotations/pdfRotationGeometry';
 import { embedAnnotationsIntoPdf } from '../src/renderer/components/pdf/annotations/PdfAnnotationSaver';
+import {
+  clampCropRect,
+  computeSnapPosition,
+  hitTestLayers,
+} from '../src/renderer/components/photo/engine/photoHitTest';
+import { createBlankProject, createShapeLayer } from '../src/renderer/components/photo/engine/photoDefaults';
+import { buildFilterString } from '../src/renderer/components/photo/engine/photoRenderer';
 import { Schema } from '@tiptap/pm/model';
 
 export async function runAllTests(): Promise<void> {
@@ -149,6 +156,31 @@ export async function runAllTests(): Promise<void> {
     const reloaded = await PDFDocument.load(out);
     assert.equal(reloaded.getPage(0).getRotation().angle, 90, 'Expected reader rotation to persist in saved PDF');
     results.push('pdfRotationGeometry + PDF rotation persistence');
+  }
+
+  // 8. Solstice Photo hit-test, snapping, crop clamping & filter builder
+  {
+    const blank = createBlankProject('Test', 1000, 800);
+    const shape = createShapeLayer(1000, 800, 'rect');
+    const layers = [...blank.layers, shape];
+
+    const hitInside = hitTestLayers(layers, 500, 400);
+    assert.equal(hitInside?.id, shape.id, 'Center point should hit centered shape');
+    assert.equal(hitTestLayers(layers, 20, 20), null, 'Corner outside empty paint layer should miss');
+
+    const snapped = computeSnapPosition(404, 302, 200, 200, 1000, 800);
+    assert.equal(snapped.x, 400);
+    assert.equal(snapped.y, 300);
+    assert.equal(snapped.guides.length, 2);
+
+    const clamped = clampCropRect({ x: -20, y: 790, width: 1400, height: 100 }, 1000, 800);
+    assert.equal(clamped.x, 0);
+    assert.equal(clamped.width, 1000);
+    assert.equal(clamped.height, 24);
+
+    assert.equal(buildFilterString({ ...shape.adjustments }), 'none');
+    assert.ok(buildFilterString({ ...shape.adjustments, brightness: 120, saturation: 80 }).includes('brightness(120%)'));
+    results.push('photoHitTest + snap + crop clamp + filter builder');
   }
 
   console.log(`Passed ${results.length} TypeScript unit test suites:`);

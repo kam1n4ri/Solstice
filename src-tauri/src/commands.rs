@@ -43,7 +43,7 @@ pub async fn open_tool_window(
         let _ = existing_window.show();
         let _ = existing_window.set_focus();
         if let Some(ref path) = initial_path {
-            let _ = existing_window.emit("open-file-requested", path);
+            let _ = existing_window.emit_to(&win_label, "open-file-requested", path);
         }
         return Ok(WindowOpenResult {
             success: true,
@@ -218,6 +218,41 @@ pub fn get_recent_files(app: AppHandle) -> Vec<Value> {
         }
     }
 
+    // 4. Scan Photos directory
+    let photos_dir = crate::photo_engine::get_solstice_photos_dir(&app);
+    if let Ok(entries) = std::fs::read_dir(photos_dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_file()
+                && path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .map(|e| e.eq_ignore_ascii_case("solphoto"))
+                    .unwrap_or(false)
+            {
+                let meta = entry.metadata().ok();
+                let file_size = meta.as_ref().map(|m| m.len()).unwrap_or(0);
+                let last_modified = meta
+                    .and_then(|m| m.modified().ok())
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map(|d| d.as_millis() as u64)
+                    .unwrap_or(0);
+                let file_name = path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("Photo.solphoto")
+                    .to_string();
+                results.push(serde_json::json!({
+                    "filePath": path.to_string_lossy(),
+                    "fileName": file_name,
+                    "fileSize": file_size,
+                    "lastModified": last_modified,
+                    "tool": "photo"
+                }));
+            }
+        }
+    }
+
     // Sort recent files descending by lastModified
     results.sort_by(|a, b| {
         let b_time = b.get("lastModified").and_then(|v| v.as_u64()).unwrap_or(0);
@@ -242,6 +277,7 @@ pub fn delete_file(app: AppHandle, file_path: String) -> Result<(), String> {
         crate::pdf_engine::get_solstice_pdf_dir(&app),
         crate::docs_engine::get_solstice_docs_dir(&app),
         crate::whiteboard_engine::get_solstice_whiteboards_dir(&app),
+        crate::photo_engine::get_solstice_photos_dir(&app),
     ];
 
     let is_allowed = allowed_dirs.iter().any(|dir| {
@@ -253,7 +289,9 @@ pub fn delete_file(app: AppHandle, file_path: String) -> Result<(), String> {
         return Err("Refusing to delete files outside Solstice workspace directories".to_string());
     }
 
-    std::fs::remove_file(canon_target).map_err(|e| e.to_string())?;
+    std::fs::remove_file(&canon_target).map_err(|e| e.to_string())?;
+    crate::photo_engine::prune_working_copy_by_target(&app, &canon_target.to_string_lossy());
+    crate::photo_engine::prune_working_copy_by_target(&app, &file_path);
     Ok(())
 }
 

@@ -155,7 +155,7 @@ export const HubView: React.FC = () => {
 
       {/* Inset Rounded Workspace Canvas */}
       <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
-        <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden">
           <HubHeader
             searchQuery={searchQuery}
             onSearchChange={handleHeaderSearchChange}
@@ -174,7 +174,7 @@ export const HubView: React.FC = () => {
               ) : activeView === 'files' ? (
                 <HubFilesView onLaunchTool={handleLaunchTool} />
               ) : (
-                <div className="px-7 pt-8 pb-12 max-w-4xl mx-auto w-full">
+                <div className="px-7 pt-8 pb-12 max-w-5xl mx-auto w-full">
                   <div className="flex flex-col items-center text-center mb-9">
                     <div className="flex items-baseline select-none mb-2">
                       <span className="text-2xl font-bold tracking-tight text-on-surface">
@@ -192,7 +192,7 @@ export const HubView: React.FC = () => {
                         value={searchQuery}
                         onChange={(e) => handleHeaderSearchChange(e.target.value)}
                         placeholder="Search apps or recent files..."
-                        className="w-full h-11 pl-10 pr-9 rounded-2xl bg-surface-container-low/80 text-on-surface placeholder:text-outline text-xs border border-outline-variant/30 shadow-[0_2px_10px_rgba(15,23,42,0.03)] focus:outline-none focus:bg-surface-container-lowest focus:border-outline-variant/70 transition-all"
+                        className="w-full h-11 pl-10 pr-9 rounded-2xl bg-surface-container-low/80 dark:bg-surface-container/70 text-on-surface placeholder:text-outline text-xs border border-outline-variant/30 dark:border-white/[0.09] shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] focus:outline-none focus:bg-surface-container-lowest dark:focus:bg-surface-container focus:border-outline-variant/70 dark:focus:border-white/20 transition-all"
                       />
                       {searchQuery && (
                         <button

@@ -14,7 +14,7 @@ export const PdfHomeSidebar: React.FC<PdfHomeSidebarProps> = ({
   onTabChange,
 }) => {
   const activeItemCls =
-    'bg-surface-container-lowest text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 active:scale-[0.98]';
+    'bg-surface-container-lowest dark:bg-surface-container text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.05)] border border-outline-variant/25 dark:border-white/[0.09] active:scale-[0.98]';
   const inactiveItemCls =
     'text-on-surface-variant hover:bg-surface-container/60 hover:text-on-surface border border-transparent active:scale-[0.98]';
 

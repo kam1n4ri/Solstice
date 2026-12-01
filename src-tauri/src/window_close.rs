@@ -11,7 +11,7 @@ pub struct CloseHandshakeState {
 }
 
 fn should_flush_before_close(label: &str) -> bool {
-    matches!(label, "tool-docs" | "tool-whiteboard" | "tool-pdf")
+    matches!(label, "tool-docs" | "tool-whiteboard" | "tool-pdf" | "tool-photo")
 }
 
 pub fn emit_tool_closed(window: &Window) {
@@ -58,7 +58,7 @@ pub fn handle_window_event(window: &Window, event: &WindowEvent) {
                     if let Ok(mut map) = state.in_flight.lock() {
                         map.insert(label.clone(), token);
                     }
-                    let _ = window.emit("save-and-close-requested", ());
+                    let _ = window.emit_to(&label, "save-and-close-requested", &label);
 
                     let app_handle = window.app_handle().clone();
                     let label_clone = label.clone();

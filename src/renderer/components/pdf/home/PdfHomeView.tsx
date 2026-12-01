@@ -35,7 +35,7 @@ export const PdfHomeView: React.FC<PdfHomeViewProps> = ({
       <PdfHomeSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
       <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
-        <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-y-auto custom-scrollbar">
+        <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.04)] overflow-y-auto custom-scrollbar">
           <main className="flex-1 max-w-5xl w-full mx-auto px-7 pb-12 flex flex-col">
             <PdfHomeHeader
               activeTab={activeTab}
