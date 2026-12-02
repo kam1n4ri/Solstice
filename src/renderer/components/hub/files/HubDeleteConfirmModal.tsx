@@ -40,7 +40,7 @@ export const HubDeleteConfirmModal: React.FC<HubDeleteConfirmModalProps> = ({
       }}
     >
       <div
-        className="bg-surface-container-lowest border border-outline-variant/40 rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150 text-on-surface"
+        className="bg-white dark:bg-[#191d29] border border-slate-900/[0.08] dark:border-white/[0.1] rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] max-w-sm w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150 text-on-surface"
         onClick={(e) => e.stopPropagation()}
       >
         <button

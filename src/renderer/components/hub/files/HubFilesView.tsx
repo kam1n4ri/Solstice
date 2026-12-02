@@ -1,19 +1,30 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { RefreshCw, FolderArchive, AlertCircle, X } from 'lucide-react';
+import { RefreshCw, FolderArchive, FolderOpen, AlertCircle, X, ArrowUpRight } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { cn } from '@/lib/utils';
 import { HubFileCard } from './HubFileCard';
-import { HubFilesToolbar, ToolFilterId } from './HubFilesToolbar';
+import { FileSortId, HubFilesToolbar, ToolFilterId } from './HubFilesToolbar';
 import { HubDeleteConfirmModal } from './HubDeleteConfirmModal';
 
 interface HubFilesViewProps {
   onLaunchTool: (toolId: ToolId, filePath?: string) => void;
 }
 
+const TOOL_EMPTY_COPY: Record<
+  Exclude<ToolFilterId, 'all'>,
+  { title: string; cta: string }
+> = {
+  docs: { title: 'No documents saved yet', cta: 'Open Docs' },
+  pdf: { title: 'No PDFs saved yet', cta: 'Open PDF Studio' },
+  whiteboard: { title: 'No whiteboards saved yet', cta: 'Open Whiteboard' },
+  photo: { title: 'No photos saved yet', cta: 'Open Photo Studio' },
+};
+
 export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
   const [files, setFiles] = useState<RecentFileRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedToolFilter, setSelectedToolFilter] = useState<ToolFilterId>('all');
+  const [sortBy, setSortBy] = useState<FileSortId>('recent');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isLoading, setIsLoading] = useState(false);
   const [isSpinning, setIsSpinning] = useState(false);
@@ -44,7 +55,9 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
 
   useEffect(() => {
     loadFiles();
+    window.addEventListener('focus', loadFiles);
     return () => {
+      window.removeEventListener('focus', loadFiles);
       if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
     };
   }, [loadFiles]);
@@ -54,9 +67,11 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
   };
 
   const handleReveal = (filePath: string) => {
-    if (window.solsticeAPI?.revealInFolder) {
-      window.solsticeAPI.revealInFolder(filePath);
-    }
+    window.solsticeAPI?.revealInFolder?.(filePath);
+  };
+
+  const handleOpenWorkspaceFolder = () => {
+    window.solsticeAPI?.openSolsticeFolder?.();
   };
 
   const handleRequestDelete = (filePath: string) => {
@@ -94,7 +109,12 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
       photo: 0,
     };
     for (const file of files) {
-      if (file.tool === 'docs' || file.tool === 'pdf' || file.tool === 'whiteboard' || file.tool === 'photo') {
+      if (
+        file.tool === 'docs' ||
+        file.tool === 'pdf' ||
+        file.tool === 'whiteboard' ||
+        file.tool === 'photo'
+      ) {
         counts[file.tool] += 1;
       }
     }
@@ -103,7 +123,7 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
 
   const filteredFiles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return files.filter((f) => {
+    const list = files.filter((f) => {
       const matchesTool = selectedToolFilter === 'all' || f.tool === selectedToolFilter;
       const matchesSearch =
         !q ||
@@ -111,30 +131,48 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
         f.filePath.toLowerCase().includes(q);
       return matchesTool && matchesSearch;
     });
-  }, [files, selectedToolFilter, searchQuery]);
 
-  const hasActiveFilter = selectedToolFilter !== 'all' || searchQuery.trim().length > 0;
+    return [...list].sort((a, b) => {
+      if (sortBy === 'name') return a.fileName.localeCompare(b.fileName);
+      if (sortBy === 'size') return (b.fileSize || 0) - (a.fileSize || 0);
+      return (b.lastModified || 0) - (a.lastModified || 0);
+    });
+  }, [files, selectedToolFilter, searchQuery, sortBy]);
+
+  const hasSearch = searchQuery.trim().length > 0;
+  const isFilteredCategory = selectedToolFilter !== 'all';
 
   return (
-    <div className="flex flex-col w-full px-7 pt-4 pb-12 max-w-5xl mx-auto">
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-xl font-semibold text-on-surface tracking-tight">
+    <div className="flex flex-col w-full px-8 pt-6 pb-12 max-w-5xl mx-auto">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
             Files &amp; Workspaces
           </h1>
-          <span className="text-xs text-outline">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-200/55 dark:bg-white/[0.06] border border-slate-900/[0.05] dark:border-white/[0.08]">
             {files.length} {files.length === 1 ? 'file' : 'files'}
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={handleRefreshClick}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/25 active:scale-[0.97] transition-all cursor-pointer"
-        >
-          <RefreshCw className={cn('h-3.5 w-3.5', (isLoading || isSpinning) && 'animate-spin')} />
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleOpenWorkspaceFolder}
+            className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-medium rounded-xl bg-white dark:bg-[#191d29] text-on-surface-variant hover:text-on-surface border border-slate-900/[0.06] dark:border-white/[0.09] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_6px_16px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] hover:border-slate-900/[0.12] active:scale-[0.97] transition-all cursor-pointer outline-none"
+          >
+            <FolderOpen className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+            <span>Open Folder</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRefreshClick}
+            className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-medium rounded-xl bg-white dark:bg-[#191d29] text-on-surface-variant hover:text-on-surface border border-slate-900/[0.06] dark:border-white/[0.09] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_6px_16px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] hover:border-slate-900/[0.12] active:scale-[0.97] transition-all cursor-pointer outline-none"
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5 text-slate-400 dark:text-slate-500', (isLoading || isSpinning) && 'animate-spin')} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </header>
 
       <HubFilesToolbar
@@ -143,12 +181,14 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
         countsByTool={countsByTool}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
       />
 
       {errorMessage && (
-        <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
+        <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/75 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span className="truncate">{errorMessage}</span>
@@ -168,7 +208,7 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
           key={viewMode}
           className={
             viewMode === 'list'
-              ? 'divide-y divide-outline-variant/15 rounded-2xl border border-outline-variant/25 bg-surface-container-lowest px-2 py-1 animate-in fade-in duration-150'
+              ? 'rounded-2xl bg-white dark:bg-[#191d29] border border-slate-900/[0.055] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_22px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.34)] divide-y divide-slate-900/[0.045] dark:divide-white/[0.07] animate-in fade-in duration-150'
               : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in duration-150'
           }
         >
@@ -184,30 +224,46 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center rounded-2xl bg-surface-container-low/40 border border-outline-variant/20">
-          <div className="w-11 h-11 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 text-on-surface-variant flex items-center justify-center mb-3">
+        <div className="flex flex-col items-center justify-center py-20 px-6 text-center rounded-2xl bg-white dark:bg-[#191d29] border border-slate-900/[0.055] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_22px_-8px_rgba(15,23,42,0.06)]">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/90 dark:from-white/[0.08] dark:to-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.1] text-slate-500 flex items-center justify-center mb-3.5">
             <FolderArchive className="w-5 h-5" />
           </div>
-          <h3 className="text-sm font-medium text-on-surface">
-            {hasActiveFilter ? 'No matching files' : 'No saved files yet'}
+          <h3 className="text-sm font-semibold text-on-surface">
+            {hasSearch
+              ? 'No matching files'
+              : isFilteredCategory
+                ? TOOL_EMPTY_COPY[selectedToolFilter].title
+                : 'No saved files yet'}
           </h3>
-          <p className="text-xs text-on-surface-variant mt-1 max-w-sm">
-            {hasActiveFilter
-              ? 'Try another search term or switch back to all files.'
-              : 'Files you create or open in Docs, PDF, or Whiteboard will appear here.'}
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+            {hasSearch
+              ? 'Try another search term or clear your filter to see all saved files.'
+              : 'Create or open a file in any Solstice app and your working copy will appear here.'}
           </p>
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedToolFilter('all');
-              }}
-              className="mt-4 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            >
-              Show all files
-            </button>
-          )}
+          <div className="mt-5 flex items-center gap-2">
+            {(hasSearch || isFilteredCategory) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedToolFilter('all');
+                }}
+                className="h-9 px-3.5 rounded-xl text-xs font-medium bg-slate-100/85 dark:bg-white/[0.07] hover:bg-slate-200/70 text-on-surface-variant hover:text-on-surface transition-all cursor-pointer"
+              >
+                Show all files
+              </button>
+            )}
+            {!hasSearch && isFilteredCategory && (
+              <button
+                type="button"
+                onClick={() => onLaunchTool(selectedToolFilter)}
+                className="h-9 inline-flex items-center gap-1.5 px-4 rounded-xl text-xs font-medium bg-white dark:bg-[#1e2331] text-on-surface border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:border-slate-900/[0.14] active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <span>{TOOL_EMPTY_COPY[selectedToolFilter].cta}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 

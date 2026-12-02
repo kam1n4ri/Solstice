@@ -1,5 +1,15 @@
-import React from 'react';
-import { ArrowUpRight, FolderOpen, Trash2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  FolderOpen,
+  Image,
+  Layers,
+  MoreHorizontal,
+  PenTool,
+  Trash2,
+} from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { cn } from '@/lib/utils';
 
@@ -11,47 +21,14 @@ interface HubFileCardProps {
   onDelete: (filePath: string) => void;
 }
 
-const TOOL_BRAND: Record<string, { text: string; colorCls: string; hoverBorder: string }> = {
-  docs: {
-    text: 'docs',
-    colorCls: 'text-blue-600/90 dark:text-blue-400',
-    hoverBorder: 'hover:border-blue-200/80 dark:hover:border-blue-800/50',
-  },
-  pdf: {
-    text: 'pdf',
-    colorCls: 'text-rose-500/90 dark:text-rose-400',
-    hoverBorder: 'hover:border-rose-200/80 dark:hover:border-rose-800/50',
-  },
-  whiteboard: {
-    text: 'whiteboard',
-    colorCls: 'text-amber-600/90 dark:text-amber-400',
-    hoverBorder: 'hover:border-amber-200/80 dark:hover:border-amber-800/50',
-  },
-  sheets: {
-    text: 'sheets',
-    colorCls: 'text-emerald-600/90 dark:text-emerald-400',
-    hoverBorder: 'hover:border-emerald-200/80 dark:hover:border-emerald-800/50',
-  },
-  slides: {
-    text: 'slides',
-    colorCls: 'text-orange-500/90 dark:text-orange-400',
-    hoverBorder: 'hover:border-orange-200/80 dark:hover:border-orange-800/50',
-  },
-  photo: {
-    text: 'photo',
-    colorCls: 'text-fuchsia-700/80 dark:text-fuchsia-300/90',
-    hoverBorder: 'hover:border-fuchsia-200/80 dark:hover:border-fuchsia-800/45',
-  },
-  audio: {
-    text: 'audio',
-    colorCls: 'text-violet-600/90 dark:text-violet-400',
-    hoverBorder: 'hover:border-violet-200/80 dark:hover:border-violet-800/50',
-  },
-  video: {
-    text: 'video',
-    colorCls: 'text-indigo-600/90 dark:text-indigo-400',
-    hoverBorder: 'hover:border-indigo-200/80 dark:hover:border-indigo-800/50',
-  },
+const TOOL_META: Record<
+  string,
+  { label: string; Icon: React.ComponentType<{ className?: string }> }
+> = {
+  docs: { label: 'Docs', Icon: FileText },
+  pdf: { label: 'PDF', Icon: BookOpen },
+  whiteboard: { label: 'Whiteboard', Icon: PenTool },
+  photo: { label: 'Photo', Icon: Image },
 };
 
 function formatLocation(filePath: string): string {
@@ -75,6 +52,13 @@ function formatModified(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
+function formatFileSize(bytes?: number): string | null {
+  if (!bytes || bytes <= 0) return null;
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export const HubFileCard: React.FC<HubFileCardProps> = ({
   file,
   viewMode = 'grid',
@@ -82,41 +66,94 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
   onReveal,
   onDelete,
 }) => {
-  const brand = TOOL_BRAND[file.tool] || {
-    text: file.tool,
-    colorCls: 'text-on-surface-variant',
-    hoverBorder: 'hover:border-outline-variant/60',
-  };
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const meta = TOOL_META[file.tool] || {
+    label: file.tool.toUpperCase(),
+    Icon: Layers,
+  };
+  const Icon = meta.Icon;
   const locationLabel = formatLocation(file.filePath);
   const modifiedLabel = formatModified(file.lastModified);
+  const sizeLabel = formatFileSize(file.fileSize);
+  const metaFooter = sizeLabel ? `${modifiedLabel} · ${sizeLabel}` : modifiedLabel;
 
-  const actionButtons = (
-    <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+  const actionMenu = (
+    <div
+      ref={menuRef}
+      className="relative shrink-0"
+      onClick={(e) => e.stopPropagation()}
+    >
       <button
         type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onReveal(file.filePath);
-        }}
-        title="Reveal in folder"
-        aria-label={`Reveal ${file.fileName} in folder`}
-        className="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container/80 transition-colors cursor-pointer"
+        onClick={() => setMenuOpen((prev) => !prev)}
+        aria-expanded={menuOpen}
+        aria-label={`Actions for ${file.fileName}`}
+        className={cn(
+          'p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-on-surface hover:bg-slate-100/90 dark:hover:bg-white/[0.08] active:scale-[0.95] transition-all cursor-pointer outline-none',
+          menuOpen && 'bg-slate-100 dark:bg-white/[0.09] text-on-surface'
+        )}
       >
-        <FolderOpen className="w-3.5 h-3.5" />
+        <MoreHorizontal className="w-4 h-4" />
       </button>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete(file.filePath);
-        }}
-        title="Delete file"
-        aria-label={`Delete ${file.fileName}`}
-        className="p-1.5 rounded-lg text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-      >
-        <Trash2 className="w-3.5 h-3.5" />
-      </button>
+
+      {menuOpen && (
+        <div className="absolute right-0 mt-1.5 w-44 p-1 rounded-xl bg-white dark:bg-[#1b202d] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_14px_34px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_16px_38px_rgba(0,0,0,0.55)] z-30 animate-in fade-in zoom-in-95 duration-100">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onOpen(file.tool, file.filePath);
+            }}
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-on-surface hover:bg-slate-100/80 dark:hover:bg-white/[0.07] transition-colors cursor-pointer text-left"
+          >
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
+            <span>Open</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onReveal(file.filePath);
+            }}
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-on-surface hover:bg-slate-100/80 dark:hover:bg-white/[0.07] transition-colors cursor-pointer text-left"
+          >
+            <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
+            <span>Show in folder</span>
+          </button>
+          <div className="my-1 border-t border-slate-900/[0.06] dark:border-white/[0.08]" />
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onDelete(file.filePath);
+            }}
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-rose-600/90 dark:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/40 transition-colors cursor-pointer text-left"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Delete</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 
@@ -132,30 +169,41 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
             onOpen(file.tool, file.filePath);
           }
         }}
-        className="group flex items-center justify-between gap-4 px-3 py-2.5 rounded-xl hover:bg-surface-container-low/80 transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/70"
+        className={cn(
+          'group relative flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-slate-50/85 dark:hover:bg-white/[0.04] transition-colors cursor-pointer select-none outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-slate-900/15',
+          menuOpen && 'z-20'
+        )}
       >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <span
-            className={cn(
-              'w-20 shrink-0 font-caveat text-lg font-bold lowercase tracking-wide leading-none whitespace-nowrap',
-              brand.colorCls
-            )}
-          >
-            {brand.text}
+        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+          <span className="h-8 w-8 rounded-lg flex items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100/90 dark:from-white/[0.08] dark:to-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.1] shrink-0">
+            <Icon className="h-4 w-4 text-on-surface" />
           </span>
-          <p className="text-xs font-medium text-on-surface truncate">
-            {file.fileName}
-          </p>
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium text-on-surface truncate">
+              {file.fileName}
+            </p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate sm:hidden">
+              {locationLabel}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <span className="hidden md:inline text-[11px] text-outline truncate max-w-[180px]" title={file.filePath}>
+          <span className="hidden md:inline text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]" title={file.filePath}>
             {locationLabel}
           </span>
-          {actionButtons}
-          <span className="text-[11px] text-outline font-mono w-16 text-right">
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100/85 dark:bg-white/[0.07] border border-slate-900/[0.05] dark:border-white/[0.09]">
+            {meta.label}
+          </span>
+          {sizeLabel && (
+            <span className="hidden sm:inline text-[11px] text-slate-400 dark:text-slate-500 w-14 text-right">
+              {sizeLabel}
+            </span>
+          )}
+          <span className="text-[11px] text-slate-400 dark:text-slate-500 w-16 text-right">
             {modifiedLabel}
           </span>
+          {actionMenu}
         </div>
       </div>
     );
@@ -163,40 +211,54 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
 
   return (
     <article
+      role="button"
+      tabIndex={0}
       onClick={() => onOpen(file.tool, file.filePath)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen(file.tool, file.filePath);
+        }
+      }}
       className={cn(
-        'group flex flex-col justify-between p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 transition-all duration-150 cursor-pointer select-none',
-        'shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(15,23,42,0.05)]',
-        brand.hoverBorder
+        'group relative flex flex-col justify-between p-5 rounded-2xl transition-all duration-200 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15',
+        'bg-white dark:bg-[#191d29]',
+        'border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.08] dark:hover:border-white/[0.16]',
+        'shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_22px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)]',
+        'hover:shadow-[0_4px_10px_rgba(15,23,42,0.04),0_18px_36px_-12px_rgba(15,23,42,0.11),inset_0_1px_0_rgba(255,255,255,1)]',
+        'dark:shadow-[0_6px_20px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.05)]',
+        'hover:-translate-y-0.5 active:scale-[0.985]',
+        menuOpen && 'z-20'
       )}
     >
       <div>
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <span
-            className={cn(
-              'font-caveat text-[21px] font-bold lowercase tracking-wide leading-none',
-              brand.colorCls
-            )}
-          >
-            {brand.text}
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <span className="h-10 w-10 rounded-xl flex items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100/90 dark:from-white/[0.08] dark:to-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(15,23,42,0.03)]">
+            <Icon className="h-[18px] w-[18px] text-on-surface" />
           </span>
-          {actionButtons}
+
+          <div className="flex items-center gap-1.5">
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100/85 dark:bg-white/[0.07] border border-slate-900/[0.05] dark:border-white/[0.09]">
+              {meta.label}
+            </span>
+            {actionMenu}
+          </div>
         </div>
 
-        <h4 className="text-sm font-semibold text-on-surface tracking-tight truncate">
+        <h4 className="text-[14px] font-semibold text-on-surface tracking-[-0.01em] truncate">
           {file.fileName}
         </h4>
 
-        <p className="text-[11px] text-outline truncate mt-0.5" title={file.filePath}>
+        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-1" title={file.filePath}>
           {locationLabel}
         </p>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-outline-variant/15 flex items-center justify-between text-[11px] text-on-surface-variant">
-        <span>{modifiedLabel}</span>
-        <span className="inline-flex items-center gap-1 text-outline group-hover:text-on-surface transition-colors font-medium">
+      <div className="mt-4 pt-3 border-t border-slate-900/[0.05] dark:border-white/[0.07] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+        <span>{metaFooter}</span>
+        <span className="inline-flex items-center gap-1 text-slate-400 dark:text-slate-500 group-hover:text-on-surface transition-colors font-medium">
           <span>Open</span>
-          <ArrowUpRight className="w-3 h-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>
     </article>

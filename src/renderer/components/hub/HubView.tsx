@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Search, X } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { TOOLS_CATALOG } from '@/data/tools';
@@ -17,6 +17,23 @@ export const HubView: React.FC = () => {
   const [activeTools, setActiveTools] = useState<ToolId[]>([]);
   const [recentFiles, setRecentFiles] = useState<RecentFileRecord[]>([]);
   const [hasUnseenUpdate, setHasUnseenUpdate] = useState<boolean>(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (activeView !== 'apps') return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === 'Escape' && document.activeElement === searchInputRef.current) {
+        setSearchQuery('');
+        searchInputRef.current?.blur();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeView]);
 
   const loadRecentFiles = useCallback(() => {
     if (!window.solsticeAPI?.getRecentFiles) return;
@@ -146,7 +163,7 @@ export const HubView: React.FC = () => {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-surface-container-low font-sans text-on-surface antialiased select-none flex">
-      {/* Left Navigation Rail */}
+      {/* Left Navigation Sidebar — blended flush with outer shell */}
       <HubSidebar
         activeView={activeView}
         onSelectView={handleSelectView}
@@ -155,7 +172,13 @@ export const HubView: React.FC = () => {
 
       {/* Inset Rounded Workspace Canvas */}
       <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
-        <div className="flex-1 flex flex-col min-w-0 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden">
+        <div
+          className={`flex-1 flex flex-col min-w-0 rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden ${
+            activeView === 'apps' || activeView === 'files'
+              ? 'bg-gradient-to-b from-[#fcfdff] via-[#f9fafc] to-[#f4f7fb] dark:from-[#131620] dark:via-[#11141d] dark:to-[#0e1018]'
+              : 'bg-surface-container-lowest'
+          }`}
+        >
           <HubHeader
             searchQuery={searchQuery}
             onSearchChange={handleHeaderSearchChange}
@@ -163,8 +186,8 @@ export const HubView: React.FC = () => {
             hideSearch={true}
           />
 
-          <main className="flex-1 overflow-y-auto">
-            <div key={activeView} className="animate-view-enter">
+          <main className="flex-1 overflow-y-auto flex flex-col">
+            <div key={activeView} className="animate-view-enter flex-1 flex flex-col">
               {activeView === 'settings' ? (
                 <HubSettingsView onOpenUpdates={() => handleSelectView('updates')} />
               ) : activeView === 'updates' ? (
@@ -174,35 +197,35 @@ export const HubView: React.FC = () => {
               ) : activeView === 'files' ? (
                 <HubFilesView onLaunchTool={handleLaunchTool} />
               ) : (
-                <div className="px-7 pt-8 pb-12 max-w-5xl mx-auto w-full">
+                <div className="my-auto px-10 py-10 max-w-5xl mx-auto w-full">
                   <div className="flex flex-col items-center text-center mb-9">
-                    <div className="flex items-baseline select-none mb-2">
-                      <span className="text-2xl font-bold tracking-tight text-on-surface">
-                        Solstice
-                      </span>
-                    </div>
-                    <h1 className="text-lg font-medium text-on-surface-variant tracking-tight mb-5">
+                    <h1 className="text-[24px] font-semibold text-on-surface tracking-[-0.02em] mb-6">
                       What would you like to open?
                     </h1>
 
-                    <div className="w-full max-w-xl relative flex items-center">
-                      <Search className="absolute left-3.5 text-outline pointer-events-none h-4 w-4" />
+                    <div className="group/search w-full max-w-2xl relative flex items-center rounded-2xl bg-white dark:bg-[#191d29] border border-slate-900/[0.06] dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.03),0_12px_32px_-12px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-slate-900/[0.11] dark:hover:border-white/[0.16] focus-within:border-slate-900/[0.15] dark:focus-within:border-white/[0.22] focus-within:ring-4 focus-within:ring-slate-900/[0.03] dark:focus-within:ring-white/[0.05] transition-all duration-150 overflow-hidden">
+                      <Search className="ml-4 text-slate-400 dark:text-slate-500 group-focus-within/search:text-on-surface transition-colors pointer-events-none h-4 w-4 shrink-0" />
                       <input
+                        ref={searchInputRef}
                         type="text"
                         value={searchQuery}
                         onChange={(e) => handleHeaderSearchChange(e.target.value)}
                         placeholder="Search apps or recent files..."
-                        className="w-full h-11 pl-10 pr-9 rounded-2xl bg-surface-container-low/80 dark:bg-surface-container/70 text-on-surface placeholder:text-outline text-xs border border-outline-variant/30 dark:border-white/[0.09] shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] focus:outline-none focus:bg-surface-container-lowest dark:focus:bg-surface-container focus:border-outline-variant/70 dark:focus:border-white/20 transition-all"
+                        className="flex-1 h-12 px-3.5 bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-slate-500 text-[13px] outline-none"
                       />
-                      {searchQuery && (
+                      {searchQuery ? (
                         <button
                           type="button"
                           onClick={() => setSearchQuery('')}
                           aria-label="Clear search"
-                          className="absolute right-3 p-1 rounded-lg text-outline hover:text-on-surface transition-colors cursor-pointer"
+                          className="mr-3 p-1 rounded-lg text-outline hover:text-on-surface transition-colors cursor-pointer outline-none"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
+                      ) : (
+                        <kbd className="pointer-events-none mr-3.5 px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100/90 dark:bg-white/[0.07] border border-slate-200/80 border-b-2 dark:border-white/[0.12] shadow-[0_1px_0_rgba(15,23,42,0.04)]">
+                          /
+                        </kbd>
                       )}
                     </div>
                   </div>

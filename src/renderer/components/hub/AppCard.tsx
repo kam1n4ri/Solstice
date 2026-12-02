@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Loader2 } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BarChart2,
+  BookOpen,
+  FileText,
+  Image,
+  Layers,
+  Loader2,
+  PenTool,
+  Presentation,
+  Table,
+  Video,
+} from 'lucide-react';
 import { ToolDefinition } from '@shared/types';
 import { cn } from '@/lib/utils';
 
@@ -10,21 +22,27 @@ interface AppCardProps {
 }
 
 const SHORT_LABEL: Record<string, string> = {
-  docs: 'Write, format, and export documents',
-  pdf: 'Read, annotate, merge, and convert PDFs',
-  whiteboard: 'Sketch diagrams and freeform notes',
-  photo: 'Adjust, layer, crop, and polish images',
+  docs: 'Documents & writing',
+  pdf: 'Reader & PDF tools',
+  whiteboard: 'Canvas & diagrams',
+  photo: 'Layers & retouching',
 };
 
-const CARD_HOVER_BORDER: Record<string, string> = {
-  docs: 'hover:border-blue-200/80 dark:hover:border-blue-800/50',
-  pdf: 'hover:border-rose-200/80 dark:hover:border-rose-800/50',
-  whiteboard: 'hover:border-amber-200/80 dark:hover:border-amber-800/50',
-  photo: 'hover:border-fuchsia-200/80 dark:hover:border-fuchsia-800/45',
+const TOOL_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
+  docs: FileText,
+  pdf: BookOpen,
+  whiteboard: PenTool,
+  photo: Image,
+  sheets: Table,
+  slides: Presentation,
+  audio: BarChart2,
+  video: Video,
 };
 
 export const AppCard: React.FC<AppCardProps> = ({ tool, isOpen, onLaunch }) => {
   const [isLaunching, setIsLaunching] = useState(false);
+  const displayName = tool.name.replace(/^Solstice\s+/i, '');
+  const Icon = TOOL_ICON[tool.id] || Layers;
 
   const handleLaunch = async () => {
     if (!tool.isAvailable || isLaunching) return;
@@ -38,82 +56,61 @@ export const AppCard: React.FC<AppCardProps> = ({ tool, isOpen, onLaunch }) => {
 
   if (!tool.isAvailable) {
     return (
-      <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-surface-container-low/60 dark:bg-surface-container/45 border border-outline-variant/15 dark:border-white/[0.07]">
-        <div className="flex items-baseline gap-1 min-w-0">
-          <span className="text-xs font-semibold text-on-surface/80">Solstice</span>
-          <span className={cn('font-caveat text-base font-bold lowercase', tool.brandColorClass || 'text-on-surface-variant')}>
-            {tool.brandSuffix || tool.id}
-          </span>
+      <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/75 dark:bg-[#191d29]/70 border border-slate-900/[0.05] dark:border-white/[0.07] text-on-surface-variant opacity-80">
+        <div className="flex items-center gap-3 min-w-0">
+          <Icon className="h-4 w-4 shrink-0" />
+          <span className="text-[13px] font-medium truncate">{displayName}</span>
         </div>
         <span className="text-[10px] font-medium text-outline shrink-0">Soon</span>
       </div>
     );
   }
 
-  const cardHover = CARD_HOVER_BORDER[tool.id] || CARD_HOVER_BORDER.docs;
   const shortDesc = SHORT_LABEL[tool.id] || tool.tagline;
 
   return (
-    <article
+    <div
+      role="button"
+      tabIndex={0}
       onClick={handleLaunch}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleLaunch();
+        }
+      }}
       className={cn(
-        'group flex flex-col justify-between p-5 rounded-2xl bg-surface-container-lowest dark:bg-surface-container/70 dark:hover:bg-surface-container/95 border border-outline-variant/30 dark:border-white/[0.08] transition-all duration-150 cursor-pointer',
-        'shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_14px_32px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.07)]',
-        cardHover
+        'group flex flex-col justify-between p-5 rounded-2xl text-left cursor-pointer select-none transition-all duration-200',
+        'bg-white dark:bg-[#191d29]',
+        'border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.08] dark:hover:border-white/[0.16]',
+        'shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_22px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)]',
+        'hover:shadow-[0_4px_10px_rgba(15,23,42,0.04),0_18px_36px_-12px_rgba(15,23,42,0.11),inset_0_1px_0_rgba(255,255,255,1)]',
+        'dark:shadow-[0_6px_20px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.05)]',
+        'hover:-translate-y-0.5 active:scale-[0.985] outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15'
       )}
     >
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-baseline select-none">
-            <span className="text-[18px] font-bold tracking-tight text-on-surface">Solstice</span>
-            <span
-              className={cn(
-                'font-caveat text-2xl font-bold ml-1.5 lowercase tracking-wide leading-none',
-                tool.brandColorClass || 'text-on-surface-variant'
-              )}
-            >
-              {tool.brandSuffix || tool.id}
-            </span>
-          </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="h-10 w-10 rounded-xl flex items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100/90 dark:from-white/[0.08] dark:to-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(15,23,42,0.03)] group-hover:border-slate-900/[0.1] dark:group-hover:border-white/[0.16] transition-all duration-200">
+          <Icon className="h-[18px] w-[18px] text-on-surface" />
+        </span>
 
-          {isOpen && (
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/50 dark:border-emerald-800/40 px-2 py-0.5 rounded-full shrink-0">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Running
-            </span>
-          )}
-        </div>
-
-        <p className="text-xs text-on-surface-variant mt-2 leading-relaxed">{shortDesc}</p>
+        {isLaunching ? (
+          <Loader2 className="h-4 w-4 animate-spin text-outline" />
+        ) : isOpen ? (
+          <span className="block h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.16)]" title="Open" />
+        ) : (
+          <ArrowUpRight className="h-4 w-4 text-slate-300 dark:text-slate-600 group-hover:text-slate-600 dark:group-hover:text-slate-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200" />
+        )}
       </div>
 
-      <div className="mt-5">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleLaunch();
-          }}
-          disabled={isLaunching}
-          type="button"
-          className={cn(
-            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/70',
-            isOpen
-              ? 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-200/60 dark:border-emerald-800/50'
-              : 'bg-surface-container-low dark:bg-surface-container-high/75 text-on-surface border-outline-variant/30 dark:border-white/[0.08] group-hover:bg-surface-container dark:group-hover:bg-surface-container-high'
-          )}
-        >
-          {isLaunching ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
-          ) : isOpen ? (
-            <span>Focus</span>
-          ) : (
-            <>
-              <span>Open</span>
-              <ArrowUpRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </>
-          )}
-        </button>
+      <div className="mt-5 min-w-0">
+        <p className="text-[14px] font-semibold tracking-[-0.01em] text-on-surface leading-tight truncate">
+          {displayName}
+        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight mt-1 truncate">
+          {shortDesc}
+        </p>
       </div>
-    </article>
+    </div>
   );
 };
