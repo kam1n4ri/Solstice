@@ -1,222 +1,135 @@
-import React, { useState, useEffect } from 'react';
-import { FileText, Plus } from 'lucide-react';
+import React, { useEffect, useMemo } from 'react';
+import { FolderOpen } from 'lucide-react';
 import { ActivePdfDocument } from '../../PdfContainer';
-import { pdfjsLib } from '../../pdfjsSetup';
-import { RenderedPageImage } from './PdfConvertTypes';
+import { PdfToolHeader } from '../shared/PdfToolHeader';
+import { PdfToolDropzone } from '../shared/PdfToolDropzone';
+import { PdfToImagesControls } from './PdfToImagesControls';
+import { PdfToImagesPageCard } from './PdfToImagesPageCard';
 import { PdfToImagesResultView } from './PdfToImagesResultView';
-import { PdfToImagesConfigCard } from './PdfToImagesConfigCard';
+import { usePdfToImages } from './usePdfToImages';
 
 interface PdfToImagesViewProps {
   currentDocument?: ActivePdfDocument | null;
   onClose: () => void;
+  onActiveChange?: (active: boolean) => void;
 }
 
+/** PDF-to-Images workspace with shared blush dropzone, lazy page picker grid, and batch export. */
 export const PdfToImagesView: React.FC<PdfToImagesViewProps> = ({
   currentDocument,
   onClose,
+  onActiveChange,
 }) => {
-  const [, setFilePath] = useState<string | null>(currentDocument?.filePath || null);
-  const [fileData, setFileData] = useState<Uint8Array | null>(currentDocument?.data || null);
-  const [fileName, setFileName] = useState<string>(currentDocument?.fileName || 'Document.pdf');
-  const [totalPages, setTotalPages] = useState<number>(0);
+  const {
+    fileData, fileName, docProxy, totalPages, selectedPages, setSelectedPages,
+    format, setFormat, scaleFactor, setScaleFactor, isProcessing, progressMsg,
+    error, isDragOver, setIsDragOver, renderedImages, savedFolder,
+    handleSelectPdf, handleDropFiles, handlePickRecent, handleTogglePage,
+    handleConvert, handleSaveAllToFolder, handleDownloadSingle, resetResults,
+    cancelConvert,
+  } = usePdfToImages(currentDocument);
 
-  const [format, setFormat] = useState<'png' | 'jpeg'>('png');
-  const [scaleFactor, setScaleFactor] = useState<number>(2.0); // 2x = 300 DPI crisp
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [progressMsg, setProgressMsg] = useState('');
-  const [error, setError] = useState<string | null>(null);
-
-  const [renderedImages, setRenderedImages] = useState<RenderedPageImage[] | null>(null);
-  const [savedFolder, setSavedFolder] = useState<string | null>(null);
+  const isActive = Boolean(fileData || renderedImages);
+  const selectedSet = useMemo(() => new Set(selectedPages), [selectedPages]);
 
   useEffect(() => {
-    if (!fileData) {
-      setTotalPages(0);
-      return;
-    }
-    let isCancelled = false;
-    let loadedPdf: any = null;
-    pdfjsLib.getDocument({ data: fileData.slice() }).promise.then((pdf) => {
-      if (isCancelled) {
-        pdf.destroy().catch(() => {});
-        return;
-      }
-      loadedPdf = pdf;
-      setTotalPages(pdf.numPages);
-    }).catch(() => {
-      if (!isCancelled) setTotalPages(0);
-    });
-    return () => {
-      isCancelled = true;
-      loadedPdf?.destroy?.().catch(() => {});
-    };
-  }, [fileData]);
-
-  const handleSelectPdf = async () => {
-    try {
-      if (!window.solsticeAPI?.pdfSelectFiles || !window.solsticeAPI?.pdfReadFile) return;
-      const res = await window.solsticeAPI.pdfSelectFiles({ multiple: false, title: 'Select PDF to Convert to Images' });
-      if (!res.canceled && res.files.length > 0) {
-        const file = res.files[0];
-        const readRes = await window.solsticeAPI.pdfReadFile(file.filePath);
-        if (readRes.success && readRes.data) {
-          setFilePath(file.filePath);
-          setFileName(file.fileName);
-          setFileData(new Uint8Array(readRes.data));
-          setRenderedImages(null);
-          setSavedFolder(null);
-          setError(null);
-        }
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to select PDF file');
-    }
-  };
-
-  const handleConvert = async () => {
-    if (!fileData || totalPages === 0) {
-      setError('Please select a valid PDF document.');
-      return;
-    }
-    setIsProcessing(true);
-    setError(null);
-    setProgressMsg('Loading PDF pages...');
-
-    try {
-      const pdf = await pdfjsLib.getDocument({ data: fileData.slice() }).promise;
-      try {
-        const total = pdf.numPages;
-        const results: RenderedPageImage[] = [];
-        const baseName = fileName.replace(/\.pdf$/i, '');
-
-        for (let i = 1; i <= total; i++) {
-          setProgressMsg(`Rendering page ${i} of ${total} (${Math.round((i / total) * 100)}%)...`);
-          const page = await pdf.getPage(i);
-          const viewport = page.getViewport({ scale: scaleFactor });
-
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.floor(viewport.width);
-          canvas.height = Math.floor(viewport.height);
-          const ctx = canvas.getContext('2d', { alpha: format !== 'jpeg' });
-          if (ctx) {
-            if (format === 'jpeg') {
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-            }
-            await page.render({ canvasContext: ctx, viewport }).promise;
-            const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-            const ext = format === 'jpeg' ? 'jpg' : 'png';
-            const dataUrl = canvas.toDataURL(mimeType, 0.95);
-            results.push({
-              pageNumber: i,
-              dataUrl,
-              fileName: `${baseName}_page_${i}.${ext}`,
-            });
-          }
-          page.cleanup();
-        }
-
-        setRenderedImages(results);
-      } finally {
-        pdf.destroy().catch(() => {});
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to convert PDF pages to images.');
-    } finally {
-      setIsProcessing(false);
-      setProgressMsg('');
-    }
-  };
-
-  const handleSaveAllToFolder = async () => {
-    if (!renderedImages || !window.solsticeAPI?.pdfExportImages) return;
-    setIsProcessing(true);
-    setError(null);
-    try {
-      const res = await window.solsticeAPI.pdfExportImages({
-        images: renderedImages.map((img) => ({ pageNumber: img.pageNumber, dataUrl: img.dataUrl })),
-        baseName: fileName.replace(/\.pdf$/i, ''),
-      });
-      if (res.success && res.outputDir) {
-        setSavedFolder(res.outputDir);
-      } else if (!res.canceled && res.error) {
-        setError(res.error);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save images to folder.');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleDownloadSingle = (img: RenderedPageImage) => {
-    const link = document.createElement('a');
-    link.href = img.dataUrl;
-    link.download = img.fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+    onActiveChange?.(isActive);
+  }, [isActive, onActiveChange]);
 
   if (renderedImages) {
     return (
-      <PdfToImagesResultView
-        images={renderedImages}
-        isProcessing={isProcessing}
-        savedFolder={savedFolder}
-        onSaveAll={handleSaveAllToFolder}
-        onDownloadSingle={handleDownloadSingle}
-        onReset={() => {
-          setRenderedImages(null);
-          setSavedFolder(null);
-        }}
-        onClose={onClose}
-      />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <PdfToolHeader title="PDF to Images" fileName={fileName} onClose={onClose} />
+        <PdfToImagesResultView
+          images={renderedImages}
+          isProcessing={isProcessing}
+          savedFolder={savedFolder}
+          onSaveAll={handleSaveAllToFolder}
+          onDownloadSingle={handleDownloadSingle}
+          onReset={resetResults}
+          onClose={onClose}
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      {!fileData ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-8">
-          <div
-            onClick={handleSelectPdf}
-            className="w-full max-w-2xl border-2 border-dashed border-outline-variant/40 bg-surface-container-lowest/80 hover:border-rose-300/70 dark:hover:border-rose-700/60 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 rounded-3xl p-12 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200"
-          >
-            <div className="w-16 h-16 rounded-3xl bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-4">
-              <FileText className="w-8 h-8" />
-            </div>
-            <h3 className="text-lg font-bold text-on-surface">Select PDF to Convert to Images</h3>
-            <p className="text-xs text-on-surface-variant mt-1.5 max-w-md">
-              Extract every document page into crisp, high-DPI PNG or JPG graphics.
-            </p>
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#f6f8fb] dark:bg-[#1c1e24]">
+      {isActive && (
+        <PdfToolHeader
+          title="PDF to Images"
+          fileName={
+            totalPages > 0
+              ? `${fileName} (${totalPages} ${totalPages === 1 ? 'page' : 'pages'})`
+              : fileName
+          }
+          onClose={onClose}
+          rightAction={
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSelectPdf();
-              }}
-              className="mt-6 px-6 py-2.5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/45 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 font-semibold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer"
+              disabled={isProcessing}
+              onClick={handleSelectPdf}
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
             >
-              <Plus className="w-4 h-4" />
-              <span>Select PDF File</span>
+              <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
+              <span>Change PDF</span>
             </button>
+          }
+        />
+      )}
+
+      {!fileData ? (
+        <PdfToolDropzone
+          title="Select a PDF to export as images"
+          description="Render every PDF page or pick specific pages as crisp PNG or JPEG graphics."
+          buttonLabel="Select PDF"
+          compactTop
+          isDragOver={isDragOver}
+          error={error}
+          onSelectFile={handleSelectPdf}
+          onDropFiles={handleDropFiles}
+          onDragChange={setIsDragOver}
+          onPickRecent={handlePickRecent}
+        />
+      ) : (
+        <div className="flex-1 overflow-y-auto px-6 sm:px-8 pb-14 custom-scrollbar">
+          <div className="pt-4">
+            <PdfToImagesControls
+              totalPages={totalPages}
+              selectedCount={selectedPages.length}
+              format={format}
+              setFormat={setFormat}
+              scaleFactor={scaleFactor}
+              setScaleFactor={setScaleFactor}
+              isProcessing={isProcessing}
+              progressMsg={progressMsg}
+              onSelectAll={() =>
+                setSelectedPages(Array.from({ length: totalPages }, (_, i) => i + 1))
+              }
+              onClearSelection={() => setSelectedPages([])}
+              onConvert={handleConvert}
+              onCancelConvert={cancelConvert}
+            />
+          </div>
+
+          {error && (
+            <div className="max-w-6xl mx-auto mt-3 px-3.5 py-2 rounded-xl bg-rose-50/85 dark:bg-rose-950/35 text-xs text-rose-700 dark:text-rose-300">
+              {error}
+            </div>
+          )}
+
+          <div className="max-w-6xl mx-auto pt-6 grid grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-5">
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+              <PdfToImagesPageCard
+                key={pageNum}
+                pageNumber={pageNum}
+                docProxy={docProxy}
+                isSelected={selectedSet.has(pageNum)}
+                onToggle={handleTogglePage}
+              />
+            ))}
           </div>
         </div>
-      ) : (
-        <PdfToImagesConfigCard
-          fileName={fileName}
-          totalPages={totalPages}
-          format={format}
-          setFormat={setFormat}
-          scaleFactor={scaleFactor}
-          setScaleFactor={setScaleFactor}
-          isProcessing={isProcessing}
-          progressMsg={progressMsg}
-          error={error}
-          onSelectPdf={handleSelectPdf}
-          onConvert={handleConvert}
-        />
       )}
     </div>
   );

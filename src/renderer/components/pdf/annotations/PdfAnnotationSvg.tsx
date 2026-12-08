@@ -4,36 +4,63 @@ import {
   PdfHighlightAnnotation,
   PdfPathAnnotation,
 } from './PdfAnnotationTypes';
-import { NormalizedRect, rectBaseToViewport } from './pdfRotationGeometry';
+import { baseToViewport, rectBaseToViewport } from './pdfRotationGeometry';
+
+export function pointsToSmoothSvgPath(
+  points: { xRatio: number; yRatio: number }[],
+  pageWidth: number,
+  pageHeight: number,
+  rotation: number
+): string {
+  const len = points.length;
+  if (len < 2) return '';
+  const mapped = new Array<{ x: number; y: number }>(len);
+  for (let i = 0; i < len; i++) {
+    const pt = baseToViewport(points[i].xRatio, points[i].yRatio, rotation);
+    mapped[i] = { x: pt.x * pageWidth, y: pt.y * pageHeight };
+  }
+  if (len === 2) {
+    return `M ${mapped[0].x} ${mapped[0].y} L ${mapped[1].x} ${mapped[1].y}`;
+  }
+  const parts = [`M ${mapped[0].x} ${mapped[0].y}`];
+  for (let i = 1; i < len - 1; i++) {
+    const midX = (mapped[i].x + mapped[i + 1].x) / 2;
+    const midY = (mapped[i].y + mapped[i + 1].y) / 2;
+    parts.push(`Q ${mapped[i].x} ${mapped[i].y} ${midX} ${midY}`);
+  }
+  const last = mapped[len - 1];
+  parts.push(`L ${last.x} ${last.y}`);
+  return parts.join(' ');
+}
 
 interface PdfAnnotationSvgProps {
   pageWidth: number;
   pageHeight: number;
+  scale: number;
   rotation: number;
   annotations: PdfAnnotation[];
-  previewHighlightRect: NormalizedRect | null;
   highlightColor: string;
-  currentPoints: { xRatio: number; yRatio: number }[];
   penColor: string;
   penWidth: number;
-  pointsToSvgPath: (points: { xRatio: number; yRatio: number }[]) => string;
   isEraser: boolean;
+  livePathRef: React.RefObject<SVGPathElement>;
+  liveHighlightRef: React.RefObject<SVGRectElement>;
   onEraseStart: (e: React.MouseEvent, id: string) => void;
   onEraseHover: (id: string) => void;
 }
 
-export const PdfAnnotationSvg: React.FC<PdfAnnotationSvgProps> = ({
+const PdfAnnotationSvgComponent: React.FC<PdfAnnotationSvgProps> = ({
   pageWidth,
   pageHeight,
+  scale,
   rotation,
   annotations,
-  previewHighlightRect,
   highlightColor,
-  currentPoints,
   penColor,
   penWidth,
-  pointsToSvgPath,
   isEraser,
+  livePathRef,
+  liveHighlightRef,
   onEraseStart,
   onEraseHover,
 }) => {
@@ -74,28 +101,29 @@ export const PdfAnnotationSvg: React.FC<PdfAnnotationSvgProps> = ({
           );
         })}
 
-      {previewHighlightRect && (
-        <rect
-          x={previewHighlightRect.xRatio * pageWidth}
-          y={previewHighlightRect.yRatio * pageHeight}
-          width={previewHighlightRect.widthRatio * pageWidth}
-          height={previewHighlightRect.heightRatio * pageHeight}
-          fill={highlightColor}
-          className="mix-blend-multiply rounded-sm"
-        />
-      )}
+      {/* Live drag-highlight preview (mutated directly in RAF with zero React re-renders) */}
+      <rect
+        ref={liveHighlightRef}
+        x={0}
+        y={0}
+        width={0}
+        height={0}
+        visibility="hidden"
+        fill={highlightColor}
+        className="mix-blend-multiply rounded-sm"
+      />
 
       {annotations
         .filter((a): a is PdfPathAnnotation => a.type === 'pen')
         .map((p) => {
-          const pathD = pointsToSvgPath(p.points);
+          const pathD = pointsToSmoothSvgPath(p.points, pageWidth, pageHeight, rotation);
           const isHoverErase = isEraser && hoveredAnnId === p.id;
           return (
             <g key={p.id}>
               <path
                 d={pathD}
                 stroke={p.color}
-                strokeWidth={p.width}
+                strokeWidth={p.width * scale}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 opacity={isHoverErase ? 0.35 : 1}
@@ -106,7 +134,7 @@ export const PdfAnnotationSvg: React.FC<PdfAnnotationSvgProps> = ({
                 <path
                   d={pathD}
                   stroke="transparent"
-                  strokeWidth={Math.max(14, p.width + 10)}
+                  strokeWidth={Math.max(14, p.width * scale + 10)}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   fill="none"
@@ -123,16 +151,18 @@ export const PdfAnnotationSvg: React.FC<PdfAnnotationSvgProps> = ({
           );
         })}
 
-      {currentPoints.length >= 2 && (
-        <path
-          d={pointsToSvgPath(currentPoints)}
-          stroke={penColor}
-          strokeWidth={penWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-      )}
+      {/* Live freehand stroke preview (mutated directly in RAF with zero React re-renders) */}
+      <path
+        ref={livePathRef}
+        d=""
+        stroke={penColor}
+        strokeWidth={penWidth * scale}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
     </svg>
   );
 };
+
+export const PdfAnnotationSvg = React.memo(PdfAnnotationSvgComponent);

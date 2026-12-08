@@ -2,7 +2,11 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { ImageItem, FitMode, Orientation, ConvertResultData } from './PdfConvertTypes';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
 import { sortByNaturalFileName } from '@/lib/pdf/pdfFileOrder';
-import { readImagePreviewBatch } from './pdfImagePreviewHelper';
+import {
+  buildScaledImageThumbnail,
+  readImagePreviewBatch,
+  yieldToMainThread,
+} from './pdfImagePreviewHelper';
 
 function revokePreviews(items: ImageItem[]): void {
   items.forEach((img) => {
@@ -10,7 +14,7 @@ function revokePreviews(items: ImageItem[]): void {
   });
 }
 
-export function usePdfImagesToPdf() {
+export function usePdfImagesToPdf(enabledDrop = true) {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [fitMode, setFitMode] = useState<FitMode>('a4-contain');
   const [orientation, setOrientation] = useState<Orientation>('auto');
@@ -20,6 +24,7 @@ export function usePdfImagesToPdf() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ConvertResultData | null>(null);
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
+  const [dropTargetIdx, setDropTargetIdx] = useState<number | null>(null);
 
   const latestImagesRef = useRef<ImageItem[]>([]);
   latestImagesRef.current = images;
@@ -34,7 +39,7 @@ export function usePdfImagesToPdf() {
   }, []);
 
   const hydrateSelectedImagePreviews = useCallback(async (itemsToLoad: ImageItem[]) => {
-    const batchSize = 4;
+    const batchSize = 2;
     for (let i = 0; i < itemsToLoad.length; i += batchSize) {
       if (!isMountedRef.current) return;
       const validUpdates = await readImagePreviewBatch(itemsToLoad.slice(i, i + batchSize));
@@ -58,6 +63,7 @@ export function usePdfImagesToPdf() {
           return { ...img, fileSize: match.fileSize, previewUrl: match.previewUrl };
         });
       });
+      await yieldToMainThread();
     }
   }, []);
 
@@ -99,19 +105,22 @@ export function usePdfImagesToPdf() {
     for (let i = 0; i < e.dataTransfer.files.length; i++) {
       const file = e.dataTransfer.files[i];
       if (!/\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name)) continue;
-      const key = `${file.name}:${file.size}`;
+      const droppedPath = 'path' in file && typeof file.path === 'string' ? file.path : '';
+      const key = droppedPath || `${file.name}:${file.size}`;
       if (existingKeys.has(key)) continue;
       try {
-        const buffer = await file.arrayBuffer();
+        const previewUrl = await buildScaledImageThumbnail(file);
+        const fileData = droppedPath ? undefined : new Uint8Array(await file.arrayBuffer());
         newItems.push({
           id: `${key}-${Date.now()}-${i}`,
-          filePath: '',
+          filePath: droppedPath,
           fileName: file.name,
           fileSize: file.size,
-          previewUrl: URL.createObjectURL(file),
-          fileData: new Uint8Array(buffer),
+          previewUrl,
+          fileData,
         });
         existingKeys.add(key);
+        await yieldToMainThread();
       } catch {
         // Ignore unreadable dropped entry
       }
@@ -123,46 +132,33 @@ export function usePdfImagesToPdf() {
     }
   };
 
-  const handleDropPaths = useCallback(async (paths: string[]) => {
-    const imgPaths = paths.filter((p) => /\.(jpe?g|png|webp|gif|bmp)$/i.test(p));
-    if (imgPaths.length === 0) return;
+  const handleDropPaths = useCallback(
+    async (paths: string[]) => {
+      const imgPaths = paths.filter((p) => /\.(jpe?g|png|webp|gif|bmp)$/i.test(p));
+      if (imgPaths.length === 0) return;
 
-    const newItems: ImageItem[] = [];
-    for (let i = 0; i < imgPaths.length; i++) {
-      const fp = imgPaths[i];
-      if (latestImagesRef.current.some((img) => img.filePath === fp)) continue;
-      let fileData: Uint8Array | undefined;
-      let previewUrl: string | undefined;
-      let fileSize = 0;
-      if (window.solsticeAPI?.pdfReadFile) {
-        const res = await window.solsticeAPI.pdfReadFile(fp).catch(() => null);
-        if (res?.success && res.data) {
-          fileData = new Uint8Array(res.data);
-          fileSize = res.fileSize ?? fileData.byteLength;
-          previewUrl = URL.createObjectURL(new Blob([fileData.buffer as ArrayBuffer]));
-        }
+      const existing = new Set(latestImagesRef.current.map((img) => img.filePath).filter(Boolean));
+      const newItems: ImageItem[] = sortByNaturalFileName(
+        imgPaths
+          .filter((fp) => !existing.has(fp))
+          .map((fp, i) => ({
+            id: `${fp}-${Date.now()}-${i}`,
+            filePath: fp,
+            fileName: fp.split(/[/\\]/).pop() || `Image_${i + 1}`,
+            fileSize: 0,
+          }))
+      );
+      if (newItems.length > 0) {
+        setImages((prev) => [...prev, ...newItems]);
+        setError(null);
+        void hydrateSelectedImagePreviews(newItems);
       }
-      newItems.push({
-        id: `${fp}-${Date.now()}-${i}`,
-        filePath: fp,
-        fileName: fp.split(/[/\\]/).pop() || `Image_${i + 1}`,
-        fileSize,
-        previewUrl,
-        fileData,
-      });
-    }
-    if (newItems.length > 0) {
-      const sorted = sortByNaturalFileName(newItems);
-      setImages((prev) => {
-        const existing = new Set(prev.map((img) => img.filePath).filter(Boolean));
-        return [...prev, ...sorted.filter((item) => !existing.has(item.filePath))];
-      });
-      setError(null);
-    }
-  }, []);
+    },
+    [hydrateSelectedImagePreviews]
+  );
 
   useTauriFileDrop({
-    enabled: !result && !isProcessing,
+    enabled: enabledDrop && !result && !isProcessing,
     onDropPaths: handleDropPaths,
   });
 
@@ -203,16 +199,39 @@ export function usePdfImagesToPdf() {
     handleClear();
   };
 
-  const handleDragStart = (_e: React.DragEvent, index: number) => setDraggedIdx(index);
-
-  const handleDragOver = (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (draggedIdx === null || draggedIdx === index) return;
-    const copy = [...images];
-    const [moved] = copy.splice(draggedIdx, 1);
-    copy.splice(index, 0, moved);
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
     setDraggedIdx(index);
-    setImages(copy);
+    setDropTargetIdx(index);
+  };
+
+  const handleDragOverCard = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (draggedIdx !== null && dropTargetIdx !== index) {
+      setDropTargetIdx(index);
+    }
+  };
+
+  const handleDropCard = (e: React.DragEvent, targetIndex: number) => {
+    e.preventDefault();
+    if (draggedIdx !== null && draggedIdx !== targetIndex) {
+      setImages((prev) => {
+        const copy = [...prev];
+        const [moved] = copy.splice(draggedIdx, 1);
+        if (!moved) return prev;
+        copy.splice(targetIndex, 0, moved);
+        return copy;
+      });
+    }
+    setDraggedIdx(null);
+    setDropTargetIdx(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIdx(null);
+    setDropTargetIdx(null);
   };
 
   const handleConvert = async () => {
@@ -242,13 +261,14 @@ export function usePdfImagesToPdf() {
         defaultName: cleanName,
       });
 
-      if (res.success && res.filePath && res.data) {
+      if (res.success && res.filePath) {
+        const resBytes = res.data ? new Uint8Array(res.data) : undefined;
         setResult({
           filePath: res.filePath,
           fileName: res.fileName || cleanName,
           pageCount: res.pageCount || images.length,
-          fileSize: res.data.length,
-          data: new Uint8Array(res.data),
+          fileSize: res.fileSize ?? (resBytes ? resBytes.byteLength : 0),
+          data: resBytes,
         });
       } else if (!res.canceled && res.error) {
         setError(res.error);
@@ -262,9 +282,9 @@ export function usePdfImagesToPdf() {
 
   return {
     images, fitMode, setFitMode, orientation, setOrientation, margin, setMargin,
-    outputName, setOutputName, isProcessing, error, result, draggedIdx, setDraggedIdx,
+    outputName, setOutputName, isProcessing, error, result, draggedIdx, dropTargetIdx,
     handleSelectImages, handleDropFiles, handleMove, handleRemove, handleClear,
     handleSortByName, handleReverseOrder, handleReset,
-    handleDragStart, handleDragOver, handleConvert,
+    handleDragStart, handleDragOverCard, handleDropCard, handleDragEnd, handleConvert,
   };
 }

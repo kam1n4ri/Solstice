@@ -8,8 +8,14 @@ import {
 } from '@shared/types';
 import { invoke } from '@tauri-apps/api/core';
 import { embedRasterImage } from './pdfImageUtils';
+import {
+  pickExportFolderRaw,
+  readPdfBytesRaw,
+  savePdfBytesRaw,
+  toRawUint8Array,
+  writeBinaryToFolderRaw,
+} from './pdfRawIpc';
 
-// Standard A4 dimensions in points
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
 
@@ -39,26 +45,43 @@ export async function executePdfConvertImages(
       return { success: false, error: 'No image files provided for PDF conversion.' };
     }
 
+    const defaultName = payload.defaultName || `Converted_Images_${Date.now()}.pdf`;
+    const canRunNatively = inputs.every((item) => Boolean(item.filePath) && !item.fileData);
+
+    // Fast path: process 100% natively in Rust (zero JS memory / zero IPC byte copy)
+    if (canRunNatively) {
+      const nativeRes = await invoke<PdfConvertImagesResult>('pdf_convert_images_native', {
+        payload: {
+          images: inputs.map((item) => ({ filePath: item.filePath! })),
+          fitToPage: payload.fitToPage || 'a4-contain',
+          orientation: payload.orientation || 'auto',
+          margin: payload.margin ?? 18,
+          defaultName,
+        },
+      }).catch(() => null);
+
+      if (nativeRes) {
+        return nativeRes;
+      }
+    }
+
+    // Fallback for in-memory browser drops without filesystem paths
     const doc = await PDFDocument.create();
     const margin = Math.max(0, payload.margin ?? 18);
     const fitMode = payload.fitToPage || 'a4-contain';
 
     for (const item of inputs) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
       let rawBytes: Uint8Array;
       if (item.fileData) {
-        rawBytes = new Uint8Array(item.fileData);
+        rawBytes = toRawUint8Array(item.fileData);
       } else if (item.filePath) {
-        const readRes = await invoke<any>('pdf_read_file', { filePath: item.filePath });
-        if (!readRes.success || !readRes.data) {
-          return { success: false, error: `Failed to read image file: ${item.filePath}` };
-        }
-        rawBytes = new Uint8Array(readRes.data);
+        rawBytes = await readPdfBytesRaw(item.filePath);
       } else {
         return { success: false, error: `Missing image data for ${item.fileName}` };
       }
 
       const embeddedImage = await embedRasterImage(doc, rawBytes, item.fileName || item.filePath);
-
       const imgWidth = embeddedImage.width;
       const imgHeight = embeddedImage.height;
 
@@ -75,7 +98,6 @@ export async function executePdfConvertImages(
         } else if (payload.orientation === 'auto') {
           isLandscape = imgWidth > imgHeight;
         }
-
         if (isLandscape) {
           pageWidth = A4_HEIGHT;
           pageHeight = A4_WIDTH;
@@ -99,27 +121,16 @@ export async function executePdfConvertImages(
         drawH = imgHeight * scale;
       }
 
-      const drawX = (pageWidth - drawW) / 2;
-      const drawY = (pageHeight - drawH) / 2;
-
       page.drawImage(embeddedImage, {
-        x: drawX,
-        y: drawY,
+        x: (pageWidth - drawW) / 2,
+        y: (pageHeight - drawH) / 2,
         width: drawW,
         height: drawH,
       });
     }
 
     const pdfBytes = await doc.save();
-    const defaultName = payload.defaultName || `Converted_Images_${Date.now()}.pdf`;
-
-    const saveRes = await invoke<any>('pdf_save_file', {
-      payload: {
-        fileName: defaultName,
-        data: Array.from(pdfBytes),
-      },
-    });
-
+    const saveRes = await savePdfBytesRaw({ fileName: defaultName, data: pdfBytes });
     if (!saveRes.success) {
       return { success: false, error: saveRes.error || 'Failed to save converted PDF.' };
     }
@@ -129,7 +140,8 @@ export async function executePdfConvertImages(
       filePath: saveRes.filePath,
       fileName: saveRes.fileName || defaultName,
       pageCount: doc.getPageCount(),
-      data: Array.from(pdfBytes),
+      fileSize: pdfBytes.byteLength,
+      data: pdfBytes,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to convert images to PDF.' };
@@ -144,28 +156,29 @@ export async function executePdfExportImages(
       return { success: false, error: 'No rendered images provided to export.' };
     }
 
+    const folderPath = await pickExportFolderRaw();
+    if (!folderPath) {
+      return { success: false, canceled: true };
+    }
+
     const rawBase = (payload.baseName || 'Document')
       .replace(/\.pdf$/i, '')
       .replace(/[/\\?%*:|"<>]/g, '-')
       .trim() || 'Document';
-    const files = payload.images.map((img) => {
+
+    const exportedFiles: string[] = [];
+    for (const img of payload.images) {
       const ext = img.dataUrl.startsWith('data:image/jpeg') ? 'jpg' : 'png';
       const fileName = `${rawBase}_page_${img.pageNumber}.${ext}`;
       const bytes = dataUrlToBytes(img.dataUrl);
-      return {
-        fileName,
-        data: Array.from(bytes),
-      };
-    });
-
-    const res = await invoke<any>('pdf_save_files_to_folder', { files });
+      const writtenPath = await writeBinaryToFolderRaw(folderPath, fileName, bytes);
+      exportedFiles.push(writtenPath);
+    }
 
     return {
-      success: res.success,
-      canceled: res.canceled,
-      outputDir: res.folderPath,
-      exportedFiles: res.folderPath ? files.map((f) => `${res.folderPath}/${f.fileName}`) : [],
-      error: res.error,
+      success: true,
+      outputDir: folderPath,
+      exportedFiles,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to export images to folder.' };

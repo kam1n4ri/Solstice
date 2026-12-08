@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Hash, FolderOpen, Loader2 } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import { ActivePdfDocument } from '../PdfContainer';
 import { pdfjsLib, PDFDocumentProxy } from '../pdfjsSetup';
 import { PageNumberOptions, PageNumberResultData } from './page-numbers/PdfPageNumberTypes';
-import { PdfPageNumberEmptyState } from './page-numbers/PdfPageNumberEmptyState';
 import { PdfPageNumberPreview } from './page-numbers/PdfPageNumberPreview';
 import { PdfPageNumberInspector } from './page-numbers/PdfPageNumberInspector';
 import { PdfPageNumberResultView } from './page-numbers/PdfPageNumberResultView';
+import { PdfToolHeader } from './shared/PdfToolHeader';
+import { PdfToolDropzone } from './shared/PdfToolDropzone';
+import { RecentPdfItem } from '../home/PdfRecentStorage';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
 
 interface PdfPageNumberToolProps {
@@ -15,6 +17,7 @@ interface PdfPageNumberToolProps {
   currentDocument?: ActivePdfDocument | null;
 }
 
+/** Standalone offline Page Numbers tool with live preview and monochrome inspector. */
 export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
   onClose,
   onOpenDocument,
@@ -39,8 +42,11 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
     customPages: '',
   });
 
-  const [outputName, setOutputName] = useState<string>(`Numbered_${fileName}`);
+  const [outputName, setOutputName] = useState<string>(
+    `Numbered_${currentDocument?.fileName || 'Document.pdf'}`
+  );
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PageNumberResultData | null>(null);
 
@@ -51,53 +57,70 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
       return;
     }
     let isCancelled = false;
-    pdfjsLib.getDocument({ data: fileData.slice() }).promise.then((proxy) => {
-      if (!isCancelled) {
+    let loadedProxy: PDFDocumentProxy | null = null;
+    pdfjsLib
+      .getDocument({ data: fileData.slice() })
+      .promise.then((proxy) => {
+        if (isCancelled) {
+          proxy.destroy().catch(() => {});
+          return;
+        }
+        loadedProxy = proxy;
         setDocProxy(proxy);
         setTotalPages(proxy.numPages);
-      }
-    }).catch((err) => {
-      console.warn('[PageNumber] Failed to parse document proxy:', err);
-    });
+      })
+      .catch((err) => {
+        console.warn('[PageNumber] Failed to parse document proxy:', err);
+      });
     return () => {
       isCancelled = true;
+      loadedProxy?.destroy?.().catch(() => {});
     };
   }, [fileData]);
 
+  const loadFromPath = useCallback(async (targetPath: string, fallbackName?: string) => {
+    if (!window.solsticeAPI?.pdfReadFile) return;
+    const readRes = await window.solsticeAPI.pdfReadFile(targetPath).catch(() => null);
+    if (readRes?.success && readRes.data) {
+      const name = fallbackName || targetPath.split(/[/\\]/).pop() || 'Document.pdf';
+      setFilePath(targetPath);
+      setFileName(name);
+      setOutputName(`Numbered_${name}`);
+      setFileData(new Uint8Array(readRes.data));
+      setResult(null);
+      setError(null);
+    } else {
+      setError(readRes?.error || 'Could not read selected PDF.');
+    }
+  }, []);
+
   const handleSelectFile = async () => {
     try {
-      if (!window.solsticeAPI?.pdfSelectFiles || !window.solsticeAPI.pdfReadFile) return;
-      const res = await window.solsticeAPI.pdfSelectFiles({ multiple: false, title: 'Select PDF to Number' });
+      if (!window.solsticeAPI?.pdfSelectFiles) return;
+      const res = await window.solsticeAPI.pdfSelectFiles({
+        multiple: false,
+        title: 'Select PDF to Number',
+      });
       if (!res.canceled && res.files.length > 0) {
-        const file = res.files[0];
-        const readRes = await window.solsticeAPI.pdfReadFile(file.filePath);
-        if (readRes.success && readRes.data) {
-          setFilePath(file.filePath);
-          setFileName(file.fileName);
-          setOutputName(`Numbered_${file.fileName}`);
-          setFileData(new Uint8Array(readRes.data));
-          setResult(null);
-          setError(null);
-        }
+        await loadFromPath(res.files[0].filePath, res.files[0].fileName);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to select file');
     }
   };
 
-  const handleDropFile = async (droppedFile: File) => {
+  const handleDropFiles = async (droppedFiles: FileList) => {
+    const file = droppedFiles[0];
+    if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
+      setError('Please drop a valid PDF file.');
+      return;
+    }
     try {
-      if (!droppedFile.name.toLowerCase().endsWith('.pdf')) {
-        setError('Please drop a valid PDF file.');
-        return;
-      }
-      const buffer = await droppedFile.arrayBuffer();
-      const droppedPath = 'path' in droppedFile && typeof droppedFile.path === 'string'
-        ? droppedFile.path
-        : null;
+      const buffer = await file.arrayBuffer();
+      const droppedPath = 'path' in file && typeof file.path === 'string' ? file.path : null;
       setFilePath(droppedPath);
-      setFileName(droppedFile.name);
-      setOutputName(`Numbered_${droppedFile.name}`);
+      setFileName(file.name);
+      setOutputName(`Numbered_${file.name}`);
       setFileData(new Uint8Array(buffer));
       setResult(null);
       setError(null);
@@ -106,24 +129,17 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
     }
   };
 
-  const handleDropPaths = useCallback(async (paths: string[]) => {
-    const pdfPath = paths.find((p) => p.toLowerCase().endsWith('.pdf'));
-    if (!pdfPath || !window.solsticeAPI?.pdfReadFile) return;
-    const readRes = await window.solsticeAPI.pdfReadFile(pdfPath).catch(() => null);
-    if (readRes?.success && readRes.data) {
-      const name = pdfPath.split(/[/\\]/).pop() || 'Document.pdf';
-      setFilePath(pdfPath);
-      setFileName(name);
-      setOutputName(`Numbered_${name}`);
-      setFileData(new Uint8Array(readRes.data));
-      setResult(null);
-      setError(null);
-    }
-  }, []);
+  const handlePickRecent = async (item: RecentPdfItem) => {
+    await loadFromPath(item.filePath, `${item.title.replace(/\.pdf$/i, '')}.pdf`);
+  };
 
   useTauriFileDrop({
     enabled: !fileData && !result,
-    onDropPaths: handleDropPaths,
+    onDropPaths: (paths) => {
+      const pdfPath = paths.find((p) => p.toLowerCase().endsWith('.pdf'));
+      if (pdfPath) void loadFromPath(pdfPath);
+    },
+    onDragChange: setIsDragOver,
   });
 
   const handleApplyPageNumbers = async () => {
@@ -136,6 +152,10 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
 
     try {
       if (!window.solsticeAPI?.pdfPageNumbers) return;
+      const cleanName = outputName.trim().endsWith('.pdf')
+        ? outputName.trim()
+        : `${outputName.trim() || 'Numbered_Document'}.pdf`;
+
       const res = await window.solsticeAPI.pdfPageNumbers({
         filePath: filePath || undefined,
         fileData: !filePath ? Array.from(fileData) : undefined,
@@ -149,14 +169,14 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
         fontFamily: options.fontFamily,
         pagesScope: options.pagesScope,
         customPages: options.customPages,
-        defaultName: outputName.trim().endsWith('.pdf') ? outputName.trim() : `${outputName.trim()}.pdf`,
+        defaultName: cleanName,
       });
 
       if (res.success && res.filePath && res.data) {
         const stampedBytes = new Uint8Array(res.data);
         setResult({
           filePath: res.filePath,
-          fileName: res.fileName || outputName,
+          fileName: res.fileName || cleanName,
           pageCount: res.pageCount || totalPages,
           fileSize: stampedBytes.byteLength,
           data: stampedBytes,
@@ -172,95 +192,67 @@ export const PdfPageNumberTool: React.FC<PdfPageNumberToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface-container-low flex flex-col select-none">
-      {/* Top Header */}
-      <header className="h-14 border-b border-outline-variant/20 bg-surface-container-lowest/95 backdrop-blur-md px-6 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            title="Back to Tools"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center">
-              <Hash className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-on-surface leading-tight">Page Numbers</h2>
-              <p className="text-[10px] text-on-surface-variant">Standardized header or footer page stamps</p>
-            </div>
-          </div>
-        </div>
-
-        {fileData && (
-          <div className="flex items-center gap-2.5">
-            <div className="px-3 py-1 rounded-xl bg-surface-container border border-outline-variant/25 text-xs text-on-surface font-medium flex items-center gap-2">
-              <span className="truncate max-w-[200px]">{fileName}</span>
-              {totalPages > 0 && <span className="text-on-surface-variant font-mono text-[11px]">({totalPages}p)</span>}
-            </div>
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+      <PdfToolHeader
+        title="Page Numbers"
+        fileName={
+          fileData && !result
+            ? `${fileName} (${totalPages} ${totalPages === 1 ? 'page' : 'pages'})`
+            : undefined
+        }
+        onClose={onClose}
+        rightAction={
+          fileData && !result ? (
             <button
+              type="button"
               onClick={handleSelectFile}
-              className="px-2.5 py-1 rounded-xl border border-outline-variant/30 hover:bg-surface-container text-xs font-medium text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
-              <FolderOpen className="w-3.5 h-3.5" />
+              <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
             </button>
-          </div>
-        )}
-      </header>
+          ) : undefined
+        }
+      />
 
-      {/* Main View Area */}
       {result ? (
         <PdfPageNumberResultView
           result={result}
           onReset={() => {
             setResult(null);
-            setError(null);
+            setFileData(null);
+            setFilePath(null);
           }}
           onClose={onClose}
           onOpenDocument={onOpenDocument}
         />
       ) : !fileData ? (
-        <PdfPageNumberEmptyState onSelectFile={handleSelectFile} onDropFile={handleDropFile} />
+        <PdfToolDropzone
+          title="Select a PDF to add page numbers"
+          description="Place clean page numbers across headers or footers with live preview."
+          buttonLabel="Select PDF"
+          isDragOver={isDragOver}
+          error={error}
+          onSelectFile={handleSelectFile}
+          onDropFiles={handleDropFiles}
+          onDragChange={setIsDragOver}
+          onPickRecent={handlePickRecent}
+        />
       ) : (
-        <>
-          <div className="flex-1 flex overflow-hidden">
-            <PdfPageNumberPreview docProxy={docProxy} totalPages={totalPages} options={options} />
-            <PdfPageNumberInspector options={options} onChange={setOptions} totalPages={totalPages} />
-          </div>
+        <div className="flex-1 flex overflow-hidden">
+          <PdfPageNumberPreview docProxy={docProxy} totalPages={totalPages} options={options} />
 
-          {/* Sticky Bottom Action Bar */}
-          <footer className="h-16 border-t border-outline-variant/20 bg-surface-container-lowest/95 backdrop-blur-md px-6 flex items-center justify-between flex-shrink-0">
-            <div className="flex items-center gap-2 text-xs text-on-surface-variant">
-              <span className="font-semibold text-on-surface capitalize">{options.position.replace('-', ' ')}</span>
-              <span>•</span>
-              <span className="font-mono font-medium">{options.format}</span>
-              <span>•</span>
-              <span>{options.fontSize}pt {options.fontFamily}</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {error && <span className="text-xs text-rose-600 dark:text-rose-400 mr-2">{error}</span>}
-              <input
-                type="text"
-                value={outputName}
-                onChange={(e) => setOutputName(e.target.value)}
-                className="w-48 px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface font-mono focus:outline-none focus:border-rose-300/70"
-                placeholder="Output file name"
-              />
-              <button
-                onClick={handleApplyPageNumbers}
-                disabled={isProcessing}
-                className="px-5 py-2 rounded-xl bg-rose-50/90 dark:bg-rose-950/45 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 border border-rose-200/70 dark:border-rose-800/50 font-semibold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Hash className="w-3.5 h-3.5" />}
-                <span>{isProcessing ? 'Adding Numbers...' : 'Add Page Numbers'}</span>
-              </button>
-            </div>
-          </footer>
-        </>
+          <PdfPageNumberInspector
+            options={options}
+            onChange={setOptions}
+            totalPages={totalPages}
+            outputName={outputName}
+            setOutputName={setOutputName}
+            error={error}
+            isProcessing={isProcessing}
+            onApplyPageNumbers={handleApplyPageNumbers}
+          />
+        </div>
       )}
     </div>
   );

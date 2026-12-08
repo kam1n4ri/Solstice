@@ -10,6 +10,7 @@ export interface ImageItem {
 export interface RenderedPageImage {
   pageNumber: number;
   dataUrl: string;
+  thumbUrl?: string;
   fileName: string;
 }
 
@@ -21,7 +22,7 @@ export interface ConvertResultData {
   fileName: string;
   pageCount: number;
   fileSize?: number;
-  data: Uint8Array;
+  data?: Uint8Array;
 }
 
 export interface ExportImagesResultData {

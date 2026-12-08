@@ -1,160 +1,106 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Copy, Check, X } from 'lucide-react';
-import {
-  ReleaseNote,
-  CURRENT_APP_VERSION,
-  checkForUpdates,
-  getCachedOrInitialReleases,
-  markUpdateAsSeen,
-  compareVersions,
-} from '@/lib/hub/updatesService';
-import {
-  checkInAppUpdate,
-  installInAppUpdate,
-  restartAfterUpdate,
-  Update,
-} from '@/lib/hub/inAppUpdater';
-import { HubUpdatesHero, UpdateInstallState } from './HubUpdatesHero';
-import { HubUpdatePill } from './HubUpdatePill';
+import React from 'react';
+import { RefreshCw, Download, RotateCw, Loader2, ArrowUpRight, Copy, Check, X } from 'lucide-react';
+import { HubUpdateStatusBar } from './HubUpdateStatusBar';
+import { HubUpdateTimeline } from './HubUpdateTimeline';
+import { HubToast } from '../HubToast';
+import { useHubUpdates } from './useHubUpdates';
+import { cn } from '@/lib/utils';
 
 interface HubUpdatesViewProps {
   onUpdateSeen?: () => void;
 }
 
+const SOFT_BUTTON_CLS =
+  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-55';
+
+const SOFT_BLUE_BUTTON_CLS =
+  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl text-xs font-medium bg-blue-500/[0.1] dark:bg-blue-400/[0.16] text-blue-600/90 dark:text-blue-300 hover:bg-blue-500/[0.16] dark:hover:bg-blue-400/[0.24] active:scale-[0.98] transition-all cursor-pointer';
+
 export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) => {
-  const [releases, setReleases] = useState<ReleaseNote[]>(() => getCachedOrInitialReleases());
-  const [isChecking, setIsChecking] = useState(false);
-  const [lastCheckedTime, setLastCheckedTime] = useState<string | null>(null);
-  const [checkError, setCheckError] = useState<string | null>(null);
-  const [failedLinkUrl, setFailedLinkUrl] = useState<string | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const {
+    releases,
+    latestRelease,
+    hasUpdate,
+    isChecking,
+    lastCheckedTime,
+    checkError,
+    inAppUpdate,
+    inAppVersion,
+    installState,
+    downloadProgress,
+    installError,
+    failedLinkUrl,
+    copiedLink,
+    toast,
+    dismissToast,
+    dismissFailedLink,
+    loadReleases,
+    handleInstallInApp,
+    handleRestartApp,
+    handleOpenUrl,
+    handleCopyFallbackUrl,
+  } = useHubUpdates(onUpdateSeen);
 
-  const [inAppUpdate, setInAppUpdate] = useState<Update | null>(null);
-  const [inAppVersion, setInAppVersion] = useState<string | undefined>(undefined);
-  const [installState, setInstallState] = useState<UpdateInstallState>('idle');
-  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
-  const [installError, setInstallError] = useState<string | null>(null);
-  const activeUpdateRef = useRef<Update | null>(null);
-
-  const [openVersion, setOpenVersion] = useState<string | null>(() => {
-    const initial = getCachedOrInitialReleases();
-    return initial[0]?.version || CURRENT_APP_VERSION;
-  });
-
-  const latestRelease = releases[0] || null;
-  const hasUpdate = Boolean(
-    latestRelease && compareVersions(latestRelease.version, CURRENT_APP_VERSION) > 0
-  );
-
-  useEffect(() => {
-    return () => {
-      activeUpdateRef.current?.close().catch(() => {});
-    };
-  }, []);
-
-  useEffect(() => {
-    if (latestRelease) {
-      markUpdateAsSeen(latestRelease.version);
-      onUpdateSeen?.();
-    }
-  }, [latestRelease, onUpdateSeen]);
-
-  const loadReleases = useCallback(async () => {
-    setIsChecking(true);
-    setInstallError(null);
-    try {
-      const [notesResult, nativeCheck] = await Promise.all([
-        checkForUpdates(),
-        checkInAppUpdate(),
-      ]);
-
-      setReleases(notesResult.releases);
-      setCheckError(notesResult.error || null);
-
-      if (activeUpdateRef.current && activeUpdateRef.current !== nativeCheck.update) {
-        activeUpdateRef.current.close().catch(() => {});
-      }
-      activeUpdateRef.current = nativeCheck.update;
-      setInAppUpdate(nativeCheck.update);
-      setInAppVersion(nativeCheck.version);
-
-      if (notesResult.releases.length > 0) {
-        setOpenVersion((prev) =>
-          prev && notesResult.releases.some((r) => r.version === prev)
-            ? prev
-            : notesResult.releases[0].version
-        );
-      }
-      if (!notesResult.error) {
-        setLastCheckedTime(
-          new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        );
-      }
-    } finally {
-      setIsChecking(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadReleases();
-  }, [loadReleases]);
-
-  const handleInstallInApp = async () => {
-    if (!inAppUpdate || installState !== 'idle') return;
-    setInstallError(null);
-    setInstallState('downloading');
-    setDownloadProgress(0);
-    try {
-      await installInAppUpdate(inAppUpdate, setDownloadProgress);
-      setInstallState('ready_to_restart');
-    } catch (err) {
-      setInstallState('idle');
-      setDownloadProgress(null);
-      setInstallError(err instanceof Error ? err.message : 'Update failed');
-    }
-  };
-
-  const handleRestartApp = async () => {
-    try {
-      await restartAfterUpdate();
-    } catch (err) {
-      setInstallError(err instanceof Error ? err.message : 'Could not restart automatically');
-    }
-  };
-
-  const handleOpenUrl = async (url: string) => {
-    setFailedLinkUrl(null);
-    setCopiedLink(false);
-    try {
-      if (window.solsticeAPI?.openExternalUrl) {
-        const opened = await window.solsticeAPI.openExternalUrl(url);
-        if (!opened) setFailedLinkUrl(url);
-      } else {
-        const win = window.open(url, '_blank', 'noopener,noreferrer');
-        if (!win) setFailedLinkUrl(url);
-      }
-    } catch {
-      setFailedLinkUrl(url);
-    }
-  };
-
-  const handleCopyFallbackUrl = async () => {
-    if (!failedLinkUrl) return;
-    try {
-      await navigator.clipboard.writeText(failedLinkUrl);
-      setCopiedLink(true);
-    } catch {
-      // Clipboard unavailable
-    }
-  };
+  const targetVersion = inAppVersion || latestRelease?.version;
+  const releaseTargetUrl = latestRelease?.downloadUrl || latestRelease?.htmlUrl;
 
   return (
-    <div className="flex flex-col w-full px-7 pt-4 pb-12 max-w-4xl mx-auto">
-      <header className="mb-6">
-        <h1 className="text-xl font-semibold text-on-surface tracking-tight">Updates</h1>
+    <div className="flex flex-col w-full px-8 pt-6 pb-12 max-w-5xl mx-auto">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
+          Updates
+        </h1>
+
+        <div className="flex items-center gap-2">
+          {installState === 'ready_to_restart' ? (
+            <button type="button" onClick={handleRestartApp} className={SOFT_BLUE_BUTTON_CLS}>
+              <RotateCw className="h-3.5 w-3.5" />
+              <span>Restart to update</span>
+            </button>
+          ) : installState === 'downloading' ? (
+            <span className="h-9 inline-flex items-center gap-2 px-3.5 rounded-xl text-xs font-medium bg-blue-500/[0.1] dark:bg-blue-400/[0.16] text-blue-600/90 dark:text-blue-300">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>
+                {downloadProgress !== null ? `Updating ${downloadProgress}%` : 'Downloading...'}
+              </span>
+            </span>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={isChecking}
+                onClick={() => loadReleases(true)}
+                className={SOFT_BUTTON_CLS}
+              >
+                <RefreshCw className={cn('h-3.5 w-3.5 shrink-0', isChecking && 'animate-spin')} />
+                <span>{isChecking ? 'Checking...' : 'Check now'}</span>
+              </button>
+
+              {inAppUpdate && targetVersion ? (
+                <button type="button" onClick={handleInstallInApp} className={SOFT_BLUE_BUTTON_CLS}>
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Update to {targetVersion}</span>
+                </button>
+              ) : (
+                hasUpdate &&
+                targetVersion &&
+                releaseTargetUrl && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenUrl(releaseTargetUrl)}
+                    className={SOFT_BLUE_BUTTON_CLS}
+                  >
+                    <span>Download {targetVersion}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                )
+              )}
+            </>
+          )}
+        </div>
       </header>
 
-      <HubUpdatesHero
+      <HubUpdateStatusBar
         latestRelease={latestRelease}
         hasUpdate={hasUpdate}
         hasInAppUpdate={Boolean(inAppUpdate)}
@@ -162,12 +108,8 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
         installState={installState}
         downloadProgress={downloadProgress}
         installError={installError}
-        isChecking={isChecking}
         lastCheckedTime={lastCheckedTime}
         checkError={checkError}
-        onCheckForUpdates={loadReleases}
-        onInstallInApp={handleInstallInApp}
-        onRestartApp={handleRestartApp}
         onOpenReleaseUrl={handleOpenUrl}
       />
 
@@ -181,14 +123,14 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
             <button
               type="button"
               onClick={handleCopyFallbackUrl}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-lowest border border-blue-200/80 dark:border-blue-700/60 text-blue-700 dark:text-blue-200 hover:bg-blue-100/60 dark:hover:bg-blue-900/50 text-[11px] font-medium cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface-container-lowest border border-blue-200/80 dark:border-blue-700/60 text-blue-700 dark:text-blue-200 hover:bg-blue-100/60 dark:hover:bg-blue-900/50 text-[11px] font-medium cursor-pointer"
             >
               {copiedLink ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               <span>{copiedLink ? 'Copied!' : 'Copy link'}</span>
             </button>
             <button
               type="button"
-              onClick={() => setFailedLinkUrl(null)}
+              onClick={dismissFailedLink}
               aria-label="Dismiss notice"
               className="p-1 rounded-lg hover:bg-blue-100/60 dark:hover:bg-blue-900/40 cursor-pointer"
             >
@@ -198,24 +140,21 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
         </div>
       )}
 
-      <div>
-        <h2 className="text-xs font-semibold text-on-surface-variant tracking-wide uppercase mb-2 px-1">
-          Release History
-        </h2>
-        <div className="divide-y divide-outline-variant/15">
-          {releases.map((release) => (
-            <HubUpdatePill
-              key={release.version}
-              release={release}
-              isOpen={openVersion === release.version}
-              onToggle={() =>
-                setOpenVersion((prev) => (prev === release.version ? null : release.version))
-              }
-              onOpenUrl={handleOpenUrl}
-            />
-          ))}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-7 pt-5 border-t border-slate-900/[0.06] dark:border-white/[0.08]">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-xs font-semibold text-on-surface">Release History</h2>
+          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            {releases.length}
+          </span>
         </div>
+        <p className="text-[11.5px] text-slate-400 dark:text-slate-500">
+          What&apos;s been added, improved, and fixed in each release.
+        </p>
       </div>
+
+      <HubUpdateTimeline releases={releases} onOpenUrl={handleOpenUrl} />
+
+      <HubToast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 };

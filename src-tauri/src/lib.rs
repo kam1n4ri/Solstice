@@ -1,4 +1,5 @@
 pub mod commands;
+pub mod file_preview;
 pub mod docs_commands;
 pub mod docs_engine;
 pub mod docs_save;
@@ -6,12 +7,26 @@ pub mod docs_types;
 pub mod font_commands;
 pub mod font_engine;
 pub mod font_types;
+pub mod image_engine;
+pub mod pdf_annotation_store;
+pub mod pdf_build_engine;
 pub mod pdf_commands;
 pub mod pdf_engine;
+pub mod pdf_ocr_commands;
+pub mod pdf_pdfium_commands;
+pub mod pdf_qpdf_commands;
+pub mod pdf_raw_commands;
 pub mod pdf_tool_commands;
+pub mod pdf_writer;
+pub mod pdfium_engine;
+pub mod pdfium_forms;
+pub mod pdfium_redact;
 pub mod photo_commands;
 pub mod photo_engine;
 pub mod photo_types;
+pub mod preview_cache;
+pub mod qpdf_engine;
+pub mod tesseract_engine;
 pub mod whiteboard_commands;
 pub mod whiteboard_engine;
 pub mod whiteboard_types;
@@ -19,11 +34,20 @@ pub mod window_close;
 pub mod workspace_commands;
 
 use commands::*;
+use file_preview::*;
 use docs_commands::*;
 use font_commands::*;
+use image_engine::*;
+use pdf_annotation_store::*;
+use pdf_build_engine::*;
 use pdf_commands::*;
+use pdf_ocr_commands::*;
+use pdf_pdfium_commands::*;
+use pdf_qpdf_commands::*;
+use pdf_raw_commands::*;
 use pdf_tool_commands::*;
 use photo_commands::*;
+use preview_cache::*;
 use whiteboard_commands::*;
 use window_close::{cancel_close, close_window, handle_window_event, CloseHandshakeState};
 use workspace_commands::{get_solstice_storage_info, open_solstice_folder};
@@ -49,11 +73,39 @@ pub fn run() {
             minimize_window,
             maximize_window,
             get_recent_files,
+            get_file_preview,
+            preview_cache_get,
+            preview_cache_put,
+            image_generate_thumbnail,
             get_installed_fonts,
             pdf_open_file,
+            pdf_prepare_working_copy,
+            pdf_load_editor_state,
+            pdf_save_editor_state,
+            pdf_ensure_clean_base_raw,
+            pdf_read_clean_base_raw,
+            pdf_clear_editor_state,
             pdf_read_file,
+            pdf_read_file_raw,
             pdf_save_file,
+            pdf_save_file_raw,
             pdf_export_file,
+            pdf_export_file_raw,
+            pdf_qpdf_protect,
+            pdf_qpdf_unlock,
+            pdf_qpdf_compress,
+            pdf_qpdf_normalize,
+            pdf_ocr_list_languages,
+            pdf_ocr_save_language,
+            pdf_ocr_create_doc,
+            pdf_ocr_run,
+            pdf_inspect_forms,
+            pdf_apply_forms,
+            pdf_flatten_document,
+            pdf_apply_redactions,
+            pdf_convert_images_native,
+            pdf_pick_export_folder,
+            pdf_write_binary_to_folder,
             pdf_rename_file,
             pdf_select_files,
             pdf_select_images,

@@ -130,6 +130,7 @@ export interface PdfConvertImagesResult {
   filePath?: string;
   fileName?: string;
   pageCount?: number;
+  fileSize?: number;
   data?: Uint8Array | number[];
   error?: string;
 }
@@ -207,6 +208,9 @@ export interface PdfProtectPayload {
   filePath?: string;
   fileData?: Uint8Array | number[];
   password: string;
+  ownerPassword?: string;
+  allowPrint?: boolean;
+  allowCopy?: boolean;
   defaultName?: string;
 }
 
@@ -215,6 +219,7 @@ export interface PdfProtectResult {
   canceled?: boolean;
   filePath?: string;
   fileName?: string;
+  fileSize?: number;
   error?: string;
 }
 
@@ -230,6 +235,111 @@ export interface PdfUnlockResult {
   canceled?: boolean;
   filePath?: string;
   fileName?: string;
+  fileSize?: number;
   data?: Uint8Array | number[];
+  error?: string;
+}
+
+export type PdfCompressionPreset = 'light' | 'balanced' | 'maximum';
+
+export interface PdfCompressPayload {
+  filePath?: string;
+  fileData?: Uint8Array | number[];
+  preset: PdfCompressionPreset;
+  defaultName?: string;
+}
+
+export interface PdfCompressResult {
+  success: boolean;
+  canceled?: boolean;
+  filePath?: string;
+  fileName?: string;
+  originalSize?: number;
+  compressedSize?: number;
+  pageCount?: number;
+  alreadyOptimal?: boolean;
+  error?: string;
+}
+
+export interface PdfOcrPayload {
+  filePath?: string;
+  fileData?: Uint8Array | number[];
+  lang?: string;
+  dpi?: number;
+  skipTextPages?: boolean;
+  defaultName?: string;
+}
+
+export interface PdfOcrResult {
+  success: boolean;
+  canceled?: boolean;
+  filePath?: string;
+  fileName?: string;
+  fileSize?: number;
+  pageCount?: number;
+  ocrPageCount?: number;
+  skippedPageCount?: number;
+  extractedText?: string;
+  error?: string;
+}
+
+export interface PdfFormFieldInfo {
+  id: string;
+  pageNumber: number;
+  annotIndex: number;
+  name: string;
+  fieldType: 'text' | 'checkbox' | 'radio' | 'combo' | 'list';
+  xRatio: number;
+  yRatio: number;
+  widthRatio: number;
+  heightRatio: number;
+  value: string;
+  checked: boolean;
+  multiline: boolean;
+  readOnly: boolean;
+  options: string[];
+}
+
+export interface PdfFormFieldUpdate {
+  id: string;
+  pageNumber: number;
+  annotIndex: number;
+  name: string;
+  fieldType: 'text' | 'checkbox' | 'radio' | 'combo' | 'list';
+  value: string;
+  checked: boolean;
+}
+
+export interface PdfFormSaveResult {
+  success: boolean;
+  filePath?: string;
+  fileName?: string;
+  fileSize?: number;
+  error?: string;
+}
+
+export interface PdfRedactBox {
+  pageNumber: number;
+  xRatio: number;
+  yRatio: number;
+  widthRatio: number;
+  heightRatio: number;
+  colorHex?: string;
+}
+
+export interface PdfRedactPayload {
+  filePath?: string;
+  fileData?: Uint8Array | number[];
+  boxes: PdfRedactBox[];
+  defaultName?: string;
+}
+
+export interface PdfRedactResult {
+  success: boolean;
+  canceled?: boolean;
+  filePath?: string;
+  fileName?: string;
+  fileSize?: number;
+  redactedPageCount?: number;
   error?: string;
 }

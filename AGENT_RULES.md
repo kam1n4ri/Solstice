@@ -21,8 +21,10 @@
    - TypeScript `strict: true` is enforced across `src/`.
    - All `window.solsticeAPI` methods and payloads live in [`src/shared/types/api.ts`](src/shared/types/api.ts) and bridge cleanly to `src-tauri/` via [`src/renderer/lib/tauriBridge.ts`](src/renderer/lib/tauriBridge.ts).
 
-5. **Approval Before Heavy Engines**
-   - Before adding heavy dependencies or designing large features (like Solstice Photo, Sheets, FFmpeg, etc.), align with the user in plain language first.
+5. **Approval Before Heavy Engines & Engine-Under-the-Hood Strategy**
+   - Keep Solstice's UI, design system, and `~/Documents/Solstice/` working-copy safety on top; plug proven, battle-tested native engines into `src-tauri/` underneath (via Rust crates or Tauri sidecars) instead of fragile JS reimplementations.
+   - Upgrade existing tools from underneath whenever a proven native engine outperforms JS (without throwing away existing UI flows).
+   - Before adding new heavy dependencies or designing large features (like Solstice Photo, Sheets, FFmpeg, etc.), align with the user in plain language first.
 
 6. **Pale, Low-Opacity Styling (`AGENTS.md`)**
    - Never use harsh, high-saturation solid color fills; always use soft, calm pastel tones that also support dark mode cleanly.

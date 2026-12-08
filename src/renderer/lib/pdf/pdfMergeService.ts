@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { PdfMergeInputFile, PdfMergePayload, PdfMergeResult } from '@shared/types';
-import { invoke } from '@tauri-apps/api/core';
+import { loadPdfDocumentSafe, readPdfBytesRaw, savePdfBytesRaw, toRawUint8Array } from './pdfRawIpc';
 
 export async function executePdfMerge(payload: PdfMergePayload): Promise<PdfMergeResult> {
   try {
@@ -17,30 +17,25 @@ export async function executePdfMerge(payload: PdfMergePayload): Promise<PdfMerg
     for (const item of inputs) {
       let fileBytes: Uint8Array;
       if (item.fileData) {
-        fileBytes = new Uint8Array(item.fileData);
+        fileBytes = toRawUint8Array(item.fileData);
       } else if (item.filePath) {
-        const readRes = await invoke<any>('pdf_read_file', { filePath: item.filePath });
-        if (!readRes.success || !readRes.data) {
-          return { success: false, error: `Failed to read file: ${item.filePath}` };
-        }
-        fileBytes = new Uint8Array(readRes.data);
+        fileBytes = await readPdfBytesRaw(item.filePath);
       } else {
         return { success: false, error: `Missing file data for ${item.fileName || 'PDF'}` };
       }
 
-      const srcDoc = await PDFDocument.load(fileBytes, { ignoreEncryption: true });
+      const srcDoc = await loadPdfDocumentSafe(fileBytes);
       const copiedPages = await mergedDoc.copyPages(srcDoc, srcDoc.getPageIndices());
       copiedPages.forEach((page) => mergedDoc.addPage(page));
+      await new Promise((r) => setTimeout(r, 0));
     }
 
     const mergedBytes = await mergedDoc.save();
     const defaultName = payload.defaultName || `Merged_Document_${Date.now()}.pdf`;
 
-    const saveRes = await invoke<any>('pdf_save_file', {
-      payload: {
-        fileName: defaultName,
-        data: Array.from(mergedBytes),
-      },
+    const saveRes = await savePdfBytesRaw({
+      fileName: defaultName,
+      data: mergedBytes,
     });
 
     if (!saveRes.success) {
@@ -52,7 +47,7 @@ export async function executePdfMerge(payload: PdfMergePayload): Promise<PdfMerg
       filePath: saveRes.filePath,
       fileName: saveRes.fileName || defaultName,
       pageCount: mergedDoc.getPageCount(),
-      data: Array.from(mergedBytes),
+      data: mergedBytes,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to merge PDF files.' };

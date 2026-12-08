@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import { PdfSplitPayload, PdfSplitResult } from '@shared/types';
-import { invoke } from '@tauri-apps/api/core';
+import { loadPdfDocumentSafe, readPdfBytesRaw, savePdfBytesRaw, toRawUint8Array } from './pdfRawIpc';
 
 type SplitOutputItem = NonNullable<PdfSplitResult['outputFiles']>[number];
 
@@ -10,25 +10,34 @@ export async function executePdfSplit(payload: PdfSplitPayload): Promise<PdfSpli
     let baseName = payload.baseName || 'Document';
 
     if (payload.fileData) {
-      srcBytes = new Uint8Array(payload.fileData);
+      srcBytes = toRawUint8Array(payload.fileData);
     } else if (payload.filePath) {
-      const readRes = await invoke<any>('pdf_read_file', { filePath: payload.filePath });
-      if (!readRes.success || !readRes.data) {
-        return { success: false, error: `Failed to read source PDF: ${payload.filePath}` };
-      }
-      srcBytes = new Uint8Array(readRes.data);
+      srcBytes = await readPdfBytesRaw(payload.filePath);
       const clean = payload.filePath.split(/[/\\]/).pop()?.replace(/\.pdf$/i, '');
       if (clean) baseName = clean;
     } else {
       return { success: false, error: 'No source PDF provided.' };
     }
 
-    const srcDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+    const srcDoc = await loadPdfDocumentSafe(srcBytes);
     const totalPages = srcDoc.getPageCount();
     const outputPaths: string[] = [];
     const outputFiles: SplitOutputItem[] = [];
 
-    const filesToSave: { fileName: string; data: number[]; pageCount: number }[] = [];
+    const savePart = async (fileName: string, bytes: Uint8Array, pageCount: number) => {
+      const saveRes = await savePdfBytesRaw({ fileName, data: bytes });
+      if (!saveRes.success || !saveRes.filePath) {
+        throw new Error(saveRes.error || `Failed to save ${fileName}.`);
+      }
+      outputPaths.push(saveRes.filePath);
+      outputFiles.push({
+        filePath: saveRes.filePath,
+        fileName: saveRes.fileName || fileName,
+        pageCount,
+        data: bytes,
+        fileSize: bytes.byteLength,
+      });
+    };
 
     if (payload.mode === 'extract-all') {
       for (let i = 0; i < totalPages; i++) {
@@ -36,8 +45,8 @@ export async function executePdfSplit(payload: PdfSplitPayload): Promise<PdfSpli
         const [copied] = await singleDoc.copyPages(srcDoc, [i]);
         singleDoc.addPage(copied);
         const bytes = await singleDoc.save();
-        const fileName = `${baseName}_page_${i + 1}.pdf`;
-        filesToSave.push({ fileName, data: Array.from(bytes), pageCount: 1 });
+        await savePart(`${baseName}_page_${i + 1}.pdf`, bytes, 1);
+        await new Promise((r) => setTimeout(r, 0));
       }
     } else {
       const rangeTokens = (payload.ranges || '1')
@@ -66,41 +75,26 @@ export async function executePdfSplit(payload: PdfSplitPayload): Promise<PdfSpli
           copiedPages.forEach((p) => subDoc.addPage(p));
           const bytes = await subDoc.save();
           const safeToken = token.replace(/[^0-9-]/g, '_');
-          const fileName = `${baseName}_part_${partIndex}_(pages_${safeToken}).pdf`;
-          filesToSave.push({ fileName, data: Array.from(bytes), pageCount: copiedPages.length });
+          await savePart(
+            `${baseName}_part_${partIndex}_(pages_${safeToken}).pdf`,
+            bytes,
+            copiedPages.length
+          );
           partIndex++;
+          await new Promise((r) => setTimeout(r, 0));
         }
       }
     }
 
-    if (filesToSave.length === 0) {
+    if (outputFiles.length === 0) {
       return { success: false, error: 'No valid page ranges matched the source PDF.' };
     }
 
-    // Save generated split parts
-    for (const item of filesToSave) {
-      const saveRes = await invoke<any>('pdf_save_file', {
-        payload: {
-          fileName: item.fileName,
-          data: item.data,
-        },
-      });
-
-      if (!saveRes.success || !saveRes.filePath) {
-        return { success: false, error: saveRes.error || `Failed to save ${item.fileName}.` };
-      }
-
-      outputPaths.push(saveRes.filePath);
-      outputFiles.push({
-        filePath: saveRes.filePath,
-        fileName: saveRes.fileName || item.fileName,
-        pageCount: item.pageCount,
-        data: item.data,
-        fileSize: item.data.length,
-      });
-    }
-
-    return { success: true, outputPaths, outputFiles };
+    return {
+      success: true,
+      outputPaths,
+      outputFiles,
+    };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to split PDF document.' };
   }

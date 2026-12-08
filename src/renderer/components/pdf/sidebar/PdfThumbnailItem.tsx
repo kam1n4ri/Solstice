@@ -84,36 +84,51 @@ const PdfThumbnailItemComponent: React.FC<PdfThumbnailItemProps> = ({
   return (
     <div
       ref={containerRef}
+      data-thumb-page={pageNumber}
       onClick={() => onSelect(pageNumber)}
-      className="flex flex-col items-center cursor-pointer group"
+      className={`w-full px-2.5 py-2 rounded-2xl flex flex-col items-center cursor-pointer group transition-colors duration-150 ${
+        isSelected
+          ? 'bg-[#fcf7f9] dark:bg-white/[0.08]'
+          : 'hover:bg-[#f6f8fb] dark:hover:bg-white/[0.04]'
+      }`}
     >
       <div
         style={{ width: previewWidth ? `${previewWidth}px` : undefined }}
-        className={`p-1 rounded-lg transition-all border flex items-center justify-center ${
+        className={`rounded-xl transition-all duration-200 flex items-center justify-center overflow-hidden ${
           isSelected
-            ? 'bg-rose-50/75 dark:bg-rose-950/40 border-rose-300/80 dark:border-rose-700/60 shadow-2xs'
-            : 'bg-surface-container-lowest border-outline-variant/25 hover:border-outline-variant/50 hover:shadow-2xs'
+            ? 'shadow-[0_6px_18px_-6px_rgba(15,23,42,0.18)] ring-1 ring-[#c26a85]/35 dark:ring-white/30'
+            : 'border border-slate-900/[0.06] dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.05)] group-hover:-translate-y-0.5'
         }`}
       >
-        <div className="relative bg-white w-full flex items-center justify-center rounded overflow-hidden min-h-[90px]">
+        <div className="relative bg-white w-full flex items-center justify-center min-h-[84px]">
           <canvas
             ref={canvasRef}
-            className="block rounded shadow-[0_1px_3px_rgba(44,38,30,0.08)] max-w-full h-auto"
+            className="block max-w-full h-auto"
           />
           {!isRendered && (
-            <div className="absolute inset-0 bg-surface-container flex items-center justify-center text-[10px] text-on-surface-variant font-mono">
-              p. {pageNumber}
+            <div className="absolute inset-0 bg-[#f6f8fb] dark:bg-[#1c1e24] flex items-center justify-center text-[10px] text-slate-400 font-mono">
+              {pageNumber}
             </div>
           )}
         </div>
       </div>
-      <span
-        className={`text-[11px] font-mono mt-1.5 transition-colors ${
-          isSelected ? 'font-bold text-rose-700 dark:text-rose-300' : 'text-on-surface-variant group-hover:text-on-surface'
-        }`}
-      >
-        {pageNumber}
-      </span>
+
+      <div className="mt-1.5 flex flex-col items-center gap-0.5">
+        <span
+          className={`text-[11px] font-mono leading-none transition-colors ${
+            isSelected
+              ? 'text-[#141416] dark:text-white font-semibold'
+              : 'text-slate-400 dark:text-slate-500 group-hover:text-on-surface'
+          }`}
+        >
+          {pageNumber}
+        </span>
+        <span
+          className={`h-[2px] rounded-full transition-all duration-200 ${
+            isSelected ? 'w-3 bg-[#c26a85]' : 'w-0 bg-transparent'
+          }`}
+        />
+      </div>
     </div>
   );
 };

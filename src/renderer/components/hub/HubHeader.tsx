@@ -4,14 +4,13 @@ import { Search, X } from 'lucide-react';
 interface HubHeaderProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  activeCount: number;
+  activeCount?: number;
   hideSearch?: boolean;
 }
 
 export const HubHeader: React.FC<HubHeaderProps> = ({
   searchQuery,
   onSearchChange,
-  activeCount,
   hideSearch = false,
 }) => {
   return (
@@ -41,13 +40,6 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
         </div>
       ) : (
         <div />
-      )}
-
-      {activeCount > 0 && (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40 shrink-0">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          {activeCount} open
-        </span>
       )}
     </header>
   );

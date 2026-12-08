@@ -1,13 +1,17 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import { Upload, X } from 'lucide-react';
 import { WatermarkOptions, WATERMARK_PRESETS } from './PdfWatermarkTypes';
+import { buildScaledImageThumbnail } from '../convert/pdfImagePreviewHelper';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
+import { cn } from '@/lib/utils';
 
 interface PdfWatermarkContentOptionsProps {
   options: WatermarkOptions;
   onChangeOptions: (updater: (prev: WatermarkOptions) => WatermarkOptions) => void;
 }
 
+/** Monochrome Text preset input or Image stamp uploader for Watermark PDF. */
 export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProps> = ({
   options,
   onChangeOptions,
@@ -23,14 +27,16 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
   }, [options.imageDataUrl]);
 
   const applyImageBytes = useCallback(
-    (bytes: Uint8Array, fileName: string, filePath?: string) => {
+    async (bytes: Uint8Array, fileName: string, filePath?: string) => {
       const lower = fileName.toLowerCase();
       const mime = lower.endsWith('.png')
         ? 'image/png'
         : lower.endsWith('.webp')
         ? 'image/webp'
         : 'image/jpeg';
-      const dataUrl = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: mime }));
+      const dataUrl = await buildScaledImageThumbnail(
+        new Blob([bytes.buffer as ArrayBuffer], { type: mime })
+      );
       onChangeOptions((prev) => ({
         ...prev,
         imagePath: filePath,
@@ -42,17 +48,41 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
     [onChangeOptions]
   );
 
+  const loadImagePathForWatermark = useCallback(
+    async (filePath: string) => {
+      const fileName = filePath.split(/[/\\]/).pop() || 'watermark.png';
+      const native = await invoke<{ success: boolean; dataUrl?: string }>(
+        'image_generate_thumbnail',
+        { filePath, maxDimension: 520 }
+      ).catch(() => null);
+
+      if (native?.success && native.dataUrl) {
+        onChangeOptions((prev) => ({
+          ...prev,
+          imagePath: filePath,
+          imageData: undefined,
+          imageFileName: fileName,
+          imageDataUrl: native.dataUrl,
+        }));
+        return;
+      }
+
+      if (window.solsticeAPI?.pdfReadFile) {
+        const readRes = await window.solsticeAPI.pdfReadFile(filePath).catch(() => null);
+        if (readRes?.success && readRes.data) {
+          await applyImageBytes(new Uint8Array(readRes.data), fileName, filePath);
+        }
+      }
+    },
+    [applyImageBytes, onChangeOptions]
+  );
+
   const handleSelectImageFile = async () => {
     try {
-      if (!window.solsticeAPI?.pdfSelectImages || !window.solsticeAPI?.pdfReadFile) return;
+      if (!window.solsticeAPI?.pdfSelectImages) return;
       const res = await window.solsticeAPI.pdfSelectImages();
       if (!res.canceled && res.filePaths.length > 0) {
-        const filePath = res.filePaths[0];
-        const fileName = filePath.split(/[/\\]/).pop() || 'watermark.png';
-        const readRes = await window.solsticeAPI.pdfReadFile(filePath);
-        if (readRes.success && readRes.data) {
-          applyImageBytes(new Uint8Array(readRes.data), fileName, filePath);
-        }
+        await loadImagePathForWatermark(res.filePaths[0]);
       }
     } catch (err) {
       console.warn('[Watermark] Failed to select image:', err);
@@ -67,7 +97,7 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
       if (/\.(png|jpe?g|webp)$/i.test(file.name)) {
         const bytes = new Uint8Array(await file.arrayBuffer());
         const nativePath = (file as unknown as { path?: string }).path || undefined;
-        applyImageBytes(bytes, file.name, nativePath);
+        await applyImageBytes(bytes, file.name, nativePath);
       }
     }
   };
@@ -75,14 +105,9 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
   const handleDropImagePaths = useCallback(
     async (paths: string[]) => {
       const imgPath = paths.find((p) => /\.(png|jpe?g|webp)$/i.test(p));
-      if (!imgPath || !window.solsticeAPI?.pdfReadFile) return;
-      const readRes = await window.solsticeAPI.pdfReadFile(imgPath).catch(() => null);
-      if (readRes?.success && readRes.data) {
-        const fileName = imgPath.split(/[/\\]/).pop() || 'watermark.png';
-        applyImageBytes(new Uint8Array(readRes.data), fileName, imgPath);
-      }
+      if (imgPath) await loadImagePathForWatermark(imgPath);
     },
-    [applyImageBytes]
+    [loadImagePathForWatermark]
   );
 
   useTauriFileDrop({
@@ -94,10 +119,10 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
   if (options.type === 'image') {
     return (
       <div className="space-y-2">
-        <label className="text-xs font-semibold text-on-surface block">Watermark Graphic</label>
+        <label className="text-xs font-semibold text-on-surface block">Watermark Image</label>
         {options.imageDataUrl ? (
-          <div className="p-2 rounded-xl border border-outline-variant/25 bg-surface-container-low flex items-center gap-3">
-            <div className="w-12 h-12 rounded-lg bg-white border border-outline-variant/25 p-1 flex items-center justify-center overflow-hidden flex-shrink-0">
+          <div className="p-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] flex items-center gap-3">
+            <div className="w-11 h-11 rounded-lg bg-white dark:bg-[#242730] border border-slate-900/[0.06] p-1 flex items-center justify-center overflow-hidden shrink-0">
               <img
                 src={options.imageDataUrl}
                 alt="Watermark preview"
@@ -111,7 +136,7 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
               <button
                 type="button"
                 onClick={handleSelectImageFile}
-                className="text-[11px] text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 font-medium cursor-pointer"
+                className="text-[11px] text-slate-500 hover:text-on-surface font-medium cursor-pointer"
               >
                 Replace image
               </button>
@@ -123,17 +148,19 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
                   ...prev,
                   imageDataUrl: undefined,
                   imagePath: undefined,
+                  imageData: undefined,
                   imageFileName: undefined,
                 }))
               }
-              className="p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
               title="Remove image"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         ) : (
-          <div
+          <button
+            type="button"
             onClick={handleSelectImageFile}
             onDragOver={(e) => {
               e.preventDefault();
@@ -141,36 +168,36 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
             }}
             onDragLeave={() => setIsDragOver(false)}
             onDrop={handleDropImage}
-            className={`border-2 border-dashed rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
+            className={cn(
+              'w-full border border-dashed rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-all',
               isDragOver
-                ? 'border-rose-300 bg-rose-50/40 dark:bg-rose-950/30'
-                : 'border-outline-variant/35 bg-surface-container-low/60 hover:border-rose-300/70 dark:hover:border-rose-700/60 hover:bg-surface-container-low'
-            }`}
+                ? 'border-[#141416]/40 bg-slate-900/[0.04]'
+                : 'border-slate-900/[0.14] dark:border-white/[0.14] bg-[#f6f8fb] dark:bg-[#1c1e24] hover:border-slate-900/[0.25]'
+            )}
           >
-            <div className="w-8 h-8 rounded-xl bg-surface-container-lowest border border-outline-variant/25 text-outline flex items-center justify-center mb-1.5">
-              <Upload className="w-4 h-4 text-on-surface-variant" />
+            <div className="w-8 h-8 rounded-xl bg-white dark:bg-[#242730] shadow-2xs text-slate-500 flex items-center justify-center mb-1.5">
+              <Upload className="w-4 h-4" />
             </div>
-            <span className="text-xs font-semibold text-on-surface">Choose custom image</span>
-            <span className="text-[10px] text-on-surface-variant mt-0.5">PNG, JPG, or WebP</span>
-          </div>
+            <span className="text-xs font-semibold text-on-surface">Choose PNG, JPG, or WebP</span>
+            <span className="text-[11px] text-slate-400 mt-0.5">Click or drop an image here</span>
+          </button>
         )}
       </div>
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <label className="text-xs font-semibold text-on-surface block">Watermark Text</label>
       <input
         type="text"
         value={options.text}
         onChange={(e) => onChangeOptions((prev) => ({ ...prev, text: e.target.value }))}
         placeholder="e.g. CONFIDENTIAL"
-        className="w-full px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs font-semibold text-on-surface focus:outline-none focus:border-rose-300/70 transition-colors"
+        className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
       />
 
-      {/* Quick Pale Preset Buttons */}
-      <div className="flex flex-wrap gap-1 pt-0.5">
+      <div className="flex flex-wrap gap-1.5">
         {WATERMARK_PRESETS.map((preset) => {
           const isSelected = options.text === preset;
           return (
@@ -178,11 +205,12 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
               key={preset}
               type="button"
               onClick={() => onChangeOptions((prev) => ({ ...prev, text: preset }))}
-              className={`px-2 py-0.5 rounded-lg text-[10px] font-medium border transition-all cursor-pointer ${
+              className={cn(
+                'px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition-all cursor-pointer',
                 isSelected
-                  ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-200/80 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 font-semibold'
-                  : 'bg-surface-container-low hover:bg-surface-container border-outline-variant/25 text-on-surface-variant'
-              }`}
+                  ? 'bg-[#141416] text-white dark:bg-white dark:text-[#141416] font-semibold'
+                  : 'bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-300'
+              )}
             >
               {preset}
             </button>

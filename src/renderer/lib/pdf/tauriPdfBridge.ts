@@ -1,40 +1,66 @@
 import { invoke } from '@tauri-apps/api/core';
 import { SolsticeAPI } from '@shared/types/api';
-import { toByteArray } from '../byteUtils';
+import {
+  exportPdfBytesRaw,
+  pickExportFolderRaw,
+  readPdfBytesRaw,
+  savePdfBytesRaw,
+  writeBinaryToFolderRaw,
+} from './pdfRawIpc';
 import { executePdfMerge } from './pdfMergeService';
 import { executePdfSplit } from './pdfSplitService';
 import { executePdfOrganize } from './pdfOrganizeService';
 import { executePdfProtect, executePdfUnlock } from './pdfSecurityService';
 import { executePdfWatermark, executePdfPageNumbers } from './pdfStampService';
 import { executePdfConvertImages, executePdfExportImages } from './pdfConvertService';
+import { executePdfCompress } from './pdfCompressService';
+import { executePdfOcr } from './pdfOcrService';
+import { executePdfRedact } from './pdfRedactService';
 
 export const tauriPdfBridge: Partial<SolsticeAPI> = {
   pdfOpenFile: async (filePath?: string) => {
-    const res = await invoke<any>('pdf_open_file', { filePath });
-    if (res.data && Array.isArray(res.data)) {
-      res.data = new Uint8Array(res.data);
+    const meta = await invoke<any>('pdf_prepare_working_copy', { filePath });
+    if (!meta?.success || !meta.filePath) {
+      return meta;
     }
-    return res;
+    try {
+      const data = await readPdfBytesRaw(meta.filePath);
+      return {
+        success: true,
+        filePath: meta.filePath,
+        fileName: meta.fileName,
+        fileSize: meta.fileSize ?? data.byteLength,
+        data,
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        filePath: meta.filePath,
+        error: err?.message || 'Failed to read PDF file',
+      };
+    }
   },
 
   pdfSaveFile: async (payload) => {
-    const data = toByteArray(payload.data);
-    return await invoke('pdf_save_file', {
-      payload: {
-        filePath: payload.filePath,
-        fileName: payload.fileName,
-        title: payload.title,
-        data,
-      },
-    });
+    return await savePdfBytesRaw(payload);
   },
 
   pdfReadFile: async (filePath: string) => {
-    const res = await invoke<any>('pdf_read_file', { filePath });
-    if (res.data && Array.isArray(res.data)) {
-      res.data = new Uint8Array(res.data);
+    try {
+      const data = await readPdfBytesRaw(filePath);
+      return {
+        success: true,
+        filePath,
+        data,
+        fileSize: data.byteLength,
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        filePath,
+        error: err?.message || 'Failed to read PDF file',
+      };
     }
-    return res;
   },
 
   pdfCreateWorkingCopy: async (payload) => {
@@ -42,12 +68,9 @@ export const tauriPdfBridge: Partial<SolsticeAPI> = {
       return await tauriPdfBridge.pdfOpenFile!(payload.sourcePath);
     }
     if (payload.data) {
-      const data = toByteArray(payload.data);
-      const saveRes = await invoke<any>('pdf_save_file', {
-        payload: {
-          fileName: payload.fileName || 'Untitled-Note.pdf',
-          data,
-        },
+      const saveRes = await savePdfBytesRaw({
+        fileName: payload.fileName || 'Untitled-Note.pdf',
+        data: payload.data,
       });
       if (saveRes.success && saveRes.filePath) {
         return await tauriPdfBridge.pdfOpenFile!(saveRes.filePath);
@@ -61,11 +84,7 @@ export const tauriPdfBridge: Partial<SolsticeAPI> = {
   },
 
   pdfExportFile: async (payload) => {
-    const data = toByteArray(payload.data);
-    return await invoke('pdf_export_file', {
-      data,
-      defaultName: payload.defaultName,
-    });
+    return await exportPdfBytesRaw(payload.data, payload.defaultName);
   },
 
   pdfPrint: async () => {
@@ -83,11 +102,16 @@ export const tauriPdfBridge: Partial<SolsticeAPI> = {
   },
 
   pdfSaveFilesToFolder: async (payload) => {
-    const files = payload.files.map((f) => ({
-      fileName: f.fileName,
-      data: toByteArray(f.data),
-    }));
-    return await invoke('pdf_save_files_to_folder', { files });
+    try {
+      const folderPath = await pickExportFolderRaw();
+      if (!folderPath) return { success: false, canceled: true };
+      for (const item of payload.files) {
+        await writeBinaryToFolderRaw(folderPath, item.fileName, item.data);
+      }
+      return { success: true, folderPath };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to save files to folder' };
+    }
   },
 
   // Offline PDF Tool Processors
@@ -98,6 +122,9 @@ export const tauriPdfBridge: Partial<SolsticeAPI> = {
   pdfPageNumbers: executePdfPageNumbers,
   pdfProtect: executePdfProtect,
   pdfUnlock: executePdfUnlock,
+  pdfCompress: executePdfCompress,
+  pdfOcr: executePdfOcr,
+  pdfRedact: executePdfRedact,
   pdfConvertImages: executePdfConvertImages,
   pdfExportImages: executePdfExportImages,
 };

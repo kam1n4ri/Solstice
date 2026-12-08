@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import {
-  CheckCircle2,
+  ArrowUpRight,
+  Check,
   Download,
-  FileText,
-  FolderCheck,
-  RotateCcw,
-  ArrowLeft,
-  Loader2,
   FolderArchive,
+  FolderOpen,
+  Loader2,
+  RotateCcw,
 } from 'lucide-react';
 import { SplitResultFile } from './PdfSplitTypes';
+import { PdfPageThumb } from '../../home/PdfPageThumb';
 
 interface PdfSplitResultViewProps {
   files: SplitResultFile[];
@@ -18,10 +18,17 @@ interface PdfSplitResultViewProps {
   onOpenDocument: (filePath: string, data: Uint8Array, fileName: string) => void;
 }
 
+function formatSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Hub-matched completion card listing generated split PDFs with batch & individual export. */
 export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
   files,
   onReset,
-  onClose,
   onOpenDocument,
 }) => {
   const [isExportingAll, setIsExportingAll] = useState(false);
@@ -29,13 +36,6 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
   const [savedFolder, setSavedFolder] = useState<string | null>(null);
   const [downloadedPaths, setDownloadedPaths] = useState<Record<number, string>>({});
   const [error, setError] = useState<string | null>(null);
-
-  const formatSize = (bytes?: number): string => {
-    if (!bytes || bytes <= 0) return '0 B';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
 
   const handleDownloadSingle = async (file: SplitResultFile, index: number) => {
     if (!window.solsticeAPI?.pdfExportFile || !file.data) return;
@@ -52,7 +52,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
         setError(res.error);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to download file.');
+      setError(err instanceof Error ? err.message : 'Failed to export file.');
     } finally {
       setDownloadingIndex(null);
     }
@@ -74,137 +74,127 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
         setError(res.error);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save all partitions to folder.');
+      setError(err instanceof Error ? err.message : 'Failed to export files to folder.');
     } finally {
       setIsExportingAll(false);
     }
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 overflow-y-auto animate-in fade-in-50 duration-200">
-      <div className="w-full max-w-2xl bg-surface-container-lowest rounded-3xl border border-outline-variant/25 p-8 shadow-sm flex flex-col items-center text-center">
-        {/* Success Icon Badge */}
-        <div className="w-16 h-16 rounded-3xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mb-4">
-          <CheckCircle2 className="w-8 h-8" />
+    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#1c1e24] p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-200">
+      <div className="w-full max-w-2xl rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] p-7 text-center">
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2">
+          <Check className="w-3.5 h-3.5 stroke-[2.25]" />
+          <span>Split into {files.length} {files.length === 1 ? 'PDF' : 'PDFs'}</span>
         </div>
 
-        <h3 className="text-xl font-bold text-on-surface tracking-tight">PDF Split Successfully!</h3>
-        <p className="text-xs text-on-surface-variant mt-1 max-w-md">
-          Generated <span className="font-semibold text-on-surface">{files.length}</span> partition documents.
-          You can download all parts to a chosen folder or save each partition individually.
+        <h3 className="text-lg font-semibold text-on-surface tracking-[-0.02em]">
+          Your split files are ready
+        </h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+          Save all files into a folder at once, or open and export individual parts below.
         </p>
 
         {error && (
-          <div className="w-full mt-4 p-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-xs text-rose-600 dark:text-rose-300 text-left">
+          <div className="mt-4 p-2.5 rounded-xl bg-rose-50/85 dark:bg-rose-950/35 text-xs text-rose-700 dark:text-rose-300">
             {error}
           </div>
         )}
 
-        {/* Download All Button */}
-        <div className="w-full mt-6">
+        <div className="mt-5">
           <button
+            type="button"
             onClick={handleDownloadAll}
             disabled={isExportingAll}
-            className="w-full py-3 px-5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/45 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 border border-rose-200/70 dark:border-rose-800/50 font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
           >
             {isExportingAll ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <FolderArchive className="w-4 h-4" />
+              <FolderArchive className="w-3.5 h-3.5" />
             )}
-            <span>Download All {files.length} Partitions to Folder</span>
+            <span>Save All {files.length} PDFs to Folder</span>
           </button>
 
           {savedFolder && (
-            <div className="mt-2.5 flex items-center justify-between p-2.5 px-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/60 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300">
-              <span className="truncate pr-2 text-[11px]">Saved all files to: {savedFolder}</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] text-xs text-slate-600 dark:text-slate-300">
+              <span className="truncate text-[11px]">Saved to {savedFolder}</span>
               <button
+                type="button"
                 onClick={() => window.solsticeAPI?.revealInFolder?.(savedFolder)}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1 flex-shrink-0 cursor-pointer"
+                className="text-xs font-medium text-on-surface hover:underline shrink-0 inline-flex items-center gap-1 cursor-pointer"
               >
-                <FolderCheck className="w-3.5 h-3.5" />
-                <span>Show in folder</span>
+                <FolderOpen className="w-3 h-3" />
+                <span>Show</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Partitions List */}
-        <div className="w-full mt-5 space-y-2 max-h-72 overflow-y-auto pr-1 text-left custom-scrollbar">
+        {/* Output Files List */}
+        <div className="mt-5 space-y-2 max-h-72 overflow-y-auto pr-1 text-left custom-scrollbar">
           {files.map((file, idx) => (
             <div
               key={`${file.fileName}-${idx}`}
-              className="flex items-center justify-between p-3 rounded-2xl bg-surface-container-low border border-outline-variant/25 group hover:bg-surface-container/60 transition-colors"
+              className="flex items-center justify-between p-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] gap-3"
             >
-              <div className="flex items-center gap-3 min-w-0 pr-3">
-                <div className="w-8 h-8 rounded-lg bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 flex items-center justify-center flex-shrink-0 text-rose-500 dark:text-rose-300">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <div className="truncate">
+              <div className="flex items-center gap-3 min-w-0">
+                <PdfPageThumb
+                  filePath={file.filePath}
+                  fileName={file.fileName}
+                  lastModified={Date.now()}
+                  variant="mini"
+                />
+                <div className="min-w-0">
                   <p className="text-xs font-semibold text-on-surface truncate" title={file.fileName}>
                     {file.fileName}
                   </p>
-                  <p className="text-[10px] text-on-surface-variant mt-0.5">
-                    {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'} • {formatSize(file.fileSize)}
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                    {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'} · {formatSize(file.fileSize)}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 flex-shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
+                  type="button"
                   onClick={() => handleDownloadSingle(file, idx)}
                   disabled={downloadingIndex === idx}
-                  className="px-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 hover:border-rose-200/70 dark:hover:border-rose-800/50 text-on-surface hover:text-rose-700 dark:hover:text-rose-300 text-xs font-medium flex items-center gap-1 transition-colors cursor-pointer"
-                  title="Download this partition"
+                  className="h-8 px-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] text-xs font-medium text-on-surface hover:bg-white inline-flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   {downloadingIndex === idx ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="w-3 h-3 animate-spin" />
                   ) : (
-                    <Download className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
+                    <Download className="w-3 h-3 text-slate-500" />
                   )}
-                  <span>{downloadedPaths[idx] ? 'Downloaded' : 'Download'}</span>
+                  <span>{downloadedPaths[idx] ? 'Saved' : 'Export'}</span>
                 </button>
 
                 {file.data && (
                   <button
-                    onClick={() => onOpenDocument(downloadedPaths[idx] || file.filePath, file.data!, file.fileName)}
-                    className="p-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30 hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
-                    title="Open in Reader"
+                    type="button"
+                    onClick={() =>
+                      onOpenDocument(downloadedPaths[idx] || file.filePath, file.data!, file.fileName)
+                    }
+                    className="h-8 px-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] text-xs font-medium text-on-surface hover:bg-white inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    <FileText className="w-3.5 h-3.5" />
+                    <span>Open</span>
+                    <ArrowUpRight className="w-3 h-3 text-slate-500" />
                   </button>
                 )}
-
-                <button
-                  onClick={() => window.solsticeAPI?.revealInFolder?.(downloadedPaths[idx] || file.filePath)}
-                  className="p-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/30 hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
-                  title="Reveal in folder"
-                >
-                  <FolderCheck className="w-3.5 h-3.5" />
-                </button>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Bottom Actions */}
-        <div className="w-full mt-6 pt-4 border-t border-outline-variant/15 flex items-center justify-between">
-          <button
-            onClick={onClose}
-            className="text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Tools</span>
-          </button>
-
-          <button
-            onClick={onReset}
-            className="text-xs font-semibold text-on-surface hover:text-rose-600 dark:hover:text-rose-400 transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Split Another PDF</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-5 text-xs font-medium text-slate-400 hover:text-on-surface inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>Split another PDF</span>
+        </button>
       </div>
     </div>
   );

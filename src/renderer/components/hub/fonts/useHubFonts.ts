@@ -6,8 +6,10 @@ const loadedHubFontKeys = new Set<string>();
 export function useHubFonts() {
   const [installedFonts, setInstalledFonts] = useState<InstalledFont[]>([]);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [justInstalledId, setJustInstalledId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadFontFaces = useCallback(async (fonts: InstalledFont[]) => {
     const currentFontNames = new Set(fonts.map((f) => f.name.toLowerCase()));
@@ -82,8 +84,20 @@ export function useHubFonts() {
         clearTimeout(feedbackTimerRef.current);
         feedbackTimerRef.current = null;
       }
+      if (settleTimerRef.current) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
     };
   }, [refreshInstalledFonts, loadFontFaces]);
+
+  const dismissFeedback = useCallback(() => {
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    setFeedback(null);
+  }, []);
 
   const showFeedback = useCallback((message: string, type: 'success' | 'error') => {
     if (feedbackTimerRef.current) {
@@ -96,18 +110,30 @@ export function useHubFonts() {
     }, 3500);
   }, []);
 
-  const handleDownload = async (name: string, category: string) => {
+  const handleDownload = useCallback(async (name: string, category: string) => {
     if (!window.solsticeAPI?.downloadGoogleFont) {
       showFeedback('Font downloading requires desktop mode.', 'error');
       return;
     }
 
+    const startedAt = Date.now();
     try {
       setDownloadingId(name);
       const res = await window.solsticeAPI.downloadGoogleFont({ name, category });
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 700) {
+        await new Promise((resolve) => setTimeout(resolve, 700 - elapsed));
+      }
+
       if (res.success && res.font) {
-        showFeedback(`"${name}" successfully installed across the suite!`, 'success');
+        setJustInstalledId(name);
         await refreshInstalledFonts();
+        showFeedback(`"${name}" added to your suite fonts.`, 'success');
+        if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = setTimeout(() => {
+          setJustInstalledId((curr) => (curr === name ? null : curr));
+          settleTimerRef.current = null;
+        }, 550);
       } else {
         showFeedback(res.error || `Failed to download "${name}".`, 'error');
       }
@@ -116,9 +142,9 @@ export function useHubFonts() {
     } finally {
       setDownloadingId(null);
     }
-  };
+  }, [refreshInstalledFonts, showFeedback]);
 
-  const handleImportLocal = async () => {
+  const handleImportLocal = useCallback(async () => {
     if (!window.solsticeAPI?.importLocalFont) {
       showFeedback('Local font import requires desktop mode.', 'error');
       return;
@@ -135,9 +161,9 @@ export function useHubFonts() {
     } catch (err: any) {
       showFeedback(err.message || 'Import failed.', 'error');
     }
-  };
+  }, [refreshInstalledFonts, showFeedback]);
 
-  const handleDelete = async (fontId: string) => {
+  const handleDelete = useCallback(async (fontId: string) => {
     if (!window.solsticeAPI?.deleteInstalledFont) return;
     try {
       const res = await window.solsticeAPI.deleteInstalledFont(fontId);
@@ -150,12 +176,14 @@ export function useHubFonts() {
     } catch (err: any) {
       showFeedback(err.message || 'Deletion failed.', 'error');
     }
-  };
+  }, [refreshInstalledFonts, showFeedback]);
 
   return {
     installedFonts,
     downloadingId,
+    justInstalledId,
     feedback,
+    dismissFeedback,
     handleDownload,
     handleImportLocal,
     handleDelete,

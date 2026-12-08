@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Download, FolderCheck, RotateCcw, ArrowLeft, Loader2 } from 'lucide-react';
+import { Check, Download, FolderOpen, Loader2, RotateCcw } from 'lucide-react';
 import { RenderedPageImage } from './PdfConvertTypes';
 
 interface PdfToImagesResultViewProps {
@@ -12,6 +12,7 @@ interface PdfToImagesResultViewProps {
   onClose: () => void;
 }
 
+/** Hub-matched rendered-images gallery view with batch folder save and individual export. */
 export const PdfToImagesResultView: React.FC<PdfToImagesResultViewProps> = ({
   images,
   isProcessing,
@@ -19,77 +20,85 @@ export const PdfToImagesResultView: React.FC<PdfToImagesResultViewProps> = ({
   onSaveAll,
   onDownloadSingle,
   onReset,
-  onClose,
 }) => {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 overflow-y-auto animate-in fade-in-50 duration-200">
-      <div className="w-full max-w-3xl bg-surface-container-lowest rounded-3xl border border-outline-variant/25 p-8 shadow-sm flex flex-col items-center text-center">
-        <div className="w-16 h-16 rounded-3xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mb-4">
-          <CheckCircle2 className="w-8 h-8" />
+    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#1c1e24] p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-200">
+      <div className="w-full max-w-3xl rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] p-7 text-center">
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2">
+          <Check className="w-3.5 h-3.5 stroke-[2.25]" />
+          <span>{images.length} {images.length === 1 ? 'image' : 'images'} ready</span>
         </div>
-        <h3 className="text-xl font-bold text-on-surface tracking-tight">PDF Pages Rendered as Images!</h3>
-        <p className="text-xs text-on-surface-variant mt-1">
-          Successfully generated <span className="font-semibold text-on-surface">{images.length}</span> high-resolution images.
+
+        <h3 className="text-lg font-semibold text-on-surface tracking-[-0.02em]">
+          Pages exported as images
+        </h3>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+          Save every image into a folder or export individual pages below.
         </p>
 
-        {/* Download All Button */}
-        <div className="w-full max-w-md mt-6">
+        <div className="max-w-md mx-auto mt-5">
           <button
+            type="button"
             onClick={onSaveAll}
             disabled={isProcessing}
-            className="w-full py-3 px-5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/45 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 border border-rose-200/70 dark:border-rose-800/50 font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
           >
-            {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
             <span>Save All {images.length} Images to Folder</span>
           </button>
 
           {savedFolder && (
-            <div className="mt-2.5 flex items-center justify-between p-2.5 px-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/60 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300">
-              <span className="truncate pr-2 text-[11px]">Saved to {savedFolder}</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] text-xs text-slate-600 dark:text-slate-300">
+              <span className="truncate text-[11px]">Saved to {savedFolder}</span>
               <button
+                type="button"
                 onClick={() => window.solsticeAPI?.revealInFolder?.(savedFolder)}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline flex items-center gap-1 flex-shrink-0 cursor-pointer"
+                className="text-xs font-medium text-on-surface hover:underline shrink-0 inline-flex items-center gap-1 cursor-pointer"
               >
-                <FolderCheck className="w-3.5 h-3.5" />
-                <span>Show folder</span>
+                <FolderOpen className="w-3 h-3" />
+                <span>Show</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Rendered Images Grid */}
-        <div className="w-full mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-h-72 overflow-y-auto p-2 border rounded-2xl border-outline-variant/20 bg-surface-container-low/60 custom-scrollbar">
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-72 overflow-y-auto p-3 rounded-2xl bg-[#f6f8fb] dark:bg-[#1c1e24] custom-scrollbar">
           {images.map((img) => (
-            <div key={img.pageNumber} className="flex flex-col items-center bg-surface-container-lowest p-2 rounded-xl border border-outline-variant/25 group">
-              <div className="w-full h-32 rounded-lg bg-surface-container overflow-hidden flex items-center justify-center mb-1.5">
-                <img src={img.dataUrl} alt={img.fileName} className="max-w-full max-h-full object-contain" />
+            <div
+              key={img.pageNumber}
+              className="flex flex-col items-center bg-surface-container-lowest dark:bg-[#242730] p-2 rounded-xl border border-slate-900/[0.06] dark:border-white/[0.07]"
+            >
+              <div className="w-full h-28 rounded-lg bg-[#f6f8fb] dark:bg-white/[0.04] overflow-hidden flex items-center justify-center mb-2">
+                <img
+                  src={img.thumbUrl || img.dataUrl}
+                  alt={img.fileName}
+                  decoding="async"
+                  className="max-w-full max-h-full object-contain"
+                />
               </div>
-              <span className="text-[10px] font-mono font-medium text-on-surface-variant truncate w-full text-center">{img.fileName}</span>
+              <span className="text-[10.5px] font-mono text-slate-500 truncate w-full text-center mb-1.5">
+                {img.fileName}
+              </span>
               <button
+                type="button"
                 onClick={() => onDownloadSingle(img)}
-                className="mt-1.5 w-full py-1 rounded-lg border border-outline-variant/25 hover:bg-surface-container text-[10px] font-semibold text-on-surface flex items-center justify-center gap-1 cursor-pointer"
+                className="w-full h-7 rounded-lg bg-[#f6f8fb] dark:bg-[#2b2f3a] hover:bg-slate-900/[0.06] text-[11px] font-medium text-on-surface inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
-                <Download className="w-3 h-3 text-rose-500 dark:text-rose-400" />
+                <Download className="w-3 h-3 text-slate-500" />
                 <span>Save</span>
               </button>
             </div>
           ))}
         </div>
 
-        {/* Bottom Actions */}
-        <div className="w-full mt-6 pt-4 border-t border-outline-variant/15 flex items-center justify-between">
-          <button onClick={onClose} className="text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 cursor-pointer">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Tools</span>
-          </button>
-          <button
-            onClick={onReset}
-            className="text-xs font-semibold text-on-surface hover:text-rose-600 dark:hover:text-rose-400 transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Convert Another PDF</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-5 text-xs font-medium text-slate-400 hover:text-on-surface inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+        >
+          <RotateCcw className="w-3 h-3" />
+          <span>Convert another PDF</span>
+        </button>
       </div>
     </div>
   );

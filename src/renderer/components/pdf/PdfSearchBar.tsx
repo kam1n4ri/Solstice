@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, ChevronUp, ChevronDown, X, CaseSensitive } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PDFDocumentProxy } from './pdfjsSetup';
 import { PdfSearchHighlightState } from './pdfSearchHighlight';
 
@@ -153,76 +154,84 @@ export const PdfSearchBar: React.FC<PdfSearchBarProps> = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="no-print absolute top-4 right-6 z-30 flex items-center gap-1.5 p-1.5 rounded-2xl bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-[0_8px_30px_rgba(0,0,0,0.12)] text-xs font-sans animate-in fade-in slide-in-from-top-2 duration-150 select-none">
-      <div className="flex items-center gap-1.5 pl-2.5 pr-1.5">
-        <Search className="w-3.5 h-3.5 text-on-surface-variant" />
-        <input
-          ref={inputRef}
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Find in document..."
-          className="w-40 sm:w-52 py-1 text-xs text-on-surface placeholder:text-on-surface-variant/60 bg-transparent focus:outline-none font-medium"
-        />
-      </div>
-
-      {/* Match Count Indicator */}
-      <div className="text-[11px] font-mono font-medium text-on-surface-variant px-1.5 min-w-[50px] text-center">
-        {isSearching
-          ? '...'
-          : query
-          ? matches.length > 0
-            ? `${currentIndex + 1}/${matches.length}`
-            : '0/0'
-          : ''}
-      </div>
-
-      {/* Case Sensitive Switch */}
-      <button
-        onClick={() => setCaseSensitive(!caseSensitive)}
-        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-          caseSensitive
-            ? 'bg-rose-50/90 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/50 font-bold'
-            : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
-        }`}
-        title="Match Case"
-      >
-        <CaseSensitive className="w-3.5 h-3.5" />
-      </button>
-
-      {/* Previous / Next Match Buttons */}
-      <div className="flex items-center gap-0.5 border-l border-outline-variant/25 pl-1">
-        <button
-          disabled={matches.length === 0}
-          onClick={handlePrev}
-          className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
-          title="Previous Match (Shift+Enter)"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -8, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.96 }}
+          transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+          className="no-print absolute top-16 right-5 z-30 flex items-center gap-1 p-1.5 rounded-2xl bg-white dark:bg-[#242730] border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] text-xs font-sans select-none"
         >
-          <ChevronUp className="w-3.5 h-3.5" />
-        </button>
+          <div className="flex items-center gap-2 pl-2.5 pr-1">
+            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Find in document..."
+              className="w-40 sm:w-52 py-1 text-xs text-on-surface placeholder:text-slate-400 bg-transparent focus:outline-none font-medium"
+            />
+          </div>
 
-        <button
-          disabled={matches.length === 0}
-          onClick={handleNext}
-          className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
-          title="Next Match (Enter)"
-        >
-          <ChevronDown className="w-3.5 h-3.5" />
-        </button>
-      </div>
+          <div className="text-[11px] font-mono font-medium text-slate-400 px-1.5 min-w-[46px] text-center">
+            {isSearching
+              ? '...'
+              : query
+              ? matches.length > 0
+                ? `${currentIndex + 1}/${matches.length}`
+                : '0/0'
+              : ''}
+          </div>
 
-      {/* Close Search */}
-      <button
-        onClick={onClose}
-        className="p-1.5 rounded-lg hover:bg-surface-container/70 text-on-surface-variant hover:text-on-surface transition-colors ml-0.5 cursor-pointer"
-        title="Close (Esc)"
-      >
-        <X className="w-3.5 h-3.5" />
-      </button>
-    </div>
+          <button
+            type="button"
+            onClick={() => setCaseSensitive(!caseSensitive)}
+            className={`w-7 h-7 rounded-xl flex items-center justify-center transition-colors cursor-pointer active:scale-[0.94] ${
+              caseSensitive
+                ? 'bg-slate-900/[0.09] text-[#141416] dark:bg-white/[0.15] dark:text-white font-semibold'
+                : 'text-slate-500 hover:text-on-surface hover:bg-[#f6f8fb] dark:hover:bg-white/[0.07]'
+            }`}
+            title="Match Case"
+          >
+            <CaseSensitive className="w-3.5 h-3.5" />
+          </button>
+
+          <div className="h-4 w-px bg-slate-900/[0.07] dark:bg-white/[0.08] mx-0.5" />
+
+          <button
+            type="button"
+            disabled={matches.length === 0}
+            onClick={handlePrev}
+            className="w-7 h-7 rounded-xl flex items-center justify-center text-slate-500 hover:text-on-surface hover:bg-[#f6f8fb] dark:hover:bg-white/[0.07] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer active:scale-[0.94]"
+            title="Previous Match (Shift+Enter)"
+          >
+            <ChevronUp className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            disabled={matches.length === 0}
+            onClick={handleNext}
+            className="w-7 h-7 rounded-xl flex items-center justify-center text-slate-500 hover:text-on-surface hover:bg-[#f6f8fb] dark:hover:bg-white/[0.07] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer active:scale-[0.94]"
+            title="Next Match (Enter)"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-7 h-7 rounded-xl flex items-center justify-center hover:bg-[#f6f8fb] dark:hover:bg-white/[0.07] text-slate-400 hover:text-on-surface transition-colors cursor-pointer active:scale-[0.94]"
+            title="Close (Esc)"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

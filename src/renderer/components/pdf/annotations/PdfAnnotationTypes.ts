@@ -1,4 +1,4 @@
-export type AnnotationTool = 'select' | 'highlight' | 'pen' | 'eraser';
+export type AnnotationTool = 'select' | 'highlight' | 'text' | 'pen' | 'eraser';
 
 export interface PdfPathAnnotation {
   id: string;
@@ -22,30 +22,46 @@ export interface PdfHighlightAnnotation {
   color: string;
 }
 
+export interface PdfTextAnnotation {
+  id: string;
+  type: 'text';
+  pageNumber: number;
+  xRatio: number;
+  yRatio: number;
+  widthRatio?: number;
+  text: string;
+  fontSize: number;
+  color: string;
+}
+
 export type PdfAnnotation =
   | PdfPathAnnotation
-  | PdfHighlightAnnotation;
+  | PdfHighlightAnnotation
+  | PdfTextAnnotation;
 
 export const HIGHLIGHT_COLORS = [
-  { id: 'amber', name: 'Pale Amber', color: 'rgba(254, 240, 138, 0.55)', hex: '#fef08a', solid: '#d97706' },
-  { id: 'emerald', name: 'Pale Emerald', color: 'rgba(167, 243, 208, 0.55)', hex: '#a7f3d0', solid: '#059669' },
-  { id: 'sky', name: 'Pale Sky', color: 'rgba(186, 230, 253, 0.55)', hex: '#bae6fd', solid: '#0284c7' },
-  { id: 'rose', name: 'Pale Rose', color: 'rgba(254, 205, 211, 0.55)', hex: '#fecdd3', solid: '#e11d48' },
-  { id: 'violet', name: 'Pale Violet', color: 'rgba(233, 213, 255, 0.55)', hex: '#e9d5ff', solid: '#9333ea' },
+  { id: 'amber', name: 'Amber', color: 'rgba(254, 240, 138, 0.55)', hex: '#fef08a', solid: '#d97706' },
+  { id: 'emerald', name: 'Emerald', color: 'rgba(167, 243, 208, 0.55)', hex: '#a7f3d0', solid: '#059669' },
+  { id: 'sky', name: 'Sky', color: 'rgba(186, 230, 253, 0.55)', hex: '#bae6fd', solid: '#0284c7' },
+  { id: 'rose', name: 'Rose', color: 'rgba(254, 205, 211, 0.55)', hex: '#fecdd3', solid: '#e11d48' },
+  { id: 'violet', name: 'Violet', color: 'rgba(233, 213, 255, 0.55)', hex: '#e9d5ff', solid: '#9333ea' },
 ];
 
 export const PEN_COLORS = [
-  { id: 'slate', name: 'Charcoal', hex: '#334155' },
+  { id: 'ink', name: 'Ink', hex: '#141416' },
+  { id: 'slate', name: 'Slate', hex: '#334155' },
   { id: 'rose', name: 'Rose', hex: '#e11d48' },
   { id: 'indigo', name: 'Indigo', hex: '#4f46e5' },
-  { id: 'sky', name: 'Sky Blue', hex: '#0284c7' },
-  { id: 'emerald', name: 'Emerald', hex: '#059669' },
+  { id: 'sky', name: 'Sky', hex: '#0284c7' },
   { id: 'amber', name: 'Amber', hex: '#d97706' },
 ];
 
 export const PEN_STROKE_WIDTHS = [
   { width: 1.5, label: 'Fine' },
-  { width: 3, label: 'Medium' },
-  { width: 5, label: 'Bold' },
-  { width: 8, label: 'Thick' },
+  { width: 2.5, label: 'Medium' },
+  { width: 4.5, label: 'Bold' },
+  { width: 7, label: 'Heavy' },
 ];
+
+export const TEXT_FONT_SIZES = [11, 14, 18, 24];
+export const TEXT_SIZE_STEPS = [10, 11, 12, 14, 16, 18, 20, 24, 28, 32];

@@ -1,31 +1,25 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { RefreshCw, FolderArchive, FolderOpen, AlertCircle, X, ArrowUpRight } from 'lucide-react';
+import { RefreshCw, FolderOpen, AlertCircle, X } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { cn } from '@/lib/utils';
-import { HubFileCard } from './HubFileCard';
 import { FileSortId, HubFilesToolbar, ToolFilterId } from './HubFilesToolbar';
 import { HubDeleteConfirmModal } from './HubDeleteConfirmModal';
+import { HubWorkspaceFolders } from './HubWorkspaceFolders';
+import { HubFilesEmptyState } from './HubFilesEmptyState';
+import { HubFilesCollection } from './HubFilesCollection';
 
 interface HubFilesViewProps {
   onLaunchTool: (toolId: ToolId, filePath?: string) => void;
 }
 
-const TOOL_EMPTY_COPY: Record<
-  Exclude<ToolFilterId, 'all'>,
-  { title: string; cta: string }
-> = {
-  docs: { title: 'No documents saved yet', cta: 'Open Docs' },
-  pdf: { title: 'No PDFs saved yet', cta: 'Open PDF Studio' },
-  whiteboard: { title: 'No whiteboards saved yet', cta: 'Open Whiteboard' },
-  photo: { title: 'No photos saved yet', cta: 'Open Photo Studio' },
-};
+const VISIBLE_BATCH = 24;
 
 export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
   const [files, setFiles] = useState<RecentFileRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedToolFilter, setSelectedToolFilter] = useState<ToolFilterId>('all');
   const [sortBy, setSortBy] = useState<FileSortId>('recent');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_BATCH);
   const [isLoading, setIsLoading] = useState(false);
   const [isSpinning, setIsSpinning] = useState(false);
   const spinTimerRef = useRef<number | null>(null);
@@ -61,6 +55,10 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
       if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
     };
   }, [loadFiles]);
+
+  useEffect(() => {
+    setVisibleCount(VISIBLE_BATCH);
+  }, [selectedToolFilter, searchQuery, sortBy]);
 
   const handleOpen = (tool: ToolId, filePath: string) => {
     onLaunchTool(tool, filePath);
@@ -100,27 +98,6 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
     }
   };
 
-  const countsByTool = useMemo(() => {
-    const counts: Record<ToolFilterId, number> = {
-      all: files.length,
-      docs: 0,
-      pdf: 0,
-      whiteboard: 0,
-      photo: 0,
-    };
-    for (const file of files) {
-      if (
-        file.tool === 'docs' ||
-        file.tool === 'pdf' ||
-        file.tool === 'whiteboard' ||
-        file.tool === 'photo'
-      ) {
-        counts[file.tool] += 1;
-      }
-    }
-    return counts;
-  }, [files]);
-
   const filteredFiles = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     const list = files.filter((f) => {
@@ -139,52 +116,60 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
     });
   }, [files, selectedToolFilter, searchQuery, sortBy]);
 
+  const softButtonCls =
+    'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer';
+
+  const visibleFiles = filteredFiles.slice(0, visibleCount);
+  const remainingCount = filteredFiles.length - visibleFiles.length;
   const hasSearch = searchQuery.trim().length > 0;
-  const isFilteredCategory = selectedToolFilter !== 'all';
 
   return (
     <div className="flex flex-col w-full px-8 pt-6 pb-12 max-w-5xl mx-auto">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
-            Files &amp; Workspaces
-          </h1>
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-200/55 dark:bg-white/[0.06] border border-slate-900/[0.05] dark:border-white/[0.08]">
-            {files.length} {files.length === 1 ? 'file' : 'files'}
-          </span>
-        </div>
+        <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
+          Files &amp; Workspaces
+        </h1>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleOpenWorkspaceFolder}
-            className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-medium rounded-xl bg-white dark:bg-[#191d29] text-on-surface-variant hover:text-on-surface border border-slate-900/[0.06] dark:border-white/[0.09] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_6px_16px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] hover:border-slate-900/[0.12] active:scale-[0.97] transition-all cursor-pointer outline-none"
+            className={softButtonCls}
           >
-            <FolderOpen className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+            <FolderOpen className="h-3.5 w-3.5 shrink-0" />
             <span>Open Folder</span>
           </button>
 
           <button
             type="button"
             onClick={handleRefreshClick}
-            className="h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-medium rounded-xl bg-white dark:bg-[#191d29] text-on-surface-variant hover:text-on-surface border border-slate-900/[0.06] dark:border-white/[0.09] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_6px_16px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] hover:border-slate-900/[0.12] active:scale-[0.97] transition-all cursor-pointer outline-none"
+            className={softButtonCls}
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 text-slate-400 dark:text-slate-500', (isLoading || isSpinning) && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5 shrink-0', (isLoading || isSpinning) && 'animate-spin')} />
             <span>Refresh</span>
           </button>
         </div>
       </header>
 
+      {!hasSearch && (
+        <HubWorkspaceFolders
+          files={files}
+          selectedFilter={selectedToolFilter}
+          onOpenFile={handleOpen}
+          onLaunchTool={(tool) => onLaunchTool(tool)}
+          onFilterTool={setSelectedToolFilter}
+          onOpenFolder={handleOpenWorkspaceFolder}
+        />
+      )}
+
       <HubFilesToolbar
         selectedToolFilter={selectedToolFilter}
         onSelectToolFilter={setSelectedToolFilter}
-        countsByTool={countsByTool}
+        filteredCount={filteredFiles.length}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         sortBy={sortBy}
         onSortChange={setSortBy}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
       />
 
       {errorMessage && (
@@ -203,68 +188,38 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
         </div>
       )}
 
-      {filteredFiles.length > 0 ? (
-        <div
-          key={viewMode}
-          className={
-            viewMode === 'list'
-              ? 'rounded-2xl bg-white dark:bg-[#191d29] border border-slate-900/[0.055] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_22px_-8px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.34)] divide-y divide-slate-900/[0.045] dark:divide-white/[0.07] animate-in fade-in duration-150'
-              : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in duration-150'
-          }
-        >
-          {filteredFiles.map((file) => (
-            <HubFileCard
-              key={file.filePath}
-              file={file}
-              viewMode={viewMode}
-              onOpen={handleOpen}
-              onReveal={handleReveal}
-              onDelete={handleRequestDelete}
-            />
-          ))}
-        </div>
+      {visibleFiles.length > 0 ? (
+        <>
+          <HubFilesCollection
+            files={visibleFiles}
+            sortBy={sortBy}
+            onOpen={handleOpen}
+            onReveal={handleReveal}
+            onDelete={handleRequestDelete}
+          />
+
+          {remainingCount > 0 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + VISIBLE_BATCH)}
+                className={cn(softButtonCls, 'px-5')}
+              >
+                Show more ({remainingCount} remaining)
+              </button>
+            </div>
+          )}
+        </>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 px-6 text-center rounded-2xl bg-white dark:bg-[#191d29] border border-slate-900/[0.055] dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_22px_-8px_rgba(15,23,42,0.06)]">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/90 dark:from-white/[0.08] dark:to-white/[0.03] border border-slate-900/[0.06] dark:border-white/[0.1] text-slate-500 flex items-center justify-center mb-3.5">
-            <FolderArchive className="w-5 h-5" />
-          </div>
-          <h3 className="text-sm font-semibold text-on-surface">
-            {hasSearch
-              ? 'No matching files'
-              : isFilteredCategory
-                ? TOOL_EMPTY_COPY[selectedToolFilter].title
-                : 'No saved files yet'}
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
-            {hasSearch
-              ? 'Try another search term or clear your filter to see all saved files.'
-              : 'Create or open a file in any Solstice app and your working copy will appear here.'}
-          </p>
-          <div className="mt-5 flex items-center gap-2">
-            {(hasSearch || isFilteredCategory) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedToolFilter('all');
-                }}
-                className="h-9 px-3.5 rounded-xl text-xs font-medium bg-slate-100/85 dark:bg-white/[0.07] hover:bg-slate-200/70 text-on-surface-variant hover:text-on-surface transition-all cursor-pointer"
-              >
-                Show all files
-              </button>
-            )}
-            {!hasSearch && isFilteredCategory && (
-              <button
-                type="button"
-                onClick={() => onLaunchTool(selectedToolFilter)}
-                className="h-9 inline-flex items-center gap-1.5 px-4 rounded-xl text-xs font-medium bg-white dark:bg-[#1e2331] text-on-surface border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:border-slate-900/[0.14] active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <span>{TOOL_EMPTY_COPY[selectedToolFilter].cta}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-              </button>
-            )}
-          </div>
-        </div>
+        <HubFilesEmptyState
+          hasSearch={hasSearch}
+          selectedToolFilter={selectedToolFilter}
+          onResetFilters={() => {
+            setSearchQuery('');
+            setSelectedToolFilter('all');
+          }}
+          onLaunchTool={(tool) => onLaunchTool(tool)}
+        />
       )}
 
       <HubDeleteConfirmModal

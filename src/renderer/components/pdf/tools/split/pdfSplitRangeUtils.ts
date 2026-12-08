@@ -1,181 +1,136 @@
-import { SplitPartition, SplitResultFile } from './PdfSplitTypes';
+import { SplitGroup, SplitResultFile } from './PdfSplitTypes';
 
-export function reindexPartitions(parts: SplitPartition[]): SplitPartition[] {
-  return parts.map((part, idx) => ({
-    ...part,
-    name: `Partition ${idx + 1}`,
-    colorIndex: idx,
-  }));
+/** Converts sorted cut page numbers (e.g. [4, 8]) into sequential output groups. */
+export function buildGroupsFromCuts(cuts: number[], totalPages: number): SplitGroup[] {
+  if (totalPages <= 0) return [];
+  const cleanCuts = Array.from(
+    new Set(cuts.filter((c) => Number.isInteger(c) && c >= 1 && c < totalPages))
+  ).sort((a, b) => a - b);
+
+  const groups: SplitGroup[] = [];
+  let start = 1;
+  cleanCuts.forEach((cutAfter, idx) => {
+    groups.push({
+      index: idx + 1,
+      fromPage: start,
+      toPage: cutAfter,
+      label: start === cutAfter ? `p. ${start}` : `pp. ${start}–${cutAfter}`,
+    });
+    start = cutAfter + 1;
+  });
+
+  groups.push({
+    index: groups.length + 1,
+    fromPage: start,
+    toPage: totalPages,
+    label: start === totalPages ? `p. ${start}` : `pp. ${start}–${totalPages}`,
+  });
+
+  return groups;
 }
 
-export function syncTypedRanges(parts: SplitPartition[]): string {
-  return parts
-    .map((p) => (p.fromPage === p.toPage ? `${p.fromPage}` : `${p.fromPage}-${p.toPage}`))
+export function formatGroupsAsRanges(groups: SplitGroup[]): string {
+  return groups
+    .map((g) => (g.fromPage === g.toPage ? `${g.fromPage}` : `${g.fromPage}-${g.toPage}`))
     .join(', ');
 }
 
-export function parseTypedRanges(raw: string, totalPages: number): SplitPartition[] {
-  const tokens = raw.split(',').map((s) => s.trim()).filter(Boolean);
-  if (tokens.length === 0) return [];
+export function parseCustomRangeText(raw: string, totalPages: number): SplitGroup[] {
+  if (totalPages <= 0) return [];
+  const tokens = raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const groups: SplitGroup[] = [];
 
-  const newParts: SplitPartition[] = [];
-  tokens.forEach((token, idx) => {
+  for (const token of tokens) {
     if (token.includes('-')) {
-      const [startStr, endStr] = token.split('-');
-      const from = Math.max(1, Math.min(totalPages || 1, parseInt(startStr, 10) || 1));
-      const to = Math.max(from, Math.min(totalPages || 1, parseInt(endStr, 10) || from));
-      newParts.push({
-        id: `p-${idx + 1}`,
-        name: `Partition ${idx + 1}`,
-        fromPage: from,
-        toPage: to,
-        colorIndex: idx,
-      });
+      const [a, b] = token.split('-').map((v) => parseInt(v.trim(), 10));
+      if (!isNaN(a) && !isNaN(b)) {
+        const fromPage = Math.max(1, Math.min(totalPages, Math.min(a, b)));
+        const toPage = Math.max(1, Math.min(totalPages, Math.max(a, b)));
+        groups.push({
+          index: groups.length + 1,
+          fromPage,
+          toPage,
+          label: fromPage === toPage ? `p. ${fromPage}` : `pp. ${fromPage}–${toPage}`,
+        });
+      }
     } else {
-      const p = Math.max(1, Math.min(totalPages || 1, parseInt(token, 10) || 1));
-      newParts.push({
-        id: `p-${idx + 1}`,
-        name: `Partition ${idx + 1}`,
-        fromPage: p,
-        toPage: p,
-        colorIndex: idx,
-      });
+      const p = parseInt(token, 10);
+      if (!isNaN(p) && p >= 1 && p <= totalPages) {
+        groups.push({
+          index: groups.length + 1,
+          fromPage: p,
+          toPage: p,
+          label: `p. ${p}`,
+        });
+      }
     }
+  }
+  return groups;
+}
+
+/** Collapses a Set of selected 1-based page numbers into compact range text (e.g. "1-3, 5"). */
+export function selectedSetToRangeText(selected: Set<number>): string {
+  const sorted = Array.from(selected).sort((a, b) => a - b);
+  if (sorted.length === 0) return '';
+
+  const tokens: string[] = [];
+  let start = sorted[0];
+  let end = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === end + 1) {
+      end = sorted[i];
+    } else {
+      tokens.push(start === end ? `${start}` : `${start}-${end}`);
+      start = sorted[i];
+      end = sorted[i];
+    }
+  }
+  tokens.push(start === end ? `${start}` : `${start}-${end}`);
+  return tokens.join(', ');
+}
+
+export function expandGroupsToPageSet(groups: SplitGroup[]): Set<number> {
+  const out = new Set<number>();
+  groups.forEach((g) => {
+    for (let p = g.fromPage; p <= g.toPage; p++) out.add(p);
   });
-
-  return reindexPartitions(newParts);
+  return out;
 }
 
-export function splitAtPage(
-  partitions: SplitPartition[],
-  cutAfterPage: number,
-  totalPages: number
-): SplitPartition[] {
-  if (cutAfterPage < 1 || cutAfterPage >= totalPages) return partitions;
-
-  const targetIdx = partitions.findIndex(
-    (p) => cutAfterPage >= p.fromPage && cutAfterPage < p.toPage
-  );
-
-  if (targetIdx === -1) {
-    // If not strictly inside an existing partition, check if cut point is between partitions
-    return partitions;
+export function buildIntervalCuts(interval: number, totalPages: number): number[] {
+  const step = Math.max(1, interval);
+  const cuts: number[] = [];
+  for (let p = step; p < totalPages; p += step) {
+    cuts.push(p);
   }
-
-  const target = partitions[targetIdx];
-  const firstPart: SplitPartition = {
-    ...target,
-    toPage: cutAfterPage,
-  };
-
-  const secondPart: SplitPartition = {
-    id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    name: 'New Partition',
-    fromPage: cutAfterPage + 1,
-    toPage: target.toPage,
-    colorIndex: targetIdx + 1,
-  };
-
-  const nextParts = [
-    ...partitions.slice(0, targetIdx),
-    firstPart,
-    secondPart,
-    ...partitions.slice(targetIdx + 1),
-  ];
-
-  return reindexPartitions(nextParts);
-}
-
-export function mergePartitionWithPrevious(
-  partitions: SplitPartition[],
-  partitionId: string
-): SplitPartition[] {
-  const targetIdx = partitions.findIndex((p) => p.id === partitionId);
-  if (targetIdx <= 0) return partitions;
-
-  const prev = partitions[targetIdx - 1];
-  const curr = partitions[targetIdx];
-
-  const merged: SplitPartition = {
-    ...prev,
-    toPage: Math.max(prev.toPage, curr.toPage),
-  };
-
-  const nextParts = [
-    ...partitions.slice(0, targetIdx - 1),
-    merged,
-    ...partitions.slice(targetIdx + 1),
-  ];
-
-  return reindexPartitions(nextParts);
-}
-
-export function createHalfSplit(totalPages: number): SplitPartition[] {
-  if (totalPages <= 1) {
-    return [{ id: 'p-1', name: 'Partition 1', fromPage: 1, toPage: 1, colorIndex: 0 }];
-  }
-  const mid = Math.ceil(totalPages / 2);
-  const p1: SplitPartition = { id: 'p-1', name: 'Partition 1', fromPage: 1, toPage: mid, colorIndex: 0 };
-  const p2: SplitPartition = { id: 'p-2', name: 'Partition 2', fromPage: mid + 1, toPage: totalPages, colorIndex: 1 };
-  return [p1, p2];
-}
-
-export function createSinglePartition(totalPages: number): SplitPartition[] {
-  return [
-    {
-      id: 'p-1',
-      name: 'Partition 1',
-      fromPage: 1,
-      toPage: Math.max(1, totalPages),
-      colorIndex: 0,
-    },
-  ];
-}
-
-export function createIntervalPartitions(interval: number, totalPages: number): SplitPartition[] {
-  const step = Math.max(1, Math.min(totalPages, interval));
-  const result: SplitPartition[] = [];
-  let start = 1;
-  let idx = 0;
-
-  while (start <= totalPages) {
-    const end = Math.min(totalPages, start + step - 1);
-    result.push({
-      id: `p-${idx + 1}`,
-      name: `Partition ${idx + 1}`,
-      fromPage: start,
-      toPage: end,
-      colorIndex: idx,
-    });
-    start = end + 1;
-    idx++;
-  }
-
-  return reindexPartitions(result);
+  return cuts;
 }
 
 export async function executeSplitApi(options: {
   filePath: string | null;
   fileData: Uint8Array | null;
   mode: 'ranges' | 'extract-all';
-  typedRanges: string;
+  ranges: string;
   fileName: string;
 }): Promise<{ results?: SplitResultFile[]; error?: string; canceled?: boolean }> {
   if (!window.solsticeAPI?.pdfSplit) {
     return { error: 'PDF split API is not available.' };
   }
-  const { filePath, fileData, mode, typedRanges, fileName } = options;
+  const { filePath, fileData, mode, ranges, fileName } = options;
   const res = await window.solsticeAPI.pdfSplit({
     filePath: filePath || undefined,
     fileData: !filePath && fileData ? Array.from(fileData) : undefined,
     mode,
-    ranges: mode === 'ranges' ? typedRanges : undefined,
+    ranges: mode === 'ranges' ? ranges : undefined,
     baseName: fileName.replace(/\.pdf$/i, ''),
   });
 
   if (res.success && res.outputFiles) {
     return {
-      results: res.outputFiles.map((f: any) => ({
+      results: res.outputFiles.map((f) => ({
         filePath: f.filePath,
         fileName: f.fileName,
         pageCount: f.pageCount,
@@ -184,7 +139,8 @@ export async function executeSplitApi(options: {
       })),
     };
   }
-
-  return { error: res.error, canceled: res.canceled };
+  if (!res.canceled && res.error) {
+    return { error: res.error };
+  }
+  return { canceled: true };
 }
-

@@ -4,39 +4,54 @@ import { PdfHomeTab } from './PdfHomeSidebar';
 
 interface PdfHomeHeaderProps {
   activeTab: PdfHomeTab;
+  searchInputRef?: React.RefObject<HTMLInputElement>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
 }
 
+/** Header for PDF Home & Tools views matching Hub's title + search bar rhythm. */
 export const PdfHomeHeader: React.FC<PdfHomeHeaderProps> = ({
   activeTab,
+  searchInputRef,
   searchQuery,
   onSearchChange,
 }) => {
   return (
-    <header className="w-full pt-6 pb-5 flex items-center justify-between gap-4 select-none font-sans shrink-0">
-      <h1 className="text-xl font-semibold text-on-surface tracking-tight">
-        {activeTab === 'home' ? 'Home' : 'PDF Tools'}
-      </h1>
+    <header className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 select-none font-sans shrink-0">
+      <div>
+        <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
+          {activeTab === 'home' ? 'Home' : 'PDF Tools'}
+        </h1>
+        <p className="text-xs text-on-surface-variant mt-0.5">
+          {activeTab === 'home'
+            ? 'Open a document, pick up where you left off, or run an offline tool.'
+            : 'Every PDF utility runs privately on your device.'}
+        </p>
+      </div>
 
-      <div className="relative w-64 sm:w-72">
-        <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none" />
+      <div className="group/search w-full sm:w-80 lg:w-96 relative flex items-center h-10 rounded-xl bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.04)] focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:ring-white/[0.07] transition-all overflow-hidden">
+        <Search className="ml-3.5 text-slate-400 dark:text-slate-500 group-focus-within/search:text-on-surface transition-colors pointer-events-none h-3.5 w-3.5 shrink-0" />
         <input
+          ref={searchInputRef}
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={activeTab === 'tools' ? 'Filter tools...' : 'Search PDFs or tools...'}
-          className="w-full h-9 pl-9 pr-8 text-xs rounded-full bg-surface-container-low/80 border border-outline-variant/25 focus:border-outline-variant/60 text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all"
+          className="flex-1 h-full px-3 bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs outline-none"
         />
-        {searchQuery && (
+        {searchQuery ? (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-outline hover:text-on-surface cursor-pointer"
-            title="Clear search"
+            aria-label="Clear search"
+            className="mr-2.5 p-1 rounded-lg text-outline hover:text-on-surface transition-colors cursor-pointer outline-none"
           >
             <X className="w-3.5 h-3.5" />
           </button>
+        ) : (
+          <kbd className="pointer-events-none mr-3 px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-900/[0.045] dark:bg-white/[0.07]">
+            /
+          </kbd>
         )}
       </div>
     </header>

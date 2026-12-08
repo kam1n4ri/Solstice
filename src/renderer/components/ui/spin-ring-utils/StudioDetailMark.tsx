@@ -1,0 +1,189 @@
+import { motion, useReducedMotion } from 'motion/react';
+
+export type RingDetailKind = 'docs' | 'pdf' | 'whiteboard' | 'photo';
+
+/**
+ * Animated vector studio artwork drawn when a studio card reaches the front.
+ * When `isOpen` is true, it plays a calm continuous living animation instead of resting static.
+ */
+export function StudioDetailMark({
+  kind,
+  play,
+  isOpen = false,
+  isDark,
+}: {
+  kind: RingDetailKind;
+  play: boolean;
+  isOpen?: boolean;
+  isDark: boolean;
+}) {
+  const reduce = !!useReducedMotion();
+  const on = play || reduce;
+  const live = isOpen && !reduce;
+  const ease = [0.22, 1, 0.36, 1] as const;
+
+  const t = (delay: number, duration = 0.5) =>
+    reduce ? { duration: 0 } : { duration, ease, delay: on ? delay : 0 };
+
+  const faint = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
+  const ink = isDark ? 'rgba(241,245,249,0.88)' : 'rgba(20,25,35,0.75)';
+  const common = {
+    className: 'h-20 w-[76%] overflow-visible',
+    viewBox: '0 0 160 64',
+    'aria-hidden': true,
+  } as const;
+
+  if (kind === 'docs') {
+    const widths = [110, 140, 124, 96];
+    return (
+      <svg {...common}>
+        {widths.map((w, i) => (
+          <g key={i}>
+            <rect x={10} y={10 + i * 13} width={w} height={5} rx={2.5} fill={faint} />
+            <motion.rect
+              x={10}
+              y={10 + i * 13}
+              width={w}
+              height={5}
+              rx={2.5}
+              fill={ink}
+              initial={false}
+              animate={
+                live
+                  ? { scaleX: [1, 0.72, 1], opacity: [0.78, 0.38, 0.78] }
+                  : { scaleX: on ? 1 : 0, opacity: on ? 0.72 : 0 }
+              }
+              style={{ transformOrigin: `10px ${12.5 + i * 13}px` }}
+              transition={
+                live
+                  ? {
+                      duration: 2.6,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                      delay: i * 0.22,
+                    }
+                  : t(0.2 + i * 0.08, 0.45)
+              }
+            />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (kind === 'pdf') {
+    return (
+      <svg {...common}>
+        {Array.from({ length: 14 }, (_, i) => (
+          <g key={i}>
+            <rect x={14 + i * 9.5} y={18} width={6} height={28} rx={2} fill={faint} />
+            {i < 10 && (
+              <motion.rect
+                x={14 + i * 9.5}
+                y={18}
+                width={6}
+                height={28}
+                rx={2}
+                fill={ink}
+                initial={false}
+                animate={
+                  live
+                    ? { opacity: [0.35, 0.85, 0.35], scaleY: [0.86, 1.06, 0.86] }
+                    : { opacity: on ? 0.78 : 0, scaleY: 1 }
+                }
+                style={{ transformOrigin: `${17 + i * 9.5}px 32px` }}
+                transition={
+                  live
+                    ? {
+                        duration: 2.2,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                        delay: i * 0.11,
+                      }
+                    : t(0.2 + i * 0.045, 0.3)
+                }
+              />
+            )}
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (kind === 'whiteboard') {
+    return (
+      <svg {...common}>
+        <rect x={12} y={12} width={44} height={24} rx={6} fill="none" stroke={faint} strokeWidth={2.5} />
+        <circle cx={126} cy={40} r={16} fill="none" stroke={faint} strokeWidth={2.5} />
+        <path d="M58 24 C86 24, 82 40, 108 40" fill="none" stroke={faint} strokeWidth={2.5} />
+        <motion.path
+          d="M58 24 C86 24, 82 40, 108 40"
+          fill="none"
+          stroke={ink}
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          initial={false}
+          animate={
+            live
+              ? { pathLength: [0.2, 1, 0.2], opacity: [0.45, 1, 0.45] }
+              : { pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }
+          }
+          transition={
+            live
+              ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+              : t(0.28, 0.9)
+          }
+        />
+        <motion.circle
+          cx={108}
+          cy={40}
+          r={3.5}
+          fill={ink}
+          initial={false}
+          animate={live ? { scale: [0.85, 1.35, 0.85], opacity: [0.6, 1, 0.6] } : { scale: on ? 1 : 0 }}
+          style={{ transformOrigin: '108px 40px' }}
+          transition={
+            live
+              ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+              : t(1.05, 0.3)
+          }
+        />
+      </svg>
+    );
+  }
+
+  // Photo tone curve
+  return (
+    <svg {...common}>
+      <path d="M12 52 C52 50, 74 14, 148 12" fill="none" stroke={faint} strokeWidth={2.5} />
+      <motion.path
+        d="M12 52 C52 50, 74 14, 148 12"
+        fill="none"
+        stroke={ink}
+        strokeWidth={2.6}
+        strokeLinecap="round"
+        initial={false}
+        animate={{ pathLength: on || live ? 1 : 0, opacity: on || live ? 1 : 0 }}
+        transition={t(0.26, 0.95)}
+      />
+      <motion.circle
+        cx={104}
+        cy={23}
+        r={3.5}
+        fill={ink}
+        initial={false}
+        animate={
+          live
+            ? { cy: [23, 19, 23], scale: [1, 1.3, 1], opacity: [0.7, 1, 0.7] }
+            : { scale: on ? 1 : 0 }
+        }
+        style={{ transformOrigin: '104px 23px' }}
+        transition={
+          live
+            ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+            : t(0.95, 0.3)
+        }
+      />
+    </svg>
+  );
+}

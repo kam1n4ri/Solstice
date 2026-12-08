@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { pdfjsLib, PDFDocumentProxy } from '../pdfjsSetup';
 import { OrganizeFile, OrganizePage } from './PdfOrganizeTypes';
 import { PdfOrganizeGrid } from './PdfOrganizeGrid';
-import { PdfOrganizeSidebar } from './PdfOrganizeSidebar';
+import { PdfOrganizePreviewModal } from './PdfOrganizePreviewModal';
+import { useOrganizeState } from './useOrganizeState';
 
 interface PdfOrganizeViewProps {
   initialFilePath?: string | null;
@@ -35,13 +36,33 @@ export const PdfOrganizeView: React.FC<PdfOrganizeViewProps> = ({
   const docProxiesRef = useRef<Map<string, PDFDocumentProxy>>(new Map());
   docProxiesRef.current = docProxies;
 
+  const {
+    history,
+    selectedIds,
+    previewIndex,
+    setPreviewIndex,
+    handleUndo,
+    handleSelectPage,
+    handleSelectAll,
+    handleClearSelection,
+    handleReorderPages,
+    handleRotatePage,
+    handleRotateAll,
+    handleDeletePage,
+    handleDuplicatePage,
+    handleBatchRotate,
+    handleBatchDuplicate,
+    handleBatchDelete,
+    handleReverseOrder,
+    handleResetOrder,
+  } = useOrganizeState(pages, setPages, initialPages);
+
   useEffect(() => {
     return () => {
       docProxiesRef.current.forEach((proxy) => proxy?.destroy?.().catch(() => {}));
     };
   }, []);
 
-  // Load initial document
   useEffect(() => {
     if (!initialData || initialData.byteLength === 0) return;
     let cancelled = false;
@@ -93,65 +114,9 @@ export const PdfOrganizeView: React.FC<PdfOrganizeViewProps> = ({
     };
   }, [initialData, initialFileName, initialFilePath]);
 
-  const handleReorderPages = useCallback(
-    (fromIndex: number, toIndex: number, position: 'before' | 'after') => {
-      setPages((prev) => {
-        const copy = [...prev];
-        const [moved] = copy.splice(fromIndex, 1);
-        let insertIndex = toIndex;
-        if (fromIndex < toIndex) {
-          insertIndex = position === 'before' ? toIndex - 1 : toIndex;
-        } else {
-          insertIndex = position === 'after' ? toIndex + 1 : toIndex;
-        }
-        insertIndex = Math.max(0, Math.min(copy.length, insertIndex));
-        copy.splice(insertIndex, 0, moved);
-        return copy;
-      });
-    },
-    []
-  );
-
-  const handleRotatePage = useCallback((index: number, delta: number) => {
-    setPages((prev) =>
-      prev.map((p, i) => (i === index ? { ...p, rotation: (p.rotation + delta + 360) % 360 } : p))
-    );
-  }, []);
-
-  const handleRotateAll = useCallback((delta: number) => {
-    setPages((prev) =>
-      prev.map((p) => ({ ...p, rotation: (p.rotation + delta + 360) % 360 }))
-    );
-  }, []);
-
-  const handleDeletePage = useCallback((index: number) => {
-    setPages((prev) => prev.filter((_, i) => i !== index));
-  }, []);
-
-  const handleDuplicatePage = useCallback((index: number) => {
-    setPages((prev) => {
-      const target = prev[index];
-      if (!target) return prev;
-      const copy = [...prev];
-      copy.splice(index + 1, 0, {
-        ...target,
-        id: `${target.fileId}-dup-${Date.now()}-${Math.random()}`,
-      });
-      return copy;
-    });
-  }, []);
-
-  const handleReverseOrder = useCallback(() => {
-    setPages((prev) => [...prev].reverse());
-  }, []);
-
-  const handleResetOrder = useCallback(() => {
-    setPages(initialPages);
-  }, [initialPages]);
-
   const handleAddFiles = async () => {
     try {
-      if (!window.solsticeAPI?.pdfSelectFiles || !window.solsticeAPI?.pdfReadFile) return;
+      if (!window.solsticeAPI?.pdfSelectFiles || !window.solsticeAPI.pdfReadFile) return;
       const res = await window.solsticeAPI.pdfSelectFiles({ multiple: true, title: 'Add PDF to Organize' });
       if (res.canceled || !res.files.length) return;
 
@@ -230,9 +195,10 @@ export const PdfOrganizeView: React.FC<PdfOrganizeViewProps> = ({
     setError(null);
 
     try {
-      const defaultName = saveAsCopy && !initialFileName.startsWith('Organized_')
-        ? `Organized_${initialFileName}`
-        : initialFileName;
+      const defaultName =
+        saveAsCopy && !initialFileName.startsWith('Organized_')
+          ? `Organized_${initialFileName}`
+          : initialFileName;
 
       const res = await window.solsticeAPI.pdfOrganize({
         files: files.map((f) => ({ filePath: f.filePath, fileData: Array.from(f.fileData) })),
@@ -263,10 +229,25 @@ export const PdfOrganizeView: React.FC<PdfOrganizeViewProps> = ({
   };
 
   return (
-    <div className="flex-1 w-full h-full flex overflow-hidden z-20">
+    <div className="flex-1 w-full h-full flex flex-col overflow-hidden z-20">
       <PdfOrganizeGrid
+        files={files}
         pages={pages}
+        initialPageCount={initialPages.length}
         docProxies={docProxies}
+        selectedIds={selectedIds}
+        canUndo={history.length > 0}
+        isProcessing={isProcessing}
+        saveAsCopy={saveAsCopy}
+        error={error}
+        onUndo={handleUndo}
+        onSelectPage={handleSelectPage}
+        onSelectAll={handleSelectAll}
+        onClearSelection={handleClearSelection}
+        onBatchRotate={handleBatchRotate}
+        onBatchDuplicate={handleBatchDuplicate}
+        onBatchDelete={handleBatchDelete}
+        onPreviewPage={setPreviewIndex}
         onReorderPages={handleReorderPages}
         onRotatePage={handleRotatePage}
         onRotateAll={handleRotateAll}
@@ -275,19 +256,19 @@ export const PdfOrganizeView: React.FC<PdfOrganizeViewProps> = ({
         onReverseOrder={handleReverseOrder}
         onResetOrder={handleResetOrder}
         onAddFiles={handleAddFiles}
-        fileCount={files.length}
-        isMultiFile={files.length > 1}
-      />
-      <PdfOrganizeSidebar
-        files={files}
-        pages={pages}
-        initialPageCount={initialPages.length}
         onRemoveFile={handleRemoveFile}
-        onResetAll={handleResetOrder}
         onOrganize={handleOrganize}
         onCancel={onCancel}
-        isProcessing={isProcessing}
-        error={error}
+        isMultiFile={files.length > 1}
+      />
+      <PdfOrganizePreviewModal
+        pages={pages}
+        activeIndex={previewIndex}
+        docProxies={docProxies}
+        onClose={() => setPreviewIndex(null)}
+        onChangeIndex={setPreviewIndex}
+        onRotate={handleRotatePage}
+        onDelete={handleDeletePage}
       />
     </div>
   );

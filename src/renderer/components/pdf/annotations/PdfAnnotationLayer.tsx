@@ -1,124 +1,88 @@
 import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
-import {
-  AnnotationTool,
-  PdfAnnotation,
-  PdfPathAnnotation,
-  PdfHighlightAnnotation,
-} from './PdfAnnotationTypes';
-import {
-  baseToViewport,
-  viewportToBase,
-  rectBaseToViewport,
-} from './pdfRotationGeometry';
+import { AnnotationTool, PdfAnnotation, PdfTextAnnotation } from './PdfAnnotationTypes';
+import { viewportToBase } from './pdfRotationGeometry';
 import { PdfAnnotationSvg } from './PdfAnnotationSvg';
+import { PdfTextOverlay } from './PdfTextOverlay';
+import { useAnnotationDrawRaf } from './useAnnotationDrawRaf';
 
 interface PdfAnnotationLayerProps {
   pageNumber: number;
   pageWidth: number;
   pageHeight: number;
+  scale?: number;
   rotation?: number;
   annotations: PdfAnnotation[];
   activeTool: AnnotationTool;
   highlightColor: string;
   penColor: string;
   penWidth: number;
+  textColor?: string;
+  textSize?: number;
   onAddAnnotation: (annotation: PdfAnnotation) => void;
+  onUpdateAnnotation?: (id: string, updater: (ann: PdfAnnotation) => PdfAnnotation) => void;
   onDeleteAnnotation: (id: string) => void;
 }
 
+/** Interactive vector ink, highlight, and text annotation layer. */
 export const PdfAnnotationLayer: React.FC<PdfAnnotationLayerProps> = ({
   pageNumber,
   pageWidth,
   pageHeight,
+  scale = 1,
   rotation = 0,
   annotations,
   activeTool,
   highlightColor,
   penColor,
   penWidth,
+  textColor = '#141416',
+  textSize = 14,
   onAddAnnotation,
+  onUpdateAnnotation,
   onDeleteAnnotation,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-
-  // In-flight state stored in base (0 deg) page coordinates
-  const [currentPoints, setCurrentPoints] = useState<{ xRatio: number; yRatio: number }[]>([]);
-  const [highlightStart, setHighlightStart] = useState<{ xRatio: number; yRatio: number } | null>(null);
-  const [highlightCurrent, setHighlightCurrent] = useState<{ xRatio: number; yRatio: number } | null>(null);
-  const isDrawingRef = useRef(false);
+  const [textDraftPos, setTextDraftPos] = useState<{ xRatio: number; yRatio: number } | null>(null);
   const isErasingRef = useRef(false);
 
-  const currentPointsRef = useRef(currentPoints);
-  currentPointsRef.current = currentPoints;
-  const highlightStartRef = useRef(highlightStart);
-  highlightStartRef.current = highlightStart;
-  const highlightCurrentRef = useRef(highlightCurrent);
-  highlightCurrentRef.current = highlightCurrent;
+  const {
+    livePathRef,
+    liveHighlightRef,
+    isDrawingRef,
+    beginStroke,
+    beginHighlight,
+    updateDrawMove,
+    commitDrawing,
+  } = useAnnotationDrawRaf({
+    pageNumber,
+    pageWidth,
+    pageHeight,
+    rotation,
+    activeTool,
+    penColor,
+    penWidth,
+    highlightColor,
+    onAddAnnotation,
+  });
 
-  const pageAnnotations = useMemo(() => {
-    return annotations.filter((a) => a.pageNumber === pageNumber);
-  }, [annotations, pageNumber]);
+  const pageAnnotations = useMemo(
+    () => annotations.filter((a) => a.pageNumber === pageNumber),
+    [annotations, pageNumber]
+  );
 
-  // Fast SVG path generator mapping base (0 deg) ratios into current viewport orientation
-  const pointsToSvgPath = (points: { xRatio: number; yRatio: number }[]) => {
-    const len = points.length;
-    if (len < 2) return '';
-    const parts = new Array(len);
-    for (let i = 0; i < len; i++) {
-      const pt = baseToViewport(points[i].xRatio, points[i].yRatio, rotation);
-      parts[i] = `${i === 0 ? 'M' : 'L'} ${pt.x * pageWidth} ${pt.y * pageHeight}`;
-    }
-    return parts.join(' ');
-  };
+  const textAnnotations = useMemo(
+    () => pageAnnotations.filter((a): a is PdfTextAnnotation => a.type === 'text'),
+    [pageAnnotations]
+  );
 
-  const commitDrawing = useCallback(() => {
-    if (!isDrawingRef.current) return;
-    isDrawingRef.current = false;
+  useEffect(() => {
+    if (activeTool !== 'text') setTextDraftPos(null);
+  }, [activeTool]);
 
-    const points = currentPointsRef.current;
-    const hlStart = highlightStartRef.current;
-    const hlEnd = highlightCurrentRef.current;
-
-    if (activeTool === 'pen' && points.length >= 2) {
-      const newPath: PdfPathAnnotation = {
-        id: `pen-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
-        type: 'pen',
-        pageNumber,
-        points,
-        color: penColor,
-        width: penWidth,
-      };
-      onAddAnnotation(newPath);
-    } else if (activeTool === 'highlight' && hlStart && hlEnd) {
-      const minX = Math.min(hlStart.xRatio, hlEnd.xRatio);
-      const minY = Math.min(hlStart.yRatio, hlEnd.yRatio);
-      const width = Math.abs(hlEnd.xRatio - hlStart.xRatio);
-      const height = Math.abs(hlEnd.yRatio - hlStart.yRatio);
-
-      if (width > 0.01 && height > 0.005) {
-        const newHighlight: PdfHighlightAnnotation = {
-          id: `hl-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
-          type: 'highlight',
-          pageNumber,
-          rect: { xRatio: minX, yRatio: minY, widthRatio: width, heightRatio: height },
-          color: highlightColor,
-        };
-        onAddAnnotation(newHighlight);
-      }
-    }
-
-    setCurrentPoints([]);
-    setHighlightStart(null);
-    setHighlightCurrent(null);
-  }, [activeTool, pageNumber, penColor, penWidth, highlightColor, onAddAnnotation]);
-
-  // Finish drawing or erasing even if mouse is released outside the page container
   useEffect(() => {
     const handleWindowMouseUp = () => {
       isErasingRef.current = false;
-      if (isDrawingRef.current) {
-        commitDrawing();
-      }
+      if (isDrawingRef.current) commitDrawing();
     };
     window.addEventListener('mouseup', handleWindowMouseUp);
     window.addEventListener('blur', handleWindowMouseUp);
@@ -126,16 +90,19 @@ export const PdfAnnotationLayer: React.FC<PdfAnnotationLayerProps> = ({
       window.removeEventListener('mouseup', handleWindowMouseUp);
       window.removeEventListener('blur', handleWindowMouseUp);
     };
-  }, [commitDrawing]);
+  }, [isDrawingRef, commitDrawing]);
 
-  const toBaseRatio = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect || pageWidth <= 0 || pageHeight <= 0) return null;
-    const vx = Math.max(0, Math.min(1, (e.clientX - rect.left) / pageWidth));
-    const vy = Math.max(0, Math.min(1, (e.clientY - rect.top) / pageHeight));
-    const base = viewportToBase(vx, vy, rotation);
-    return { xRatio: base.x, yRatio: base.y };
-  };
+  const toBaseRatioFromClient = useCallback(
+    (clientX: number, clientY: number) => {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect || pageWidth <= 0 || pageHeight <= 0) return null;
+      const vx = Math.max(0, Math.min(1, (clientX - rect.left) / pageWidth));
+      const vy = Math.max(0, Math.min(1, (clientY - rect.top) / pageHeight));
+      const base = viewportToBase(vx, vy, rotation);
+      return { xRatio: base.x, yRatio: base.y };
+    },
+    [pageWidth, pageHeight, rotation]
+  );
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (activeTool === 'select' || e.button !== 0) return;
@@ -143,73 +110,53 @@ export const PdfAnnotationLayer: React.FC<PdfAnnotationLayerProps> = ({
       isErasingRef.current = true;
       return;
     }
-    const pt = toBaseRatio(e);
+    const pt = toBaseRatioFromClient(e.clientX, e.clientY);
     if (!pt) return;
 
-    if (activeTool === 'pen') {
-      isDrawingRef.current = true;
-      setCurrentPoints([pt]);
-    } else if (activeTool === 'highlight') {
-      isDrawingRef.current = true;
-      setHighlightStart(pt);
-      setHighlightCurrent(pt);
-    }
+    if (activeTool === 'text') setTextDraftPos(pt);
+    else if (activeTool === 'pen') beginStroke(pt);
+    else if (activeTool === 'highlight') beginHighlight(pt);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isDrawingRef.current) return;
-    const pt = toBaseRatio(e);
-    if (!pt) return;
-
-    if (activeTool === 'pen') {
-      setCurrentPoints((prev) => [...prev, pt]);
-    } else if (activeTool === 'highlight') {
-      setHighlightCurrent(pt);
-    }
-  };
-
-  const handleMouseUp = () => {
-    commitDrawing();
+    const pt = toBaseRatioFromClient(e.clientX, e.clientY);
+    if (pt) updateDrawMove(pt);
   };
 
   const isInteractive = activeTool !== 'select';
   const isEraser = activeTool === 'eraser';
 
-  const handleEraseDown = (e: React.MouseEvent, id: string) => {
-    if (!isEraser || e.button !== 0) return;
-    e.stopPropagation();
-    isErasingRef.current = true;
-    onDeleteAnnotation(id);
-  };
+  const handleEraseDown = useCallback(
+    (e: React.MouseEvent, id: string) => {
+      if (!isEraser || e.button !== 0) return;
+      e.stopPropagation();
+      isErasingRef.current = true;
+      onDeleteAnnotation(id);
+    },
+    [isEraser, onDeleteAnnotation]
+  );
 
-  const handleEraseHover = (id: string) => {
-    if (!isEraser || !isErasingRef.current) return;
-    onDeleteAnnotation(id);
-  };
-
-  const previewHighlightRect =
-    highlightStart && highlightCurrent
-      ? rectBaseToViewport(
-          {
-            xRatio: Math.min(highlightStart.xRatio, highlightCurrent.xRatio),
-            yRatio: Math.min(highlightStart.yRatio, highlightCurrent.yRatio),
-            widthRatio: Math.abs(highlightCurrent.xRatio - highlightStart.xRatio),
-            heightRatio: Math.abs(highlightCurrent.yRatio - highlightStart.yRatio),
-          },
-          rotation
-        )
-      : null;
+  const handleEraseHover = useCallback(
+    (id: string) => {
+      if (!isEraser || !isErasingRef.current) return;
+      onDeleteAnnotation(id);
+    },
+    [isEraser, onDeleteAnnotation]
+  );
 
   return (
     <div
       ref={containerRef}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
+      onMouseUp={() => commitDrawing()}
       style={{ width: `${pageWidth}px`, height: `${pageHeight}px` }}
       className={`absolute inset-0 z-10 ${
         isEraser
           ? 'cursor-cell pointer-events-auto'
+          : activeTool === 'text'
+          ? 'cursor-text pointer-events-auto'
           : isInteractive
           ? 'cursor-crosshair pointer-events-auto'
           : 'pointer-events-none'
@@ -218,17 +165,56 @@ export const PdfAnnotationLayer: React.FC<PdfAnnotationLayerProps> = ({
       <PdfAnnotationSvg
         pageWidth={pageWidth}
         pageHeight={pageHeight}
+        scale={scale}
         rotation={rotation}
         annotations={pageAnnotations}
-        previewHighlightRect={previewHighlightRect}
         highlightColor={highlightColor}
-        currentPoints={currentPoints}
         penColor={penColor}
         penWidth={penWidth}
-        pointsToSvgPath={pointsToSvgPath}
         isEraser={isEraser}
+        livePathRef={livePathRef}
+        liveHighlightRef={liveHighlightRef}
         onEraseStart={handleEraseDown}
         onEraseHover={handleEraseHover}
+      />
+
+      <PdfTextOverlay
+        textAnnotations={textAnnotations}
+        draftPos={textDraftPos}
+        activeTool={activeTool}
+        rotation={rotation}
+        pageWidth={pageWidth}
+        pageHeight={pageHeight}
+        scale={scale}
+        textColor={textColor}
+        textSize={textSize}
+        onCommitDraft={(text) => {
+          if (!textDraftPos) return;
+          onAddAnnotation({
+            id: `txt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            type: 'text',
+            pageNumber,
+            xRatio: textDraftPos.xRatio,
+            yRatio: textDraftPos.yRatio,
+            text,
+            fontSize: textSize,
+            color: textColor,
+          });
+          setTextDraftPos(null);
+        }}
+        onCancelDraft={() => setTextDraftPos(null)}
+        onUpdateNote={(id, patch) =>
+          onUpdateAnnotation?.(id, (ann) => (ann.type === 'text' ? { ...ann, ...patch } : ann))
+        }
+        onDuplicateNote={(ann) =>
+          onAddAnnotation({
+            ...ann,
+            id: `txt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            xRatio: Math.min(0.9, ann.xRatio + 0.025),
+            yRatio: Math.min(0.92, ann.yRatio + 0.025),
+          })
+        }
+        onDeleteAnnotation={onDeleteAnnotation}
       />
     </div>
   );

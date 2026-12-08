@@ -1,204 +1,254 @@
 import React from 'react';
-import { Type, Image as ImageIcon, Crosshair } from 'lucide-react';
+import { Crosshair, Image as ImageIcon, Loader2, Type } from 'lucide-react';
 import { WatermarkOptions, WATERMARK_COLORS } from './PdfWatermarkTypes';
 import { PdfWatermarkContentOptions } from './PdfWatermarkContentOptions';
 import { PdfWatermarkRotationSection } from './PdfWatermarkRotationSection';
+import { cn } from '@/lib/utils';
 
 interface PdfWatermarkInspectorProps {
   options: WatermarkOptions;
   onChangeOptions: (updater: (prev: WatermarkOptions) => WatermarkOptions) => void;
   totalPages: number;
+  outputName: string;
+  setOutputName: (name: string) => void;
+  error: string | null;
+  isProcessing: boolean;
+  canApply: boolean;
+  onApplyWatermark: () => void;
 }
 
+/** Monochrome right inspector panel with pinned bottom filename and dusty-blush Apply CTA. */
 export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
   options,
   onChangeOptions,
   totalPages,
+  outputName,
+  setOutputName,
+  error,
+  isProcessing,
+  canApply,
+  onApplyWatermark,
 }) => {
   return (
-    <aside className="w-80 border-l border-outline-variant/20 bg-surface-container-lowest flex flex-col h-full overflow-y-auto select-none p-5 space-y-5 custom-scrollbar font-sans">
-      {/* 1. Header Segmented Type Switcher */}
-      <div className="flex p-1 rounded-2xl bg-surface-container/80 border border-outline-variant/25">
-        <button
-          type="button"
-          onClick={() => onChangeOptions((prev) => ({ ...prev, type: 'text' }))}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-            options.type === 'text'
-              ? 'bg-surface-container-lowest text-on-surface shadow-xs border border-outline-variant/25 font-bold'
-              : 'text-on-surface-variant hover:text-on-surface'
-          }`}
-        >
-          <Type className="w-3.5 h-3.5" />
-          <span>Text</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onChangeOptions((prev) => ({ ...prev, type: 'image' }))}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-            options.type === 'image'
-              ? 'bg-surface-container-lowest text-on-surface shadow-xs border border-outline-variant/25 font-bold'
-              : 'text-on-surface-variant hover:text-on-surface'
-          }`}
-        >
-          <ImageIcon className="w-3.5 h-3.5" />
-          <span>Image</span>
-        </button>
-      </div>
+    <aside className="w-80 border-l border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#242730] flex flex-col h-full select-none font-sans">
+      {/* Scrollable Controls */}
+      <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
+        {/* Text / Image Segmented Toggle */}
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+          {[
+            { id: 'text' as const, label: 'Text', icon: Type },
+            { id: 'image' as const, label: 'Image', icon: ImageIcon },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = options.type === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onChangeOptions((prev) => ({ ...prev, type: tab.id }))}
+                className={cn(
+                  'py-1.5 text-xs rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer',
+                  active
+                    ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                    : 'text-slate-500 hover:text-on-surface font-medium'
+                )}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      {/* 2. Content: Text or Image */}
-      <PdfWatermarkContentOptions options={options} onChangeOptions={onChangeOptions} />
+        {/* Text or Image Input */}
+        <PdfWatermarkContentOptions options={options} onChangeOptions={onChangeOptions} />
 
-      <div className="h-px bg-outline-variant/15" />
+        <div className="h-px bg-slate-900/[0.05] dark:bg-white/[0.06]" />
 
-      {/* 3. Appearance Controls */}
-      <div className="space-y-4">
-        {/* Size Slider */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-on-surface">
-              {options.type === 'text' ? 'Font Size' : 'Image Scale'}
-            </label>
-            <span className="text-[11px] font-mono text-on-surface-variant">
-              {options.type === 'text'
-                ? `${options.fontSize}pt`
-                : `${Math.round(options.imageScale * 100)}%`}
-            </span>
+        {/* Size & Opacity Sliders */}
+        <div className="space-y-4">
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-on-surface">
+                {options.type === 'text' ? 'Size' : 'Image Scale'}
+              </label>
+              <span className="text-[11px] font-mono text-slate-500">
+                {options.type === 'text'
+                  ? `${options.fontSize}pt`
+                  : `${Math.round(options.imageScale * 100)}%`}
+              </span>
+            </div>
+            {options.type === 'text' ? (
+              <input
+                type="range"
+                min={20}
+                max={96}
+                step={2}
+                value={options.fontSize}
+                onChange={(e) =>
+                  onChangeOptions((prev) => ({ ...prev, fontSize: parseInt(e.target.value, 10) }))
+                }
+                className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1e24] rounded-lg"
+              />
+            ) : (
+              <input
+                type="range"
+                min={0.1}
+                max={0.8}
+                step={0.05}
+                value={options.imageScale}
+                onChange={(e) =>
+                  onChangeOptions((prev) => ({ ...prev, imageScale: parseFloat(e.target.value) }))
+                }
+                className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1e24] rounded-lg"
+              />
+            )}
           </div>
-          {options.type === 'text' ? (
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-on-surface">Opacity</label>
+              <span className="text-[11px] font-mono text-slate-500">
+                {Math.round(options.opacity * 100)}%
+              </span>
+            </div>
             <input
               type="range"
-              min={20}
-              max={96}
-              step={2}
-              value={options.fontSize}
+              min={0.06}
+              max={0.85}
+              step={0.02}
+              value={options.opacity}
               onChange={(e) =>
-                onChangeOptions((prev) => ({ ...prev, fontSize: parseInt(e.target.value, 10) }))
+                onChangeOptions((prev) => ({ ...prev, opacity: parseFloat(e.target.value) }))
               }
-              className="w-full accent-rose-500 cursor-pointer h-1.5 bg-surface-container rounded-lg appearance-none"
+              className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1e24] rounded-lg"
             />
-          ) : (
-            <input
-              type="range"
-              min={0.1}
-              max={0.8}
-              step={0.05}
-              value={options.imageScale}
-              onChange={(e) =>
-                onChangeOptions((prev) => ({ ...prev, imageScale: parseFloat(e.target.value) }))
-              }
-              className="w-full accent-rose-500 cursor-pointer h-1.5 bg-surface-container rounded-lg appearance-none"
-            />
+          </div>
+
+          {options.type === 'text' && (
+            <div>
+              <label className="text-xs font-semibold text-on-surface block mb-2">Color</label>
+              <div className="flex items-center gap-2 flex-wrap">
+                {WATERMARK_COLORS.map((c) => (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    onClick={() => onChangeOptions((prev) => ({ ...prev, colorHex: c.hex }))}
+                    className={cn(
+                      'w-6 h-6 rounded-full transition-all cursor-pointer',
+                      options.colorHex === c.hex
+                        ? 'scale-110 ring-2 ring-offset-2 ring-[#141416] dark:ring-white dark:ring-offset-[#242730]'
+                        : 'hover:scale-105 ring-1 ring-slate-900/10'
+                    )}
+                    style={{ backgroundColor: c.hex }}
+                    title={c.name}
+                  />
+                ))}
+              </div>
+            </div>
           )}
         </div>
 
-        {/* Opacity Slider */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-on-surface">Transparency</label>
-            <span className="text-[11px] font-mono text-on-surface-variant">
-              {Math.round(options.opacity * 100)}%
+        <div className="h-px bg-slate-900/[0.05] dark:bg-white/[0.06]" />
+
+        {/* Rotation */}
+        <PdfWatermarkRotationSection
+          rotation={options.rotation}
+          onChangeRotation={(angle) => onChangeOptions((prev) => ({ ...prev, rotation: angle }))}
+        />
+
+        <div className="h-px bg-slate-900/[0.05] dark:bg-white/[0.06]" />
+
+        {/* Position */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold text-on-surface">Position</label>
+            <span className="text-[11px] font-mono text-slate-400">
+              {Math.round(options.xPercent)}% · {Math.round(options.yPercent)}%
             </span>
           </div>
-          <input
-            type="range"
-            min={0.06}
-            max={0.85}
-            step={0.02}
-            value={options.opacity}
-            onChange={(e) =>
-              onChangeOptions((prev) => ({ ...prev, opacity: parseFloat(e.target.value) }))
-            }
-            className="w-full accent-rose-500 cursor-pointer h-1.5 bg-surface-container rounded-lg appearance-none"
-          />
+          <button
+            type="button"
+            onClick={() => onChangeOptions((prev) => ({ ...prev, xPercent: 50, yPercent: 50 }))}
+            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Crosshair className="w-3.5 h-3.5 text-slate-500" />
+            <span>Center on page</span>
+          </button>
         </div>
 
-        {/* Color Tint (Text only) */}
-        {options.type === 'text' && (
-          <div>
-            <label className="text-xs font-semibold text-on-surface block mb-2">Color Tint</label>
-            <div className="flex items-center gap-2 flex-wrap">
-              {WATERMARK_COLORS.map((c) => (
-                <button
-                  key={c.hex}
-                  type="button"
-                  onClick={() => onChangeOptions((prev) => ({ ...prev, colorHex: c.hex }))}
-                  className={`w-6 h-6 rounded-full border transition-all cursor-pointer ${
-                    options.colorHex === c.hex
-                      ? 'scale-110 ring-2 ring-rose-300 dark:ring-rose-500/60'
-                      : 'hover:scale-105 border-outline-variant/35'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                  title={c.name}
-                />
-              ))}
-            </div>
+        <div className="h-px bg-slate-900/[0.05] dark:bg-white/[0.06]" />
+
+        {/* Page Scope Segmented Toggle */}
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-on-surface block">Pages</label>
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+            {[
+              { id: 'all' as const, label: 'All' },
+              { id: 'odd' as const, label: 'Odd' },
+              { id: 'even' as const, label: 'Even' },
+              { id: 'range' as const, label: 'Range' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onChangeOptions((prev) => ({ ...prev, pagesScope: item.id }))}
+                className={cn(
+                  'py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer text-center',
+                  options.pagesScope === item.id
+                    ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                    : 'text-slate-500 hover:text-on-surface'
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
-        )}
-      </div>
 
-      <div className="h-px bg-outline-variant/15" />
-
-      {/* 4. Rotation with Soft Snaps */}
-      <PdfWatermarkRotationSection
-        rotation={options.rotation}
-        onChangeRotation={(angle) => onChangeOptions((prev) => ({ ...prev, rotation: angle }))}
-      />
-
-      <div className="h-px bg-outline-variant/15" />
-
-      {/* 5. Position & Center Reset */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
-            <Crosshair className="w-3.5 h-3.5 text-on-surface-variant" />
-            <span>Position</span>
-          </label>
-          <span className="text-[10px] font-mono text-on-surface-variant">
-            {options.xPercent}% • {options.yPercent}%
-          </span>
+          {options.pagesScope === 'range' && (
+            <input
+              type="text"
+              value={options.customPages}
+              onChange={(e) =>
+                onChangeOptions((prev) => ({ ...prev, customPages: e.target.value }))
+              }
+              placeholder="e.g. 1-3, 5"
+              className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
+            />
+          )}
         </div>
-        <button
-          type="button"
-          onClick={() => onChangeOptions((prev) => ({ ...prev, xPercent: 50, yPercent: 50 }))}
-          className="w-full py-1.5 px-3 rounded-xl border border-outline-variant/25 bg-surface-container-low hover:bg-surface-container text-xs font-medium text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-        >
-          <Crosshair className="w-3 h-3" />
-          <span>Reset to Center</span>
-        </button>
       </div>
 
-      <div className="h-px bg-outline-variant/15" />
-
-      {/* 6. Page Range Scope */}
-      <div className="space-y-2">
-        <label className="text-xs font-semibold text-on-surface block">Apply to Pages</label>
-        <select
-          value={options.pagesScope}
-          onChange={(e) =>
-            onChangeOptions((prev) => ({
-              ...prev,
-              pagesScope: e.target.value as any,
-            }))
-          }
-          className="w-full px-2.5 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70 font-medium cursor-pointer"
-        >
-          <option value="all">All Pages ({totalPages})</option>
-          <option value="odd">Odd Pages Only</option>
-          <option value="even">Even Pages Only</option>
-          <option value="range">Custom Range...</option>
-        </select>
-
-        {options.pagesScope === 'range' && (
+      {/* Pinned Save & Apply Dock */}
+      <div className="p-4 border-t border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#242730] space-y-2.5 shrink-0">
+        <div>
+          <label className="text-[11px] font-medium text-slate-400 block mb-1">
+            Output file name
+          </label>
           <input
             type="text"
-            value={options.customPages}
-            onChange={(e) =>
-              onChangeOptions((prev) => ({ ...prev, customPages: e.target.value }))
-            }
-            placeholder="e.g. 1-3, 5"
-            className="w-full px-2.5 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs font-mono text-on-surface focus:outline-none focus:border-rose-300/70"
+            value={outputName}
+            onChange={(e) => setOutputName(e.target.value)}
+            placeholder="Watermarked_Document.pdf"
+            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
           />
+        </div>
+
+        {error && (
+          <div className="px-3 py-2 rounded-xl bg-rose-50/85 dark:bg-rose-950/35 text-xs text-rose-700 dark:text-rose-300">
+            {error}
+          </div>
         )}
+
+        <button
+          type="button"
+          disabled={totalPages === 0 || isProcessing || !canApply}
+          onClick={onApplyWatermark}
+          className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 active:scale-[0.99]"
+        >
+          {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          <span>{isProcessing ? 'Applying Watermark...' : 'Apply Watermark'}</span>
+        </button>
       </div>
     </aside>
   );

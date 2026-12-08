@@ -1,11 +1,13 @@
 import React from 'react';
-import { Lock, Unlock, FileText, AlertCircle } from 'lucide-react';
+import { FolderOpen, Lock, Unlock } from 'lucide-react';
 import { ActivePdfDocument } from '../PdfContainer';
+import { PdfPageThumb } from '../home/PdfPageThumb';
+import { PdfToolHeader } from './shared/PdfToolHeader';
+import { PdfToolDropzone } from './shared/PdfToolDropzone';
 import { PdfSecurityResultView } from './PdfSecurityResultView';
 import { PdfProtectForm, PdfUnlockForm } from './PdfSecurityForms';
-import { PdfSecurityEmptyState } from './PdfSecurityEmptyState';
-import { PdfSecurityHeader } from './PdfSecurityHeader';
 import { usePdfSecurityState } from './usePdfSecurityState';
+import { cn } from '@/lib/utils';
 
 interface PdfSecurityToolProps {
   onClose: () => void;
@@ -13,6 +15,7 @@ interface PdfSecurityToolProps {
   currentDocument?: ActivePdfDocument | null;
 }
 
+/** Standalone offline Protect & Unlock PDF tool with shared studio header and drop card. */
 export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
   onClose,
   onOpenDocument,
@@ -20,129 +23,152 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
 }) => {
   const {
     tab, setTab,
-    fileData, fileName,
+    filePath, fileData, fileName,
     password, setPassword,
     confirmPassword, setConfirmPassword,
     unlockPassword, setUnlockPassword,
     showPassword, setShowPassword,
+    allowPrint, setAllowPrint,
+    allowCopy, setAllowCopy,
     isProcessing, error, setError,
     isDragOver, setIsDragOver,
     result,
-    handleUseCurrentDocument,
     handleSelectFile,
-    handleDrop,
+    handleDropFiles,
+    handlePickRecent,
     handleProtect,
     handleUnlock,
     handleReset,
   } = usePdfSecurityState(currentDocument);
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface-container-low flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
-      <PdfSecurityHeader
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+      <PdfToolHeader
+        title="Protect & Unlock"
+        fileName={fileData && !result ? fileName : undefined}
         onClose={onClose}
-        fileName={fileName}
-        hasFile={Boolean(fileData)}
-        onSelectFile={handleSelectFile}
+        rightAction={
+          fileData && !result ? (
+            <button
+              type="button"
+              onClick={handleSelectFile}
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+            >
+              <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
+              <span>Change PDF</span>
+            </button>
+          ) : undefined
+        }
       />
 
       {result ? (
-        <div className="flex-1 flex items-center justify-center p-8 overflow-y-auto">
-          <div className="w-full max-w-md bg-surface-container-lowest rounded-2xl border border-outline-variant/25 shadow-xl p-6">
-            <PdfSecurityResultView result={result} onOpenDocument={onOpenDocument} />
-            <button
-              onClick={handleReset}
-              className="mt-3 w-full py-2 rounded-xl text-xs font-medium text-on-surface-variant hover:bg-surface-container transition-colors text-center cursor-pointer"
-            >
-              {tab === 'protect' ? 'Protect Another Document' : 'Unlock Another Document'}
-            </button>
-          </div>
-        </div>
+        <PdfSecurityResultView
+          result={result}
+          onReset={handleReset}
+          onOpenDocument={onOpenDocument}
+        />
       ) : !fileData ? (
-        <PdfSecurityEmptyState
-          onSelectFile={handleSelectFile}
-          onDrop={handleDrop}
+        <PdfToolDropzone
+          title="Select a PDF to protect or unlock"
+          description="Add AES-256 password encryption to lock a document, or remove existing password restrictions."
+          buttonLabel="Select PDF"
           isDragOver={isDragOver}
-          setIsDragOver={setIsDragOver}
           error={error}
-          currentDocument={currentDocument}
-          onUseCurrentDocument={handleUseCurrentDocument}
+          onSelectFile={handleSelectFile}
+          onDropFiles={handleDropFiles}
+          onDragChange={setIsDragOver}
+          onPickRecent={handlePickRecent}
         />
       ) : (
-        <div className="flex-1 flex items-center justify-center p-8 overflow-y-auto">
-          <div className="w-full max-w-lg bg-surface-container-lowest rounded-2xl border border-outline-variant/25 shadow-xl p-6 space-y-4">
-            {/* Mode Switcher */}
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface-container/80 border border-outline-variant/25">
-              <button
-                type="button"
-                onClick={() => {
-                  setTab('protect');
-                  setError(null);
-                }}
-                className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  tab === 'protect'
-                    ? 'bg-surface-container-lowest text-on-surface shadow-2xs border border-outline-variant/25'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                <Lock className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                <span>Protect / Encrypt</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTab('unlock');
-                  setError(null);
-                }}
-                className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  tab === 'unlock'
-                    ? 'bg-surface-container-lowest text-on-surface shadow-2xs border border-outline-variant/25'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Unlock / Decrypt</span>
-              </button>
-            </div>
-
-            {/* Document Info Pill */}
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low border border-outline-variant/25">
-              <FileText className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-              <div className="truncate flex-1">
-                <p className="text-xs font-semibold text-on-surface truncate">{fileName}</p>
-                <p className="text-[10px] text-on-surface-variant">Ready for {tab === 'protect' ? 'encryption' : 'decryption'}</p>
+        <div className="flex-1 flex flex-col items-center bg-[#f6f8fb] dark:bg-[#1c1e24] px-6 sm:px-10 pt-8 pb-12 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
+            {/* Document Strip with Page 1 Preview */}
+            <div className="flex items-center gap-4 p-5 border-b border-slate-900/[0.05] dark:border-white/[0.06] bg-[#fcf7f9]/55 dark:bg-[#2a2126]/60">
+              <div className="w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-900/[0.06]">
+                <PdfPageThumb
+                  filePath={filePath || ''}
+                  fileName={fileName}
+                  lastModified={fileData.byteLength}
+                  variant="card"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-sm font-semibold text-on-surface truncate" title={fileName}>
+                  {fileName}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {tab === 'protect'
+                    ? 'Protect with a new password'
+                    : 'Remove password or editing restrictions'}
+                </p>
               </div>
             </div>
 
-            {error && (
-              <div className="p-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
+            <div className="p-6 space-y-5">
+              {/* Monochrome Protect / Unlock Switcher */}
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+                {[
+                  { id: 'protect' as const, label: 'Protect', icon: Lock },
+                  { id: 'unlock' as const, label: 'Unlock', icon: Unlock },
+                ].map((opt) => {
+                  const Icon = opt.icon;
+                  const active = tab === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setTab(opt.id);
+                        setError(null);
+                      }}
+                      className={cn(
+                        'py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer',
+                        active
+                          ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                          : 'text-slate-500 hover:text-on-surface font-medium'
+                      )}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
 
-            {tab === 'protect' ? (
-              <PdfProtectForm
-                hasFile={Boolean(fileData)}
-                isProcessing={isProcessing}
-                password={password}
-                setPassword={setPassword}
-                confirmPassword={confirmPassword}
-                setConfirmPassword={setConfirmPassword}
-                showPassword={showPassword}
-                setShowPassword={setShowPassword}
-                onProtect={handleProtect}
-              />
-            ) : (
-              <PdfUnlockForm
-                hasFile={Boolean(fileData)}
-                isProcessing={isProcessing}
-                password={unlockPassword}
-                setPassword={setUnlockPassword}
-                showPassword={showPassword}
-                setShowPassword={setShowPassword}
-                onUnlock={handleUnlock}
-              />
-            )}
+              {error && (
+                <div className="px-3 py-2 rounded-xl bg-rose-50/85 dark:bg-rose-950/35 text-xs text-rose-700 dark:text-rose-300">
+                  {error}
+                </div>
+              )}
+
+              {tab === 'protect' ? (
+                <PdfProtectForm
+                  hasFile={Boolean(fileData)}
+                  isProcessing={isProcessing}
+                  password={password}
+                  setPassword={setPassword}
+                  confirmPassword={confirmPassword}
+                  setConfirmPassword={setConfirmPassword}
+                  showPassword={showPassword}
+                  setShowPassword={setShowPassword}
+                  allowPrint={allowPrint}
+                  setAllowPrint={setAllowPrint}
+                  allowCopy={allowCopy}
+                  setAllowCopy={setAllowCopy}
+                  onProtect={handleProtect}
+                />
+              ) : (
+                <PdfUnlockForm
+                  hasFile={Boolean(fileData)}
+                  isProcessing={isProcessing}
+                  password={unlockPassword}
+                  setPassword={setUnlockPassword}
+                  showPassword={showPassword}
+                  setShowPassword={setShowPassword}
+                  onUnlock={handleUnlock}
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

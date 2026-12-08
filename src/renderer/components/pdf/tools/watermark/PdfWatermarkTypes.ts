@@ -9,9 +9,9 @@ export interface WatermarkOptions {
   imageData?: Uint8Array;
   imageDataUrl?: string;
   imageFileName?: string;
-  imageScale: number; // 0.1 to 1.0, e.g. 0.4
-  xPercent: number; // 0 to 100, default 50
-  yPercent: number; // 0 to 100, default 50
+  imageScale: number;
+  xPercent: number;
+  yPercent: number;
   pagesScope: 'all' | 'odd' | 'even' | 'range';
   customPages: string;
 }
@@ -30,17 +30,17 @@ export const WATERMARK_PRESETS = [
   'DO NOT COPY',
   'SAMPLE',
   'APPROVED',
-  'ORIGINAL',
+  'INTERNAL',
 ];
 
 export const SNAP_ANGLES = [-90, -45, 0, 45, 90, 180];
 
 export const WATERMARK_COLORS = [
-  { name: 'Slate Gray', hex: '#64748b' },
-  { name: 'Pale Rose', hex: '#e11d48' },
-  { name: 'Pale Sky', hex: '#0284c7' },
-  { name: 'Pale Teal', hex: '#0d9488' },
-  { name: 'Pale Indigo', hex: '#4f46e5' },
-  { name: 'Pale Amber', hex: '#d97706' },
-  { name: 'Charcoal', hex: '#334155' },
+  { name: 'Slate', hex: '#64748b' },
+  { name: 'Ink', hex: '#141416' },
+  { name: 'Rose', hex: '#e11d48' },
+  { name: 'Blue', hex: '#0284c7' },
+  { name: 'Teal', hex: '#0d9488' },
+  { name: 'Indigo', hex: '#4f46e5' },
+  { name: 'Amber', hex: '#d97706' },
 ];

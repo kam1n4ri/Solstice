@@ -1,6 +1,6 @@
 import { PDFDocument, degrees } from 'pdf-lib';
 import { PdfOrganizePayload, PdfOrganizeResult } from '@shared/types';
-import { invoke } from '@tauri-apps/api/core';
+import { loadPdfDocumentSafe, readPdfBytesRaw, savePdfBytesRaw, toRawUint8Array } from './pdfRawIpc';
 
 export async function executePdfOrganize(payload: PdfOrganizePayload): Promise<PdfOrganizeResult> {
   try {
@@ -10,22 +10,20 @@ export async function executePdfOrganize(payload: PdfOrganizePayload): Promise<P
       for (const f of payload.files) {
         let b: Uint8Array | null = null;
         if (f.fileData) {
-          b = new Uint8Array(f.fileData);
+          b = toRawUint8Array(f.fileData);
         } else if (f.filePath) {
-          const res = await invoke<any>('pdf_read_file', { filePath: f.filePath });
-          if (res.success && res.data) b = new Uint8Array(res.data);
+          b = await readPdfBytesRaw(f.filePath);
         }
-        if (b) loadedDocs.push(await PDFDocument.load(b, { ignoreEncryption: true }));
+        if (b) loadedDocs.push(await loadPdfDocumentSafe(b));
       }
     } else {
       let b: Uint8Array | null = null;
       if (payload.fileData) {
-        b = new Uint8Array(payload.fileData);
+        b = toRawUint8Array(payload.fileData);
       } else if (payload.filePath) {
-        const res = await invoke<any>('pdf_read_file', { filePath: payload.filePath });
-        if (res.success && res.data) b = new Uint8Array(res.data);
+        b = await readPdfBytesRaw(payload.filePath);
       }
-      if (b) loadedDocs.push(await PDFDocument.load(b, { ignoreEncryption: true }));
+      if (b) loadedDocs.push(await loadPdfDocumentSafe(b));
     }
 
     if (loadedDocs.length === 0 || !payload.pageActions?.length) {
@@ -47,13 +45,11 @@ export async function executePdfOrganize(payload: PdfOrganizePayload): Promise<P
     const defaultName = payload.defaultName || `Organized_${Date.now()}.pdf`;
     const targetPath = !payload.saveAsCopy ? payload.filePath : undefined;
 
-    const saveRes = await invoke<any>('pdf_save_file', {
-      payload: {
-        filePath: targetPath,
-        fileName: defaultName,
-        title: defaultName.replace(/\.pdf$/i, ''),
-        data: Array.from(organizedBytes),
-      },
+    const saveRes = await savePdfBytesRaw({
+      filePath: targetPath,
+      fileName: defaultName,
+      title: defaultName.replace(/\.pdf$/i, ''),
+      data: organizedBytes,
     });
 
     if (!saveRes.success) {
@@ -65,7 +61,7 @@ export async function executePdfOrganize(payload: PdfOrganizePayload): Promise<P
       filePath: saveRes.filePath,
       fileName: saveRes.fileName || defaultName,
       pageCount: newDoc.getPageCount(),
-      data: Array.from(organizedBytes),
+      data: organizedBytes,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to organize pages.' };

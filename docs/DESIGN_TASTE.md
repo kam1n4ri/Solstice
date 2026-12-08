@@ -9,6 +9,7 @@
 
 1. **Frame & Soft Canvas Hierarchy**: Gently tinted outer background framing a crisp, rounded inner workspace card (`rounded-2xl`, whisper-thin 1px border, tiny shadow).
 2. **Typography & Negative Space Over Boxes**: Avoid stacking bordered boxes inside bordered boxes. Let generous whitespace, scale contrast, opacity, and subtle hairline dividers create structure.
+   - **Borderless Pills, Badges & Hover States**: Never wrap small status badges, version pills, category tags, hover highlights, or active checkmarks in outer border lines (`border` / `ring`). Use clean borderless soft fills (`bg-slate-900/[0.045]` / `bg-blue-500/[0.08]`) or subtle shadow lift instead.
 3. **Quiet Navigation**: Floating minimal sidebar items, subtle muted inactive tabs vs crisp active labels with delicate underline/pill accents — zero bulky toolbars.
 4. **One Clear Focal Point**: Each screen should feel calm on first glance, tucking secondary/upcoming items away neatly instead of showing every control at once.
 5. **No AI Fluff or Clutter**: Avoid generic marketing taglines, sparkle icons, redundant icons next to wordmarks, or raw technical file paths on cards.
@@ -17,9 +18,7 @@
 
 ## Collected Reference Log (Cumulative)
 
-### Ref #1 — Centered Workspace Home (Shopify-style calm hero)
-- **What resonated**: Open breathing room, centered welcome question, one primary focal search/action bar, three balanced cards underneath with plenty of air around them.
-- **Applied in**: Hub Home (Direction B).
+  - **Home**: Top-aligned `Home` header + compact `/` search bar on the shared `#f6f8fb` / `#11141d` canvas, grand 3D matte-grain [`SpinRingStats`](../src/renderer/components/ui/spin-ring-stats.tsx) studio carousel (Docs, PDF, Whiteboard, Photo in pale Light & muted Dark tones with continuous living animations when open, quiet indicator dots, and side sliding arrow controls), live-preview Recent Files (`HubFilePreviewStage`), and borderless soft pills throughout.
 
 ### Ref #2 — Soft Framed Split Workspace (Messenger-style inset shell)
 - **What resonated**: Soft off-white outer frame wrapping a crisp white rounded workspace, minimal floating icon pills on the left edge, ultra-clean list rows with clear alignment and zero heavy borders.
@@ -50,3 +49,28 @@
 
 ### Ref #9 — Explicitly Disliked: Stark Black-and-White Dashboard (`Coders`)
 - **What did NOT work**: Plain black-and-white / flat gray monochrome styles feel sterile and uninspiring; avoid using Image #4 (`Coders`) as inspiration. Always align closely on layout and visual direction with the user before building **Solstice Photo** again from the ground up.
+
+### Ref #10 — Hub Refinements (Files & Workspaces, Library, Updates, Micro-Interactions)
+- **What resonated**:
+  - **Consistent Elevated Controls**: Elevated white `rounded-xl` buttons with whisper-thin border & soft shadow (no dark hover pop-up borders, no harsh saturated blue/green pills or outlines).
+  - **Files & Workspaces**: Interactive pastel `GlassFolder` workspace cards that preview + filter on click, day-grouped (`Today / Yesterday / Earlier`) bento live preview cards, unclipped frosted menus, and Kokonut UI-inspired pale **`HoldButton`** press-and-hold confirmation (`Hold to Delete`) for safe file deletion.
+  - **Library (Fonts)**: Clean `#f6f8fb` ground, unified `Search | Preview` bar, gliding borderless category tabs, wide single-column rows with recessed preview stage, inline weight toggles (`Light`–`Bold`), click-to-type text, bounded scrolling with auto-loading at bottom, and floating bottom-right **`HubToast`** notifications instead of layout-shifting banners.
+  - **Updates**: Cohesive Hub header (`Updates` + elevated `Check now` / `Update` buttons) paired with a calm single-row version status strip and a box-free vertical timeline (`version` + `date` sticky rail, continuous hairline, expandable pale `New / Updates / Bug Fixes` accordions) matching **Files & Workspaces** and **Library**.
+  - **Settings**: Open two-column hairline-divided sections on the shared `#f6f8fb` / `#1c1e24` Hub canvas: elevated `Light / Dark / System` cards, motion-powered **Workspace Storage** [`UsageMeter`](../src/renderer/components/ui/usage-meter.tsx) card (Ref #2, with rolling odometer digits, blur-slide captions, and spring-animated monochrome-slate bar) across Documents/PDFs/Whiteboards/Photos/Fonts with `Documents / Solstice` copy/open actions, and a clean **About Solstice** row.
+  - **Transitions**: Gliding active sidebar pill highlight + centered isometric dot-matrix cube loader (`AbstractCubeIsometricLoader`) covering tab swaps cleanly until ready.
+
+### Ref #11 — Hub 3D SpinRing Home & Soft Graphite Dark Mode
+- **What resonated**:
+  - **Clean Minimal Studio Ring**: Only the 4 active studios (**Docs**, **PDF**, **Whiteboard**, **Photo**), clean titles without numbering prefixes (`Studio 01`), borderless matte-grain cards, side navigation arrows, quiet dot indicators, and subtle continuous living animations on open studios instead of bright green `"Open"` pills.
+  - **Soft Graphite Dark Theme**: Warm neutral graphite progression (`#16171c` sidebar/shell -> `#1c1e24` inset workspace -> `#242730` cards -> `#2b2f3a` hover lift) paired with smoky pastel-graphite gradient cards (no muddy maroons or pitch-black gradients), gentle diagonal highlight sheen (`0.055` white), frosted graphite `GlassFolder` tabs, and softly toned document/PDF previews (`brightness-[0.92]`) so Dark Mode matches the calm airiness of Light Mode.
+- **Note for Next Session**: Image #4 from the Updates references (compact floating `"Version X is now available!"` toast with `Install` / `Later` buttons) and the **Settings** tab polish are queued if the user asks next, plus a future revisited Library sub-sidebar (with clean attached concave-corner geometry) when Library expands beyond Fonts.
+
+### Ref #12 — Clean Monochrome Chrome & Strict No-Pill / No-Bordered-Button Rule (PDF Home Critique)
+- **What did NOT work**: Painting PDF's chrome with bright pink icons (`Home`, 7 pink square icon boxes), colored bordered pill buttons (`Open PDF`), and count/status pill badges (`Offline PDF Studio`, `Quick Tools [7]`, `[PDF]`).
+- **Evolved rule (codified in `docs/DESIGN_SYSTEM.md`)**:
+  - All app chrome (sidebar icons, section headers, counts, buttons, tool tiles) stays calm monochrome slate/ink on white/`#f6f8fb` surfaces — zero colored button borders, zero pill clutter, zero colored square icon wrappers.
+  - PDF's signature soft dusty-blush matte palette (`#fdf0f3` -> `#fae0e7` -> `#f5ced9` -> `#eebcc9`) is reserved strictly for soft matte hero stages and thumbnail backdrops, matching Hub's PDF card in `SpinRingStats` and `GlassFolder`.
+
+### Ref #13 — Minimal Monochrome Bento Directory (Tools Reference)
+- **What resonated**: Calm, well-proportioned asymmetric bento cards (tall outer cards + stacked middle cards + balanced bottom rows) where each card showcases one bold, minimal monochrome visual mark (large typography `Aa`, clean abstract layout blocks, 3 stepped lock tiles, concentric ring icon) above a crisp icon + title + short muted description — zero clutter, zero colored icon boxes.
+- **Applied in**: **Solstice PDF Tools** (`PdfAllToolsView`, `PdfToolIllustration`) in Light Mode, with a dynamic grid span helper and gliding category tabs so adding more tools later always fills rows cleanly without orphan gaps.

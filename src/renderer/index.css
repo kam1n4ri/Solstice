@@ -35,6 +35,17 @@
   }
 }
 
+@keyframes slideInFromBottomAnimation {
+  from {
+    opacity: 0;
+    transform: translateY(8px) translateZ(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+  }
+}
+
 .animate-in {
   animation-duration: 150ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
@@ -53,6 +64,11 @@
 .animate-in.slide-in-from-top-2,
 .animate-in.fade-in.slide-in-from-top-2 {
   animation-name: slideInFromTopAnimation;
+}
+
+.animate-in.slide-in-from-bottom-2,
+.animate-in.fade-in.slide-in-from-bottom-2 {
+  animation-name: slideInFromBottomAnimation;
 }
 
 .animate-in.duration-75 {
@@ -78,11 +94,11 @@
 @keyframes viewEnterAnimation {
   from {
     opacity: 0;
-    transform: translateY(6px) translateZ(0);
+    transform: scale(0.994) translateZ(0);
   }
   to {
     opacity: 1;
-    transform: translateY(0) translateZ(0);
+    transform: scale(1) translateZ(0);
   }
 }
 
@@ -90,9 +106,85 @@
   animation: viewEnterAnimation 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Isometric Dot-Matrix Loader */
+@keyframes dot-idle {
+  0%,
+  100% {
+    opacity: var(--idle-opacity, 0.08);
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes dot-active {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes dot-orbit {
+  0% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  60% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+.dot-loader {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), var(--dot-size, 5px));
+  grid-template-rows: repeat(var(--rows, 5), var(--dot-size, 5px));
+  gap: var(--gap, 4px);
+}
+
+.dot-loader > span {
+  grid-column: var(--x);
+  grid-row: var(--y);
+  width: var(--dot-size, 5px);
+  height: var(--dot-size, 5px);
+  border-radius: 9999px;
+  background: var(--dot-color, currentColor);
+  opacity: var(--idle-opacity, 0.08);
+  animation: dot-idle var(--speed, 1.2s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.dot-loader > span.active {
+  background: var(--dot-bg, var(--dot-color, currentColor));
+  animation: dot-active var(--speed, 1.2s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.dot-loader[data-motion='orbit'] > span.active {
+  animation: dot-orbit var(--speed, 1.2s) cubic-bezier(0.4, 0, 0.2, 1) var(--delay, 0s) infinite;
+}
+
+.dot-loader.has-bloom > span.active {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dot-color, currentColor) 40%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-in,
-  .animate-view-enter {
+  .animate-view-enter,
+  .dot-loader > span {
     animation-duration: 1ms !important;
   }
 }
@@ -121,19 +213,19 @@
 
   html.dark {
     color-scheme: dark;
-    --solstice-surface: 10 11 15;
-    --solstice-surface-dim: 7 8 11;
-    --solstice-surface-container-lowest: 20 22 29;
-    --solstice-surface-container-low: 12 13 18;
-    --solstice-surface-container: 30 33 43;
-    --solstice-surface-container-high: 40 44 58;
-    --solstice-surface-container-highest: 52 57 74;
-    --solstice-on-surface: 241 243 247;
-    --solstice-on-surface-variant: 173 179 194;
-    --solstice-outline: 129 136 156;
-    --solstice-outline-variant: 96 104 128;
-    --solstice-secondary-container: 42 52 76;
-    --solstice-on-secondary-fixed-variant: 219 230 252;
+    --solstice-surface: 22 23 28;
+    --solstice-surface-dim: 17 18 22;
+    --solstice-surface-container-lowest: 36 39 48;
+    --solstice-surface-container-low: 22 23 28;
+    --solstice-surface-container: 41 44 55;
+    --solstice-surface-container-high: 47 51 64;
+    --solstice-surface-container-highest: 56 61 76;
+    --solstice-on-surface: 241 242 245;
+    --solstice-on-surface-variant: 168 173 184;
+    --solstice-outline: 126 131 144;
+    --solstice-outline-variant: 88 93 108;
+    --solstice-secondary-container: 44 52 72;
+    --solstice-on-secondary-fixed-variant: 222 228 242;
   }
 
   body {
@@ -159,10 +251,10 @@
     background: #94a3b8;
   }
   html.dark ::-webkit-scrollbar-thumb {
-    background: #323747;
+    background: #363946;
   }
   html.dark ::-webkit-scrollbar-thumb:hover {
-    background: #474e63;
+    background: #484d5e;
   }
 }
 

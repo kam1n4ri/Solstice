@@ -1,23 +1,26 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Search, X } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { TOOLS_CATALOG } from '@/data/tools';
 import { HubHeader } from './HubHeader';
+import { HubHomeView } from './HubHomeView';
 import { HubSidebar, HubViewId } from './HubSidebar';
-import { AppGrid } from './AppGrid';
 import { HubSettingsView } from './settings/HubSettingsView';
 import { HubFontView } from './fonts/HubFontView';
 import { HubFilesView } from './files/HubFilesView';
 import { HubUpdatesView } from './updates/HubUpdatesView';
+import { AbstractCubeIsometricLoader } from '@/components/ui/abstract-cube-isometric-loader';
 import { fetchGitHubReleases, checkHasUnseenUpdate } from '@/lib/hub/updatesService';
 
 export const HubView: React.FC = () => {
   const [activeView, setActiveView] = useState<HubViewId>('apps');
+  const [viewLoading, setViewLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTools, setActiveTools] = useState<ToolId[]>([]);
   const [recentFiles, setRecentFiles] = useState<RecentFileRecord[]>([]);
   const [hasUnseenUpdate, setHasUnseenUpdate] = useState<boolean>(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mainScrollRef = useRef<HTMLElement>(null);
+  const viewTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -154,11 +157,30 @@ export const HubView: React.FC = () => {
     }
   }, []);
 
-  const handleSelectView = useCallback((view: HubViewId) => {
-    setActiveView(view);
-    if (view !== 'apps') {
-      setSearchQuery('');
-    }
+  const handleSelectView = useCallback(
+    (view: HubViewId) => {
+      if (view === activeView) return;
+      if (viewTimerRef.current) window.clearTimeout(viewTimerRef.current);
+      setActiveView(view);
+      setViewLoading(true);
+      if (mainScrollRef.current) {
+        mainScrollRef.current.scrollTop = 0;
+      }
+      if (view !== 'apps') {
+        setSearchQuery('');
+      }
+      viewTimerRef.current = window.setTimeout(() => {
+        setViewLoading(false);
+        viewTimerRef.current = null;
+      }, 380);
+    },
+    [activeView]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (viewTimerRef.current) window.clearTimeout(viewTimerRef.current);
+    };
   }, []);
 
   return (
@@ -173,11 +195,7 @@ export const HubView: React.FC = () => {
       {/* Inset Rounded Workspace Canvas */}
       <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
         <div
-          className={`flex-1 flex flex-col min-w-0 rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.04)] overflow-hidden ${
-            activeView === 'apps' || activeView === 'files'
-              ? 'bg-gradient-to-b from-[#fcfdff] via-[#f9fafc] to-[#f4f7fb] dark:from-[#131620] dark:via-[#11141d] dark:to-[#0e1018]'
-              : 'bg-surface-container-lowest'
-          }`}
+          className="flex-1 flex flex-col min-w-0 rounded-2xl border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.36),inset_0_1px_0_rgba(255,255,255,0.03)] overflow-hidden bg-[#f6f8fb] dark:bg-[#1c1e24]"
         >
           <HubHeader
             searchQuery={searchQuery}
@@ -186,8 +204,40 @@ export const HubView: React.FC = () => {
             hideSearch={true}
           />
 
-          <main className="flex-1 overflow-y-auto flex flex-col">
-            <div key={activeView} className="animate-view-enter flex-1 flex flex-col">
+          <div className="relative flex-1 min-h-0 flex flex-col">
+            <div
+              className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#f6f8fb] dark:bg-[#1c1e24] ${
+                viewLoading
+                  ? 'opacity-100 transition-none'
+                  : 'opacity-0 transition-opacity duration-200 ease-out'
+              }`}
+              aria-hidden={!viewLoading}
+            >
+              <AbstractCubeIsometricLoader
+                dotSize={6}
+                gap={4}
+                speed={1.15}
+                bloom
+                className="text-slate-600/80 dark:text-slate-300/85"
+              />
+            </div>
+
+            <main
+              ref={mainScrollRef}
+              className={
+                activeView === 'fonts'
+                  ? 'flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] flex flex-col'
+                  : 'flex-1 overflow-y-auto [scrollbar-gutter:stable] flex flex-col'
+              }
+            >
+              <div
+                key={activeView}
+                className={
+                  activeView === 'fonts'
+                    ? 'flex-1 min-h-0 flex flex-col'
+                    : 'flex-1 flex flex-col'
+                }
+              >
               {activeView === 'settings' ? (
                 <HubSettingsView onOpenUpdates={() => handleSelectView('updates')} />
               ) : activeView === 'updates' ? (
@@ -197,51 +247,21 @@ export const HubView: React.FC = () => {
               ) : activeView === 'files' ? (
                 <HubFilesView onLaunchTool={handleLaunchTool} />
               ) : (
-                <div className="my-auto px-10 py-10 max-w-5xl mx-auto w-full">
-                  <div className="flex flex-col items-center text-center mb-9">
-                    <h1 className="text-[24px] font-semibold text-on-surface tracking-[-0.02em] mb-6">
-                      What would you like to open?
-                    </h1>
-
-                    <div className="group/search w-full max-w-2xl relative flex items-center rounded-2xl bg-white dark:bg-[#191d29] border border-slate-900/[0.06] dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.03),0_12px_32px_-12px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-slate-900/[0.11] dark:hover:border-white/[0.16] focus-within:border-slate-900/[0.15] dark:focus-within:border-white/[0.22] focus-within:ring-4 focus-within:ring-slate-900/[0.03] dark:focus-within:ring-white/[0.05] transition-all duration-150 overflow-hidden">
-                      <Search className="ml-4 text-slate-400 dark:text-slate-500 group-focus-within/search:text-on-surface transition-colors pointer-events-none h-4 w-4 shrink-0" />
-                      <input
-                        ref={searchInputRef}
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => handleHeaderSearchChange(e.target.value)}
-                        placeholder="Search apps or recent files..."
-                        className="flex-1 h-12 px-3.5 bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-slate-500 text-[13px] outline-none"
-                      />
-                      {searchQuery ? (
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery('')}
-                          aria-label="Clear search"
-                          className="mr-3 p-1 rounded-lg text-outline hover:text-on-surface transition-colors cursor-pointer outline-none"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      ) : (
-                        <kbd className="pointer-events-none mr-3.5 px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100/90 dark:bg-white/[0.07] border border-slate-200/80 border-b-2 dark:border-white/[0.12] shadow-[0_1px_0_rgba(15,23,42,0.04)]">
-                          /
-                        </kbd>
-                      )}
-                    </div>
-                  </div>
-
-                  <AppGrid
-                    tools={filteredTools}
-                    activeTools={activeTools}
-                    isSearching={Boolean(searchQuery.trim())}
-                    onLaunchTool={handleLaunchTool}
-                    recentFiles={filteredRecentFiles}
-                    onViewAllFiles={() => handleSelectView('files')}
-                  />
-                </div>
+                <HubHomeView
+                  searchInputRef={searchInputRef}
+                  searchQuery={searchQuery}
+                  onSearchChange={handleHeaderSearchChange}
+                  onClearSearch={() => setSearchQuery('')}
+                  tools={filteredTools}
+                  activeTools={activeTools}
+                  recentFiles={filteredRecentFiles}
+                  onLaunchTool={handleLaunchTool}
+                  onViewAllFiles={() => handleSelectView('files')}
+                />
               )}
-            </div>
-          </main>
+              </div>
+            </main>
+          </div>
         </div>
       </div>
     </div>

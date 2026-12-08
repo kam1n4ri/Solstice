@@ -21,7 +21,9 @@ export function usePdfAnnotations() {
   const [activeTool, setActiveTool] = useState<AnnotationTool>('select');
   const [highlightColor, setHighlightColor] = useState<string>(HIGHLIGHT_COLORS[0].color);
   const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].hex);
-  const [penWidth, setPenWidth] = useState<number>(2);
+  const [penWidth, setPenWidth] = useState<number>(2.5);
+  const [textColor, setTextColor] = useState<string>(PEN_COLORS[0].hex);
+  const [textSize, setTextSize] = useState<number>(14);
 
   const annotations = history.present;
   const canUndo = history.past.length > 0;
@@ -35,6 +37,17 @@ export function usePdfAnnotations() {
     }));
   }, []);
 
+  const updateAnnotation = useCallback(
+    (id: string, updater: (ann: PdfAnnotation) => PdfAnnotation) => {
+      setHistory((curr) => ({
+        past: [...curr.past.slice(-49), curr.present],
+        present: curr.present.map((ann) => (ann.id === id ? updater(ann) : ann)),
+        future: [],
+      }));
+    },
+    []
+  );
+
   const deleteAnnotation = useCallback((id: string) => {
     setHistory((curr) => ({
       past: [...curr.past.slice(-49), curr.present],
@@ -47,9 +60,8 @@ export function usePdfAnnotations() {
     setHistory((curr) => {
       if (curr.past.length === 0) return curr;
       const previous = curr.past[curr.past.length - 1];
-      const newPast = curr.past.slice(0, -1);
       return {
-        past: newPast,
+        past: curr.past.slice(0, -1),
         present: previous,
         future: [curr.present, ...curr.future.slice(0, 49)],
       };
@@ -59,20 +71,20 @@ export function usePdfAnnotations() {
   const redo = useCallback(() => {
     setHistory((curr) => {
       if (curr.future.length === 0) return curr;
-      const next = curr.future[0];
-      const newFuture = curr.future.slice(1);
       return {
         past: [...curr.past.slice(-49), curr.present],
-        present: next,
-        future: newFuture,
+        present: curr.future[0],
+        future: curr.future.slice(1),
       };
     });
   }, []);
 
-  // Keyboard shortcut handler for tool switching and undo/redo
+  const hydrateAnnotations = useCallback((initial: PdfAnnotation[]) => {
+    setHistory({ past: [], present: initial, future: [] });
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept if user is typing in an input or textarea
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -83,14 +95,12 @@ export function usePdfAnnotations() {
         return;
       }
 
-      // Undo: Ctrl+Z / Cmd+Z (without shift)
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
         undo();
         return;
       }
 
-      // Redo: Ctrl+Y / Cmd+Y OR Ctrl+Shift+Z / Cmd+Shift+Z
       if (
         (e.ctrlKey || e.metaKey) &&
         (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))
@@ -104,6 +114,9 @@ export function usePdfAnnotations() {
         case 'v':
           setActiveTool('select');
           break;
+        case 't':
+          setActiveTool('text');
+          break;
         case 'p':
           setActiveTool('pen');
           break;
@@ -114,7 +127,7 @@ export function usePdfAnnotations() {
           setActiveTool('eraser');
           break;
         case 'escape':
-          setActiveTool('select');
+          if (!e.defaultPrevented) setActiveTool('select');
           break;
       }
     };
@@ -140,11 +153,17 @@ export function usePdfAnnotations() {
     setPenColor,
     penWidth,
     setPenWidth,
+    textColor,
+    setTextColor,
+    textSize,
+    setTextSize,
     addAnnotation,
+    updateAnnotation,
     deleteAnnotation,
+    hydrateAnnotations,
     undo,
-    redo,
     canUndo,
+    redo,
     canRedo,
     exportDocumentWithAnnotations,
   };

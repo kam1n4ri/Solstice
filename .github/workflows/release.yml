@@ -67,6 +67,17 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci || npm install
 
+      - name: Setup bundled native engines
+        shell: bash
+        run: |
+          TARGET_ARG=""
+          if [[ "${{ matrix.args }}" == *"aarch64-apple-darwin"* ]]; then
+            TARGET_ARG="--target aarch64-apple-darwin"
+          elif [[ "${{ matrix.args }}" == *"x86_64-apple-darwin"* ]]; then
+            TARGET_ARG="--target x86_64-apple-darwin"
+          fi
+          node scripts/setup-engines.mjs $TARGET_ARG
+
       - name: Load release notes
         id: release_notes
         shell: bash

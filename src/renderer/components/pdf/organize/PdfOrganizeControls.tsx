@@ -1,144 +1,289 @@
-import React, { useState } from 'react';
-import { Plus, ArrowUpDown, RotateCw, RotateCcw, Undo2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpDown,
+  Check,
+  Copy,
+  Loader2,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react';
 import { OrganizeCardSize } from './PdfOrganizeTypes';
+import { cn } from '@/lib/utils';
 
 interface PdfOrganizeControlsProps {
   cardSize: OrganizeCardSize;
   onCardSizeChange: (size: OrganizeCardSize) => void;
+  selectedCount: number;
+  totalPages: number;
+  rotatedCount: number;
+  pageDelta: number;
+  canUndo: boolean;
+  isProcessing: boolean;
+  saveAsCopy?: boolean;
+  onUndo: () => void;
+  onSelectAll: () => void;
+  onClearSelection: () => void;
+  onBatchRotate: (delta: number) => void;
+  onBatchDuplicate: () => void;
+  onBatchDelete: () => void;
   onReverseOrder: () => void;
   onRotateAll: (delta: number) => void;
   onResetOrder: () => void;
   onAddFiles: () => void;
-  fileCount: number;
+  onOrganize: () => void;
+  onCancel: () => void;
 }
 
+/** Unified floating Organize toolbar with selection batch tools, transforms, and Apply CTA. */
 export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
   cardSize,
   onCardSizeChange,
+  selectedCount,
+  totalPages,
+  rotatedCount,
+  pageDelta,
+  canUndo,
+  isProcessing,
+  saveAsCopy = true,
+  onUndo,
+  onSelectAll,
+  onClearSelection,
+  onBatchRotate,
+  onBatchDuplicate,
+  onBatchDelete,
   onReverseOrder,
   onRotateAll,
   onResetOrder,
   onAddFiles,
-  fileCount,
+  onOrganize,
+  onCancel,
 }) => {
   const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isSortMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsSortMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSortMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isSortMenuOpen]);
 
   return (
-    <div className="absolute top-4 right-6 z-30 flex items-center gap-2">
-      {/* Thumbnail Size Segmented Toggle */}
-      <div className="flex items-center p-0.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-2xs text-[11px] font-semibold text-on-surface-variant">
-        <button
-          type="button"
-          onClick={() => onCardSizeChange('small')}
-          className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-            cardSize === 'small'
-              ? 'bg-surface-container text-on-surface font-bold shadow-2xs'
-              : 'text-on-surface-variant hover:text-on-surface'
-          }`}
-          title="Compact View"
-        >
-          S
-        </button>
-        <button
-          type="button"
-          onClick={() => onCardSizeChange('medium')}
-          className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-            cardSize === 'medium'
-              ? 'bg-surface-container text-on-surface font-bold shadow-2xs'
-              : 'text-on-surface-variant hover:text-on-surface'
-          }`}
-          title="Medium (Tall Page View)"
-        >
-          M
-        </button>
-        <button
-          type="button"
-          onClick={() => onCardSizeChange('large')}
-          className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-            cardSize === 'large'
-              ? 'bg-surface-container text-on-surface font-bold shadow-2xs'
-              : 'text-on-surface-variant hover:text-on-surface'
-          }`}
-          title="Large (Detailed View)"
-        >
-          L
-        </button>
-      </div>
-
-      {/* Sort / Rotate Quick Popover Toggle */}
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => setIsSortMenuOpen((prev) => !prev)}
-          className="w-8 h-8 rounded-full bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-2xs hover:shadow-xs hover:border-outline-variant/50 text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-all cursor-pointer"
-          title="Sort & Transform Options"
-        >
-          <ArrowUpDown className="w-3.5 h-3.5" />
-        </button>
-
-        {isSortMenuOpen && (
-          <div className="absolute right-0 top-10 w-48 rounded-xl bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-lg p-1.5 z-40 animate-in fade-in zoom-in-95 duration-100 font-sans text-xs">
+    <div
+      className="sticky top-4 z-30 w-full max-w-7xl mx-auto px-3 py-2 rounded-2xl bg-white/95 dark:bg-[#242730]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] flex flex-wrap items-center justify-between gap-3 select-none"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Left: Selection Batch Strip or Page Summary + Add PDF */}
+      <div className="flex items-center gap-2 min-w-0 flex-wrap">
+        {selectedCount > 0 ? (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="px-2 text-xs font-semibold text-on-surface">
+              {selectedCount} selected
+            </span>
             <button
               type="button"
-              onClick={() => {
-                onReverseOrder();
-                setIsSortMenuOpen(false);
-              }}
-              className="w-full text-left px-2.5 py-1.5 rounded-lg text-on-surface hover:bg-surface-container flex items-center gap-2 cursor-pointer font-medium"
+              onClick={() => onBatchRotate(-90)}
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#2b2f3a] text-xs font-medium text-on-surface hover:bg-slate-200/70 inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <ArrowUpDown className="w-3.5 h-3.5 text-on-surface-variant" />
-              <span>Reverse Page Order</span>
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Left</span>
             </button>
             <button
               type="button"
-              onClick={() => {
-                onRotateAll(90);
-                setIsSortMenuOpen(false);
-              }}
-              className="w-full text-left px-2.5 py-1.5 rounded-lg text-on-surface hover:bg-surface-container flex items-center gap-2 cursor-pointer font-medium"
+              onClick={() => onBatchRotate(90)}
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#2b2f3a] text-xs font-medium text-on-surface hover:bg-slate-200/70 inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <RotateCw className="w-3.5 h-3.5 text-on-surface-variant" />
-              <span>Rotate All 90° CW</span>
+              <RotateCw className="w-3.5 h-3.5" />
+              <span>Right</span>
             </button>
             <button
               type="button"
-              onClick={() => {
-                onRotateAll(-90);
-                setIsSortMenuOpen(false);
-              }}
-              className="w-full text-left px-2.5 py-1.5 rounded-lg text-on-surface hover:bg-surface-container flex items-center gap-2 cursor-pointer font-medium"
+              onClick={onBatchDuplicate}
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#2b2f3a] text-xs font-medium text-on-surface hover:bg-slate-200/70 inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-on-surface-variant" />
-              <span>Rotate All 90° CCW</span>
+              <Copy className="w-3.5 h-3.5" />
+              <span>Duplicate</span>
             </button>
-            <div className="h-px bg-outline-variant/20 my-1" />
             <button
               type="button"
-              onClick={() => {
-                onResetOrder();
-                setIsSortMenuOpen(false);
-              }}
-              className="w-full text-left px-2.5 py-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/35 flex items-center gap-2 cursor-pointer font-medium"
+              onClick={onBatchDelete}
+              className="h-8 px-2.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 text-xs font-medium text-rose-600 dark:text-rose-300 hover:bg-rose-100/80 inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <Undo2 className="w-3.5 h-3.5" />
-              <span>Reset to Original</span>
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClearSelection}
+              className="h-8 w-8 rounded-xl text-slate-400 hover:text-on-surface hover:bg-slate-900/[0.05] flex items-center justify-center cursor-pointer"
+              title="Clear selection (Esc)"
+            >
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-2 px-1.5 text-xs">
+              <span className="font-semibold text-on-surface">
+                {totalPages} {totalPages === 1 ? 'page' : 'pages'}
+              </span>
+              {(rotatedCount > 0 || pageDelta !== 0) && (
+                <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                  · {rotatedCount > 0 ? `${rotatedCount} rotated` : ''}
+                  {rotatedCount > 0 && pageDelta !== 0 ? ' · ' : ''}
+                  {pageDelta !== 0 ? `${Math.abs(pageDelta)} ${pageDelta > 0 ? 'added' : 'removed'}` : ''}
+                </span>
+              )}
+            </div>
+
+            {totalPages > 0 && (
+              <button
+                type="button"
+                onClick={onSelectAll}
+                className="h-8 px-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
+              >
+                Select all
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onAddFiles}
+              className="h-8 px-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Append pages from another PDF"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add PDF</span>
+            </button>
+          </>
         )}
       </div>
 
-      {/* Circular '+' Add File Button with Badge */}
-      <button
-        type="button"
-        onClick={onAddFiles}
-        className="relative w-8 h-8 rounded-full bg-rose-50/90 dark:bg-rose-950/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 active:scale-95 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/50 shadow-2xs hover:shadow-xs flex items-center justify-center transition-all cursor-pointer"
-        title="Add another PDF file to merge & organize"
-      >
-        <Plus className="w-4 h-4" />
-        <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-surface-container-highest text-on-surface text-[9px] font-bold font-mono flex items-center justify-center border border-outline-variant/40 shadow-2xs">
-          {fileCount}
-        </span>
-      </button>
+      {/* Right: Undo, Size, Transforms, Cancel & Apply */}
+      <div className="flex items-center gap-2 shrink-0 flex-wrap">
+        <button
+          type="button"
+          disabled={!canUndo}
+          onClick={onUndo}
+          className="h-8 px-2.5 rounded-xl text-xs font-medium text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-default"
+          title="Undo (Ctrl+Z)"
+        >
+          <Undo2 className="w-3.5 h-3.5 text-slate-500" />
+          <span className="hidden sm:inline">Undo</span>
+        </button>
+
+        {/* S | M | L Density Toggle */}
+        <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] text-[11px] font-medium">
+          {(['small', 'medium', 'large'] as const).map((size) => (
+            <button
+              key={size}
+              type="button"
+              onClick={() => onCardSizeChange(size)}
+              className={cn(
+                'px-2 py-1 rounded-lg transition-all cursor-pointer uppercase',
+                cardSize === size
+                  ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                  : 'text-slate-400 hover:text-on-surface'
+              )}
+              title={`${size} cards`}
+            >
+              {size[0]}
+            </button>
+          ))}
+        </div>
+
+        {/* Transforms Dropdown */}
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setIsSortMenuOpen((prev) => !prev)}
+            className="h-8 w-8 rounded-xl text-slate-500 hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer"
+            title="More page actions"
+          >
+            <ArrowUpDown className="w-3.5 h-3.5" />
+          </button>
+
+          {isSortMenuOpen && (
+            <div className="absolute right-0 top-10 w-48 rounded-2xl bg-white/95 dark:bg-[#242730]/95 backdrop-blur-xl border border-slate-900/[0.08] dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.2)] p-1.5 z-40 animate-in fade-in zoom-in-95 duration-100 text-xs">
+              {[
+                { label: 'Reverse Order', Icon: ArrowUpDown, action: onReverseOrder },
+                { label: 'Rotate All 90° CW', Icon: RotateCw, action: () => onRotateAll(90) },
+                { label: 'Rotate All 90° CCW', Icon: RotateCcw, action: () => onRotateAll(-90) },
+              ].map(({ label, Icon, action }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    action();
+                    setIsSortMenuOpen(false);
+                  }}
+                  className="w-full text-left px-2.5 py-2 rounded-xl text-on-surface hover:bg-slate-100/80 dark:hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer font-medium"
+                >
+                  <Icon className="w-3.5 h-3.5 text-slate-400" />
+                  <span>{label}</span>
+                </button>
+              ))}
+              <div className="h-px bg-slate-900/[0.06] dark:bg-white/[0.08] my-1" />
+              <button
+                type="button"
+                onClick={() => {
+                  onResetOrder();
+                  setIsSortMenuOpen(false);
+                }}
+                className="w-full text-left px-2.5 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50/75 dark:hover:bg-rose-950/35 flex items-center gap-2 cursor-pointer font-medium"
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+                <span>Reset to Original</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="h-4 w-px bg-slate-900/[0.08] dark:bg-white/[0.08] mx-0.5" />
+
+        <button
+          type="button"
+          disabled={isProcessing}
+          onClick={onCancel}
+          className="h-8 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          disabled={totalPages === 0 || isProcessing}
+          onClick={onOrganize}
+          className="h-8 px-3.5 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 active:scale-[0.98]"
+        >
+          {isProcessing ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            <>
+              <span>{saveAsCopy ? 'Apply & Open' : 'Apply Changes'}</span>
+              <Check className="w-3.5 h-3.5" />
+            </>
+          )}
+        </button>
+      </div>
     </div>
   );
 };

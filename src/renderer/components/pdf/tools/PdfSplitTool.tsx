@@ -1,14 +1,13 @@
 import React from 'react';
-import { ArrowLeft, Scissors, FolderOpen, Loader2 } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import { ActivePdfDocument } from '../PdfContainer';
-import { PARTITION_PALETTES } from './split/PdfSplitTypes';
 import { usePdfSplitState } from './split/usePdfSplitState';
-import { usePdfSplitDrag } from './split/usePdfSplitDrag';
-import { PdfSplitEmptyState } from './split/PdfSplitEmptyState';
+import { PdfSplitControls } from './split/PdfSplitControls';
 import { PdfSplitPageCard } from './split/PdfSplitPageCard';
 import { PdfSplitCutLine } from './split/PdfSplitCutLine';
-import { PdfSplitPartitionsPanel } from './split/PdfSplitPartitionsPanel';
 import { PdfSplitResultView } from './split/PdfSplitResultView';
+import { PdfToolHeader } from './shared/PdfToolHeader';
+import { PdfToolDropzone } from './shared/PdfToolDropzone';
 
 interface PdfSplitToolProps {
   onClose: () => void;
@@ -16,6 +15,7 @@ interface PdfSplitToolProps {
   currentDocument?: ActivePdfDocument | null;
 }
 
+/** Clean, human-friendly Split PDF studio with Visual Cuts, Pick Pages, and Every Page modes. */
 export const PdfSplitTool: React.FC<PdfSplitToolProps> = ({
   onClose,
   onOpenDocument,
@@ -30,82 +30,61 @@ export const PdfSplitTool: React.FC<PdfSplitToolProps> = ({
     docProxy,
     mode,
     setMode,
-    partitions,
-    activePartitionId,
-    setActivePartitionId,
-    typedRanges,
-    handleTypedRangesChange,
-    handleAddPartition,
-    handleRemovePartition,
-    handleUpdatePartition,
-    handleSplitAtPage,
-    handleMergePartitionWithPrevious,
-    handlePresetHalfSplit,
-    handlePresetSinglePartition,
-    handlePresetInterval,
-    pagePartitionMap,
-    splitBoundaries,
+    cutAfterPages,
+    cutGroups,
+    customGroups,
+    customRangeText,
+    setCustomRangeText,
+    selectedPageSet,
+    isDragOver,
+    setIsDragOver,
     isProcessing,
     error,
     splitResults,
     setSplitResults,
+    toggleCutAfterPage,
+    applyHalfSplit,
+    applyIntervalCuts,
+    clearCuts,
+    toggleCustomPage,
     handleSelectFile,
-    handleDropFile,
+    handleDropFiles,
+    handlePickRecent,
     handleSplit,
   } = usePdfSplitState({ currentDocument });
 
-  const { isDragging, dragRange, handlePointerDown, handlePointerEnter } = usePdfSplitDrag({
-    activePartitionId,
-    partitions,
-    onUpdatePartition: handleUpdatePartition,
-    onSelectPartition: setActivePartitionId,
-    enabled: mode === 'ranges',
-  });
+  const cutSet = new Set(cutAfterPages);
+  const activeGroups = mode === 'cuts' ? cutGroups : customGroups;
+
+  const partStartMap = new Map<number, number>();
+  if (mode === 'cuts') {
+    cutGroups.forEach((g) => partStartMap.set(g.fromPage, g.index));
+  }
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface-container-low flex flex-col font-sans select-none animate-in fade-in-50 duration-150">
-      {/* Top Header */}
-      <header className="h-14 px-6 border-b border-outline-variant/20 bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1.5"
-            title="Back to Tools"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="text-xs font-medium">Back</span>
-          </button>
-          <div className="h-4 w-px bg-outline-variant/30" />
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center">
-              <Scissors className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <h2 className="text-xs font-bold text-on-surface tracking-tight">Split PDF</h2>
-              <p className="text-[10px] text-on-surface-variant -mt-0.5">Extract ranges, split at pages, or burst</p>
-            </div>
-          </div>
-        </div>
-
-        {fileData && (
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant/25 max-w-xs truncate">
-              {fileName} ({totalPages} pages)
-            </span>
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+      <PdfToolHeader
+        title="Split PDF"
+        fileName={
+          fileData && !splitResults
+            ? `${fileName} (${totalPages} ${totalPages === 1 ? 'page' : 'pages'})`
+            : undefined
+        }
+        onClose={onClose}
+        rightAction={
+          fileData && !splitResults ? (
             <button
               type="button"
               onClick={handleSelectFile}
-              className="px-2.5 py-1 rounded-lg border border-outline-variant/30 hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
-              <FolderOpen className="w-3.5 h-3.5" />
+              <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
             </button>
-          </div>
-        )}
-      </header>
+          ) : undefined
+        }
+      />
 
-      {/* Main Content Area */}
       {splitResults ? (
         <PdfSplitResultView
           files={splitResults}
@@ -118,128 +97,116 @@ export const PdfSplitTool: React.FC<PdfSplitToolProps> = ({
           onOpenDocument={onOpenDocument}
         />
       ) : !fileData ? (
-        <PdfSplitEmptyState onSelectFile={handleSelectFile} onDropFile={handleDropFile} />
+        <PdfToolDropzone
+          title="Select a PDF to split"
+          description="Cut a document into parts visually, pull out specific pages, or split every page into its own PDF."
+          buttonLabel="Select PDF"
+          isDragOver={isDragOver}
+          error={error}
+          onSelectFile={handleSelectFile}
+          onDropFiles={handleDropFiles}
+          onDragChange={setIsDragOver}
+          onPickRecent={handlePickRecent}
+        />
       ) : (
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 flex overflow-hidden">
-            {/* Visual Page Grid */}
-            <main className="flex-1 p-6 overflow-y-auto custom-scrollbar">
-              <div className="max-w-5xl mx-auto">
-                <div className="flex items-center justify-between mb-4">
-                  <p className="text-xs font-semibold text-on-surface">
-                    Document Pages{' '}
-                    <span className="font-normal text-on-surface-variant">
-                      {isDragging && dragRange
-                        ? `— Dragging selection: Pages ${dragRange.start}–${dragRange.end}`
-                        : mode === 'ranges'
-                        ? '— Drag across pages to set partition range, or click to focus'
-                        : '— Every page will be extracted into its own document'}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2 items-center">
-                  {Array.from({ length: totalPages }).map((_, idx) => {
-                    const pageNum = idx + 1;
-                    const match = pagePartitionMap.get(pageNum);
-                    const palette = match
-                      ? PARTITION_PALETTES[match.paletteIndex % PARTITION_PALETTES.length]
-                      : undefined;
-                    const isLastPage = idx === totalPages - 1;
-                    const nextPart = splitBoundaries.get(pageNum);
-                    const nextPalette = nextPart
-                      ? PARTITION_PALETTES[nextPart.colorIndex % PARTITION_PALETTES.length]
-                      : undefined;
-                    const isDragSelected = Boolean(
-                      isDragging &&
-                        dragRange &&
-                        pageNum >= dragRange.start &&
-                        pageNum <= dragRange.end
-                    );
-
-                    return (
-                      <React.Fragment key={idx}>
-                        <PdfSplitPageCard
-                          pageIndex={idx}
-                          docProxy={docProxy}
-                          assignedPartition={match?.partition}
-                          palette={palette}
-                          isActivePartition={match?.partition.id === activePartitionId}
-                          isDragSelected={isDragSelected}
-                          onSelectPartition={setActivePartitionId}
-                          onSplitAfterPage={handleSplitAtPage}
-                          onPointerDown={(e) => handlePointerDown(pageNum, e)}
-                          onPointerEnter={() => handlePointerEnter(pageNum)}
-                          isModeExtractAll={mode === 'extract-all'}
-                          isLastPage={isLastPage}
-                        />
-
-                        {!isLastPage && mode === 'ranges' && (
-                          <PdfSplitCutLine
-                            pageNumber={pageNum}
-                            isCutBoundary={Boolean(nextPart)}
-                            nextPartition={nextPart}
-                            palette={nextPalette}
-                            onSplitHere={handleSplitAtPage}
-                            onMergeSplit={handleMergePartitionWithPrevious}
-                          />
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
-              </div>
-            </main>
-
-            {/* Right Drawer: Partitions & Range Manager */}
-            <PdfSplitPartitionsPanel
+        <div className="flex-1 overflow-y-auto px-6 sm:px-8 pb-14 custom-scrollbar">
+          <div className="pt-4">
+            <PdfSplitControls
               mode={mode}
               onSetMode={setMode}
-              partitions={partitions}
-              activePartitionId={activePartitionId}
-              onSelectActivePartition={setActivePartitionId}
-              onAddPartition={handleAddPartition}
-              onRemovePartition={handleRemovePartition}
-              onUpdatePartition={handleUpdatePartition}
-              typedRanges={typedRanges}
-              onTypedRangesChange={handleTypedRangesChange}
               totalPages={totalPages}
-              onPresetHalfSplit={handlePresetHalfSplit}
-              onPresetSinglePartition={handlePresetSinglePartition}
-              onPresetInterval={handlePresetInterval}
+              cutCount={cutAfterPages.length}
+              outputCount={mode === 'every-page' ? totalPages : activeGroups.length}
+              customRangeText={customRangeText}
+              onCustomRangeChange={setCustomRangeText}
+              onApplyHalfSplit={applyHalfSplit}
+              onApplyIntervalCuts={applyIntervalCuts}
+              onClearCuts={clearCuts}
+              isProcessing={isProcessing}
+              onSplit={handleSplit}
             />
           </div>
 
-          {/* Sticky Footer */}
-          <footer className="h-16 px-8 border-t border-outline-variant/20 bg-surface-container-lowest/95 backdrop-blur-md flex items-center justify-between flex-shrink-0">
-            <span className="text-xs text-on-surface-variant">
-              {mode === 'extract-all'
-                ? `Bursting all ${totalPages} pages into standalone documents`
-                : `${partitions.length} partition${partitions.length > 1 ? 's' : ''} configured (${typedRanges})`}
-            </span>
+          {/* Live Output Summary Strip */}
+          <div className="max-w-6xl mx-auto mt-3.5 flex flex-wrap items-center justify-between gap-2">
+            {mode !== 'every-page' ? (
+              <div className="flex items-center gap-2 flex-wrap text-xs">
+                <span className="text-slate-400 dark:text-slate-500">
+                  {activeGroups.length === 0
+                    ? 'Click pages below to pick what to extract'
+                    : mode === 'cuts' && cutAfterPages.length === 0
+                    ? 'Hover or click between pages below to place a cut line'
+                    : `Outputs ${activeGroups.length} ${activeGroups.length === 1 ? 'PDF' : 'PDFs'}:`}
+                </span>
 
-            {error && (
-              <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50/90 dark:bg-rose-950/40 px-3 py-1.5 rounded-xl border border-rose-200/70 dark:border-rose-800/50 truncate">
-                {error}
-              </p>
+                {!(mode === 'cuts' && cutAfterPages.length === 0) &&
+                  activeGroups.slice(0, 8).map((g) => (
+                    <span
+                      key={`${g.index}-${g.fromPage}-${g.toPage}`}
+                      className="px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] text-[11px] font-medium text-on-surface"
+                    >
+                      Part {g.index} · {g.label}
+                    </span>
+                  ))}
+
+                {activeGroups.length > 8 && (
+                  <span className="text-[11px] text-slate-400">
+                    +{activeGroups.length - 8} more
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Every page will become its own PDF ({totalPages} files total).
+              </span>
             )}
 
-            <button
-              type="button"
-              disabled={totalPages === 0 || isProcessing || (mode === 'ranges' && partitions.length === 0)}
-              onClick={handleSplit}
-              className="px-6 py-2.5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/45 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 border border-rose-200/70 dark:border-rose-800/50 text-rose-700 dark:text-rose-200 font-semibold text-xs tracking-wide transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40"
-            >
-              {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>
-                {isProcessing
-                  ? 'Splitting PDF...'
-                  : mode === 'extract-all'
-                  ? `Extract All ${totalPages} Pages`
-                  : `Split into ${partitions.length} Partitions`}
-              </span>
-            </button>
-          </footer>
+            {error && (
+              <div className="px-3 py-1.5 rounded-xl bg-rose-50/85 dark:bg-rose-950/35 text-xs text-rose-700 dark:text-rose-300">
+                {error}
+              </div>
+            )}
+          </div>
+
+          {/* Visual Page Row */}
+          <div className="max-w-6xl mx-auto pt-6 flex flex-wrap gap-y-6 gap-x-2 items-center">
+            {Array.from({ length: totalPages }).map((_, idx) => {
+              const pageNum = idx + 1;
+              const isLastPage = pageNum === totalPages;
+              const isCutAfter = cutSet.has(pageNum);
+
+              return (
+                <React.Fragment key={pageNum}>
+                  <PdfSplitPageCard
+                    pageIndex={idx}
+                    docProxy={docProxy}
+                    mode={mode}
+                    partNumber={partStartMap.get(pageNum)}
+                    isSelected={selectedPageSet.has(pageNum)}
+                    isLastPage={isLastPage}
+                    isCutAfter={isCutAfter}
+                    onCardClick={
+                      mode === 'custom' ? () => toggleCustomPage(pageNum) : undefined
+                    }
+                    onToggleCutAfter={
+                      mode === 'cuts' && !isLastPage
+                        ? () => toggleCutAfterPage(pageNum)
+                        : undefined
+                    }
+                  />
+
+                  {mode === 'cuts' && !isLastPage && (
+                    <PdfSplitCutLine
+                      pageNumber={pageNum}
+                      isCut={isCutAfter}
+                      partNumber={isCutAfter ? partStartMap.get(pageNum + 1) : undefined}
+                      onToggleCut={toggleCutAfterPage}
+                    />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

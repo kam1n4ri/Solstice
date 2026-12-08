@@ -1,6 +1,7 @@
-import { PDFDocument, rgb, degrees } from 'pdf-lib';
+import { LineCapStyle, PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import { PdfAnnotation } from './PdfAnnotationTypes';
 import { normalizeAngle, viewportToBase, rectViewportToBase } from './pdfRotationGeometry';
+import { drawTextAnnotationOnPage } from './pdfTextDrawHelper';
 
 interface RgbaColor {
   r: number;
@@ -64,6 +65,8 @@ export async function embedAnnotationsIntoPdf(
 
   const pdfDoc = await PDFDocument.load(originalBytes, { ignoreEncryption: true });
   const pages = pdfDoc.getPages();
+  const hasText = annotations.some((a) => a.type === 'text');
+  const textFont = hasText ? await pdfDoc.embedFont(StandardFonts.Helvetica) : null;
 
   for (const ann of annotations) {
     const pageIndex = ann.pageNumber - 1;
@@ -99,11 +102,15 @@ export async function embedAnnotationsIntoPdf(
         page.drawLine({
           start: { x: p1.x * width, y: height - p1.y * height },
           end: { x: p2.x * width, y: height - p2.y * height },
-          thickness: ann.width || 2,
+          thickness: ann.width || 2.5,
           color: rgb(r, g, b),
           opacity: strokeOpacity,
+          lineCap: LineCapStyle.Round,
         });
       }
+    } else if (ann.type === 'text' && textFont && ann.text.trim()) {
+      const colorRgb = parseColorToRgba(ann.color, DEFAULT_PEN);
+      await drawTextAnnotationOnPage(pdfDoc, page, textFont, ann, colorRgb);
     }
   }
 

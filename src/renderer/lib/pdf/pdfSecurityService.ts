@@ -1,51 +1,52 @@
-import { encryptPDF } from '@pdfsmaller/pdf-encrypt';
-import { decryptPdf } from '@shared/pdf/decryptPdf';
+import { invoke } from '@tauri-apps/api/core';
 import {
   PdfProtectPayload,
   PdfProtectResult,
   PdfUnlockPayload,
   PdfUnlockResult,
 } from '@shared/types';
-import { invoke } from '@tauri-apps/api/core';
+import { encodeHeader, readPdfBytesRaw, toRawUint8Array } from './pdfRawIpc';
+
+function resolvePayloadBody(filePath?: string, fileData?: Uint8Array | number[]): {
+  body: Uint8Array;
+  headers: Record<string, string>;
+} {
+  if (fileData) {
+    return {
+      body: toRawUint8Array(fileData),
+      headers: {},
+    };
+  }
+  return {
+    body: new Uint8Array(0),
+    headers: filePath ? { 'x-file-path': encodeHeader(filePath) } : {},
+  };
+}
 
 export async function executePdfProtect(payload: PdfProtectPayload): Promise<PdfProtectResult> {
   try {
     if (!payload.password || payload.password.trim().length === 0) {
       return { success: false, error: 'A password is required to encrypt the document.' };
     }
-
-    let srcBytes: Uint8Array;
-    if (payload.fileData) {
-      srcBytes = new Uint8Array(payload.fileData);
-    } else if (payload.filePath) {
-      const readRes = await invoke<any>('pdf_read_file', { filePath: payload.filePath });
-      if (!readRes.success || !readRes.data) {
-        return { success: false, error: `Failed to read PDF: ${payload.filePath}` };
-      }
-      srcBytes = new Uint8Array(readRes.data);
-    } else {
+    if (!payload.filePath && !payload.fileData) {
       return { success: false, error: 'No source PDF document provided.' };
     }
 
-    const encryptedBytes = await encryptPDF(srcBytes, payload.password);
+    const { body, headers } = resolvePayloadBody(payload.filePath, payload.fileData);
     const defaultName = payload.defaultName || `Protected_${Date.now()}.pdf`;
 
-    const saveRes = await invoke<any>('pdf_save_file', {
-      payload: {
-        fileName: defaultName,
-        data: Array.from(encryptedBytes),
+    return await invoke<PdfProtectResult>('pdf_qpdf_protect', body, {
+      headers: {
+        ...headers,
+        'x-password': encodeHeader(payload.password),
+        ...(payload.ownerPassword
+          ? { 'x-owner-password': encodeHeader(payload.ownerPassword) }
+          : {}),
+        'x-allow-print': String(payload.allowPrint !== false),
+        'x-allow-copy': String(payload.allowCopy !== false),
+        'x-default-name': encodeHeader(defaultName),
       },
     });
-
-    if (!saveRes.success) {
-      return { success: false, error: saveRes.error || 'Failed to save encrypted document.' };
-    }
-
-    return {
-      success: true,
-      filePath: saveRes.filePath,
-      fileName: saveRes.fileName || defaultName,
-    };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to encrypt document.' };
   }
@@ -53,39 +54,26 @@ export async function executePdfProtect(payload: PdfProtectPayload): Promise<Pdf
 
 export async function executePdfUnlock(payload: PdfUnlockPayload): Promise<PdfUnlockResult> {
   try {
-    let srcBytes: Uint8Array;
-    if (payload.fileData) {
-      srcBytes = new Uint8Array(payload.fileData);
-    } else if (payload.filePath) {
-      const readRes = await invoke<any>('pdf_read_file', { filePath: payload.filePath });
-      if (!readRes.success || !readRes.data) {
-        return { success: false, error: `Failed to read PDF: ${payload.filePath}` };
-      }
-      srcBytes = new Uint8Array(readRes.data);
-    } else {
+    if (!payload.filePath && !payload.fileData) {
       return { success: false, error: 'No source PDF document provided.' };
     }
 
-    const { bytes: cleanBytes } = await decryptPdf(srcBytes, payload.password || '');
+    const { body, headers } = resolvePayloadBody(payload.filePath, payload.fileData);
     const defaultName = payload.defaultName || `Unlocked_${Date.now()}.pdf`;
 
-    const saveRes = await invoke<any>('pdf_save_file', {
-      payload: {
-        fileName: defaultName,
-        data: Array.from(cleanBytes),
+    const res = await invoke<PdfUnlockResult>('pdf_qpdf_unlock', body, {
+      headers: {
+        ...headers,
+        'x-password': encodeHeader(payload.password || ''),
+        'x-default-name': encodeHeader(defaultName),
       },
     });
 
-    if (!saveRes.success) {
-      return { success: false, error: saveRes.error || 'Failed to save unlocked document.' };
+    if (res.success && res.filePath) {
+      const cleanBytes = await readPdfBytesRaw(res.filePath).catch(() => undefined);
+      return { ...res, data: cleanBytes };
     }
-
-    return {
-      success: true,
-      filePath: saveRes.filePath,
-      fileName: saveRes.fileName || defaultName,
-      data: Array.from(cleanBytes),
-    };
+    return res;
   } catch (err: any) {
     return { success: false, error: err?.message || 'Failed to unlock document.' };
   }

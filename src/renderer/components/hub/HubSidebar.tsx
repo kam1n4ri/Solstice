@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   Home,
   FolderOpen,
@@ -16,63 +16,85 @@ interface HubSidebarProps {
   hasUnseenUpdate?: boolean;
 }
 
+const PRIMARY_ITEMS: Array<{
+  id: HubViewId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'apps', label: 'Home', icon: Home },
+  { id: 'files', label: 'Files & Workspaces', icon: FolderOpen },
+  { id: 'fonts', label: 'Library', icon: Layers },
+];
+
 export const HubSidebar: React.FC<HubSidebarProps> = ({
   activeView,
   onSelectView,
   hasUnseenUpdate = false,
 }) => {
-  const activeItemCls =
-    'bg-surface-container-lowest dark:bg-surface-container text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.05)] border border-outline-variant/25 dark:border-white/[0.09] active:scale-[0.98]';
-  const inactiveItemCls =
-    'text-on-surface-variant hover:bg-surface-container/60 hover:text-on-surface border border-transparent active:scale-[0.98]';
+  const navRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 0,
+    visible: false,
+  });
+
+  useLayoutEffect(() => {
+    const btn = itemRefs.current[activeView];
+    if (!btn) {
+      setIndicator((prev) => ({ ...prev, visible: false }));
+      return;
+    }
+    setIndicator({ top: btn.offsetTop, height: btn.offsetHeight, visible: true });
+  }, [activeView]);
+
+  const utilityActiveCls =
+    'bg-surface-container-lowest dark:bg-[#242730] text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] active:scale-[0.98]';
+  const utilityInactiveCls =
+    'text-on-surface-variant hover:bg-surface-container/60 dark:hover:bg-white/[0.04] hover:text-on-surface border border-transparent active:scale-[0.98]';
 
   return (
     <aside className="w-60 shrink-0 h-screen flex flex-col justify-between px-3 py-4 select-none">
       <div className="space-y-6 overflow-y-auto">
-        {/* Clean Brand Wordmark */}
         <div className="px-3 pt-1 pb-1">
           <span className="text-[19px] tracking-tight font-bold text-on-surface">
             Solstice
           </span>
         </div>
 
-        {/* Primary Navigation */}
-        <nav className="space-y-1">
-          <button
-            type="button"
-            onClick={() => onSelectView('apps')}
-            className={cn(
-              'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-              activeView === 'apps' ? activeItemCls : inactiveItemCls
-            )}
-          >
-            <Home className="h-4 w-4 shrink-0" />
-            <span>Home</span>
-          </button>
+        {/* Primary Navigation with Gliding Pill Indicator */}
+        <nav ref={navRef} className="relative space-y-1">
+          {indicator.visible && (
+            <span
+              aria-hidden="true"
+              style={{ top: indicator.top, height: indicator.height }}
+              className="pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+            />
+          )}
 
-          <button
-            type="button"
-            onClick={() => onSelectView('files')}
-            className={cn(
-              'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-              activeView === 'files' ? activeItemCls : inactiveItemCls
-            )}
-          >
-            <FolderOpen className="h-4 w-4 shrink-0" />
-            <span>Files &amp; Workspaces</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onSelectView('fonts')}
-            className={cn(
-              'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-              activeView === 'fonts' ? activeItemCls : inactiveItemCls
-            )}
-          >
-            <Layers className="h-4 w-4 shrink-0" />
-            <span>Library</span>
-          </button>
+          {PRIMARY_ITEMS.map((item) => {
+            const IconComp = item.icon;
+            const active = activeView === item.id;
+            return (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  itemRefs.current[item.id] = el;
+                }}
+                type="button"
+                onClick={() => onSelectView(item.id)}
+                className={cn(
+                  'relative z-10 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 text-xs cursor-pointer active:scale-[0.98]',
+                  active
+                    ? 'text-on-surface font-medium'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/50'
+                )}
+              >
+                <IconComp className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </nav>
       </div>
 
@@ -83,16 +105,14 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
           onClick={() => onSelectView('updates')}
           className={cn(
             'w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-            activeView === 'updates' ? activeItemCls : inactiveItemCls
+            activeView === 'updates' ? utilityActiveCls : utilityInactiveCls
           )}
         >
           <div className="flex items-center gap-2.5">
             <RefreshCw className="h-4 w-4 shrink-0" />
             <span>Updates</span>
           </div>
-          {hasUnseenUpdate && (
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          )}
+          {hasUnseenUpdate && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
         </button>
 
         <button
@@ -100,7 +120,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
           onClick={() => onSelectView('settings')}
           className={cn(
             'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs cursor-pointer',
-            activeView === 'settings' ? activeItemCls : inactiveItemCls
+            activeView === 'settings' ? utilityActiveCls : utilityInactiveCls
           )}
         >
           <Settings className="h-4 w-4 shrink-0" />

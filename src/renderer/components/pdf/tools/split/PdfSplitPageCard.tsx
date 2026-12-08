@@ -1,36 +1,32 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileText, Scissors } from 'lucide-react';
-import { SplitPartition, PartitionPalette } from './PdfSplitTypes';
+import { Check, FileText, Scissors } from 'lucide-react';
+import { SplitMode } from './PdfSplitTypes';
 import { PDFDocumentProxy } from '../../pdfjsSetup';
+import { cn } from '@/lib/utils';
 
 interface PdfSplitPageCardProps {
   pageIndex: number;
   docProxy: PDFDocumentProxy | null;
-  assignedPartition?: SplitPartition;
-  palette?: PartitionPalette;
-  isActivePartition?: boolean;
-  isDragSelected?: boolean;
-  onSelectPartition?: (partitionId: string) => void;
-  onSplitAfterPage?: (pageNumber: number) => void;
-  onPointerDown?: (e: React.PointerEvent) => void;
-  onPointerEnter?: () => void;
-  isModeExtractAll?: boolean;
+  mode: SplitMode;
+  partNumber?: number;
+  isSelected?: boolean;
   isLastPage?: boolean;
+  isCutAfter?: boolean;
+  onCardClick?: () => void;
+  onToggleCutAfter?: () => void;
 }
 
+/** Crisp monochrome paper sheet card for Split PDF (zero rainbow badges). */
 export const PdfSplitPageCard: React.FC<PdfSplitPageCardProps> = ({
   pageIndex,
   docProxy,
-  assignedPartition,
-  palette,
-  isActivePartition = false,
-  isDragSelected = false,
-  onSelectPartition,
-  onSplitAfterPage,
-  onPointerDown,
-  onPointerEnter,
-  isModeExtractAll = false,
+  mode,
+  partNumber,
+  isSelected = false,
   isLastPage = false,
+  isCutAfter = false,
+  onCardClick,
+  onToggleCutAfter,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isRendered, setIsRendered] = useState(false);
@@ -45,7 +41,8 @@ export const PdfSplitPageCard: React.FC<PdfSplitPageCardProps> = ({
         const pdfPage = await docProxy.getPage(pageNumber);
         if (isCancelled) return;
 
-        const viewport = pdfPage.getViewport({ scale: 0.22 });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = pdfPage.getViewport({ scale: 0.34 * dpr });
         const canvas = canvasRef.current;
         if (!canvas) return;
 
@@ -72,105 +69,87 @@ export const PdfSplitPageCard: React.FC<PdfSplitPageCardProps> = ({
     };
   }, [docProxy, pageNumber, isRendered]);
 
-  const borderClass = isDragSelected
-    ? 'border-rose-300 dark:border-rose-700 bg-rose-50/60 dark:bg-rose-950/35 ring-2 ring-rose-200/70 dark:ring-rose-800/50 scale-[1.01] shadow-xs'
-    : isModeExtractAll
-    ? 'border-rose-200/80 dark:border-rose-800/50 bg-rose-50/20 dark:bg-rose-950/20'
-    : assignedPartition && palette
-    ? `${palette.cardBorder} ${palette.cardBg}`
-    : 'border-outline-variant/30 bg-surface-container-lowest hover:border-outline-variant/60';
-
-  const activeRing = isActivePartition && !isDragSelected
-    ? 'ring-2 ring-rose-300/40 dark:ring-rose-700/40 shadow-xs'
-    : '';
-
-  const handleClick = () => {
-    if (assignedPartition && onSelectPartition) {
-      onSelectPartition(assignedPartition.id);
-    }
-  };
+  const showSelection = mode === 'custom';
 
   return (
     <div
-      onClick={handleClick}
-      onPointerDown={onPointerDown}
-      onPointerEnter={onPointerEnter}
-      draggable={false}
-      onDragStart={(e) => e.preventDefault()}
-      className={`group relative flex flex-col items-center justify-between w-40 h-56 p-2.5 rounded-2xl border transition-all duration-150 select-none cursor-pointer shadow-xs hover:shadow-md hover:scale-[1.01] ${borderClass} ${activeRing}`}
-      title={
-        isModeExtractAll
-          ? `Page ${pageNumber} will be exported as its own file`
-          : assignedPartition
-          ? `Page ${pageNumber} is assigned to ${assignedPartition.name} (Drag across pages to set partition range)`
-          : `Page ${pageNumber}`
-      }
+      onClick={onCardClick}
+      className={cn(
+        'group relative w-36 sm:w-40 flex flex-col items-center select-none transition-all duration-150',
+        onCardClick && 'cursor-pointer'
+      )}
     >
-      {/* Top Header Badge */}
-      <div className="w-full flex items-center justify-between">
-        <span className="text-[10px] font-mono font-bold text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md border border-outline-variant/25">
-          Page {pageNumber}
-        </span>
-
-        {isDragSelected ? (
-          <span className="text-[9px] font-bold text-rose-700 dark:text-rose-300 bg-rose-100/80 dark:bg-rose-950/60 px-1.5 py-0.5 rounded border border-rose-200/80 dark:border-rose-800/50 shadow-2xs">
-            Selected
-          </span>
-        ) : isModeExtractAll ? (
-          <span className="text-[9px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 px-1.5 py-0.5 rounded border border-rose-200/60 dark:border-rose-800/50">
-            Part {pageNumber}
-          </span>
-        ) : assignedPartition && palette ? (
-          <span
-            className={`text-[9px] font-bold px-1.5 py-0.5 rounded border border-outline-variant/25 shadow-2xs ${palette.badgeBg} ${palette.badgeText}`}
-          >
-            {assignedPartition.name}
-          </span>
-        ) : (
-          <span className="text-[9px] text-outline group-hover:text-on-surface-variant">
-            Unassigned
-          </span>
+      {/* Crisp Sheet */}
+      <div
+        className={cn(
+          'relative w-full aspect-[3/4] rounded-xl overflow-hidden bg-white dark:bg-[#242730] transition-all duration-200 flex items-center justify-center',
+          showSelection && isSelected
+            ? 'ring-2 ring-[#141416] dark:ring-white shadow-[0_12px_26px_-10px_rgba(15,23,42,0.18)]'
+            : 'border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)]'
         )}
-      </div>
-
-      {/* Center Canvas Preview */}
-      <div className="flex-1 w-full my-1.5 flex items-center justify-center overflow-hidden rounded-lg bg-surface-container-low/70 border border-outline-variant/20 relative pointer-events-none">
+      >
         <canvas
           ref={canvasRef}
           draggable={false}
-          className={`max-w-full max-h-full object-contain rounded bg-white shadow-2xs transition-opacity duration-200 ${
+          className={cn(
+            'w-full h-full object-contain bg-white transition-opacity duration-200 dark:brightness-[0.94]',
             isRendered ? 'opacity-100' : 'opacity-0'
-          }`}
+          )}
         />
         {!isRendered && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-outline">
-            <FileText className="w-6 h-6 animate-pulse" />
-            <span className="text-[10px] mt-1 font-mono">{pageNumber}</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-300 dark:text-slate-600">
+            <FileText className="w-5 h-5" />
           </div>
         )}
-      </div>
 
-      {/* Bottom Footer Label & Quick Split Button */}
-      <div className="w-full flex items-center justify-between px-0.5">
-        <span className="text-[10px] text-on-surface-variant group-hover:text-on-surface font-medium truncate">
-          {assignedPartition ? assignedPartition.name : 'Unassigned'}
-        </span>
+        {/* Top-left context tag: Part start or Selection dot */}
+        {showSelection ? (
+          <div
+            className={cn(
+              'absolute top-2 left-2 w-5 h-5 rounded-full flex items-center justify-center transition-all shadow-xs',
+              isSelected
+                ? 'bg-[#141416] dark:bg-white text-white dark:text-[#141416] opacity-100'
+                : 'bg-white/95 dark:bg-[#2b2f3a] border border-slate-900/[0.15] text-transparent opacity-0 group-hover:opacity-100'
+            )}
+          >
+            <Check className="w-3 h-3 stroke-[2.4]" />
+          </div>
+        ) : mode === 'cuts' && partNumber ? (
+          <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-slate-900/[0.06] dark:bg-white/[0.12] backdrop-blur-xs text-[10px] font-medium text-on-surface">
+            Part {partNumber}
+          </span>
+        ) : mode === 'every-page' ? (
+          <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-slate-900/[0.06] dark:bg-white/[0.12] backdrop-blur-xs text-[10px] font-medium text-slate-500 dark:text-slate-300">
+            Solo
+          </span>
+        ) : null}
 
-        {!isModeExtractAll && !isLastPage && onSplitAfterPage && (
+        {/* Quick Cut toggle button for trackpads in Visual Cuts mode */}
+        {mode === 'cuts' && !isLastPage && onToggleCutAfter && (
           <button
             type="button"
-            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
-              onSplitAfterPage(pageNumber);
+              onToggleCutAfter();
             }}
-            className="opacity-0 group-hover:opacity-100 p-1 rounded-md bg-surface-container-lowest hover:bg-rose-50/80 dark:hover:bg-rose-950/45 text-on-surface-variant hover:text-rose-600 dark:hover:text-rose-300 border border-outline-variant/25 transition-all cursor-pointer"
-            title={`Split after Page ${pageNumber}`}
+            className={cn(
+              'absolute bottom-2 right-2 h-7 px-2 rounded-lg text-[10px] font-medium inline-flex items-center gap-1 transition-all cursor-pointer shadow-xs',
+              isCutAfter
+                ? 'bg-[#141416] dark:bg-white text-white dark:text-[#141416] opacity-100'
+                : 'bg-white/95 dark:bg-[#242730]/95 text-slate-600 dark:text-slate-300 border border-slate-900/[0.08] opacity-0 group-hover:opacity-100 hover:text-on-surface'
+            )}
+            title={isCutAfter ? `Remove cut after Page ${pageNumber}` : `Cut after Page ${pageNumber}`}
           >
-            <Scissors className="w-2.5 h-2.5" />
+            <Scissors className="w-3 h-3" />
+            <span>{isCutAfter ? 'Cut' : 'Split'}</span>
           </button>
         )}
       </div>
+
+      {/* Page Number Footer */}
+      <span className="mt-2 text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
+        Page {pageNumber}
+      </span>
     </div>
   );
 };

@@ -4,45 +4,79 @@ interface UsePdfReaderShortcutsOptions {
   currentPage: number;
   numPages: number;
   isOrganizeMode: boolean;
+  isSearchOpen?: boolean;
   onJumpToPage: (page: number) => void;
   onToggleSearch: () => void;
+  onCloseSearch?: () => void;
   onExitOrganize: () => void;
+  onSaveNow?: () => void;
 }
 
 /**
- * Registers keyboard shortcuts for the PDF reader and Organize Mode.
+ * Registers keyboard shortcuts for the PDF reader and Organize Mode without stealing focus from buttons or inputs.
  */
 export function usePdfKeyboardShortcuts({
   currentPage,
   numPages,
   isOrganizeMode,
+  isSearchOpen = false,
   onJumpToPage,
   onToggleSearch,
+  onCloseSearch,
   onExitOrganize,
+  onSaveNow,
 }: UsePdfReaderShortcutsOptions): void {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const activeEl = window.document.activeElement;
+      const activeEl = window.document.activeElement as HTMLElement | null;
       const activeTag = (activeEl?.tagName || '').toLowerCase();
-      const isInput =
+      const isTextField =
         activeTag === 'input' ||
         activeTag === 'textarea' ||
         activeTag === 'select' ||
-        (activeEl as HTMLElement)?.isContentEditable;
-      if (isInput) return;
+        Boolean(activeEl?.isContentEditable);
 
-      if (isOrganizeMode) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          onExitOrganize();
-        }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        onSaveNow?.();
         return;
       }
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
         e.preventDefault();
         onToggleSearch();
-      } else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+        return;
+      }
+
+      if (isTextField) return;
+
+      if (e.key === 'Escape') {
+        if (isOrganizeMode) {
+          e.preventDefault();
+          onExitOrganize();
+          return;
+        }
+        if (isSearchOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          onCloseSearch?.();
+          return;
+        }
+        return;
+      }
+
+      if (isOrganizeMode) return;
+
+      // Never intercept Space / Arrow keys when a button, link, or interactive widget holds focus
+      const isInteractiveControl =
+        activeTag === 'button' ||
+        activeTag === 'a' ||
+        activeEl?.getAttribute('role') === 'button' ||
+        Boolean(activeEl?.closest('[data-popover="pdf-tool-options"]'));
+
+      if (isInteractiveControl) return;
+
+      if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
         e.preventDefault();
         onJumpToPage(Math.min(numPages, currentPage + 1));
       } else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
@@ -65,7 +99,17 @@ export function usePdfKeyboardShortcuts({
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, numPages, isOrganizeMode, onJumpToPage, onToggleSearch, onExitOrganize]);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [
+    currentPage,
+    numPages,
+    isOrganizeMode,
+    isSearchOpen,
+    onJumpToPage,
+    onToggleSearch,
+    onCloseSearch,
+    onExitOrganize,
+    onSaveNow,
+  ]);
 }

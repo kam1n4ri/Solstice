@@ -1,245 +1,232 @@
 import React from 'react';
+import { Loader2 } from 'lucide-react';
 import {
   PageNumberOptions,
   FORMAT_PRESETS,
   POSITION_GRID,
-  PAGE_NUMBER_COLORS,
-  FONT_OPTIONS,
   PageNumberPosition,
 } from './PdfPageNumberTypes';
+import { PdfPageNumberStyleSection } from './PdfPageNumberStyleSection';
+import { cn } from '@/lib/utils';
 
 interface PdfPageNumberInspectorProps {
   options: PageNumberOptions;
   onChange: (options: PageNumberOptions) => void;
   totalPages: number;
+  outputName: string;
+  setOutputName: (name: string) => void;
+  error: string | null;
+  isProcessing: boolean;
+  onApplyPageNumbers: () => void;
 }
 
+/** Monochrome right inspector for Page Numbers with visual 6-point placement & pinned Apply CTA. */
 export const PdfPageNumberInspector: React.FC<PdfPageNumberInspectorProps> = ({
   options,
   onChange,
   totalPages,
+  outputName,
+  setOutputName,
+  error,
+  isProcessing,
+  onApplyPageNumbers,
 }) => {
   const update = (patch: Partial<PageNumberOptions>) => {
     onChange({ ...options, ...patch });
   };
 
   return (
-    <div className="w-80 border-l border-outline-variant/20 bg-surface-container-lowest flex flex-col h-full overflow-y-auto p-5 space-y-5 select-none">
-      {/* 1. Placement Grid */}
-      <div>
-        <label className="text-[11px] font-bold text-on-surface uppercase tracking-wider block mb-2">
-          Page Position
-        </label>
-        <div className="p-2.5 rounded-2xl bg-surface-container-low border border-outline-variant/25 space-y-2">
-          <div className="text-[10px] text-on-surface-variant font-medium text-center">Header (Top)</div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {POSITION_GRID.slice(0, 3).map((pos) => {
-              const active = options.position === pos.id;
-              return (
-                <button
-                  key={pos.id}
-                  onClick={() => update({ position: pos.id as PageNumberPosition })}
-                  className={`py-2 px-1 text-center rounded-xl text-[11px] font-semibold border transition-all cursor-pointer ${
-                    active
-                      ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-300/80 dark:border-rose-700/60 text-rose-700 dark:text-rose-200'
-                      : 'bg-surface-container-lowest border-outline-variant/25 text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                  }`}
-                  title={pos.align}
-                >
-                  {pos.label.split(' ')[1]}
-                </button>
-              );
-            })}
+    <aside className="w-80 border-l border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#242730] flex flex-col h-full select-none font-sans">
+      <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
+        {/* Visual 6-Zone Position Frame */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold text-on-surface">Position</label>
+            <span className="text-[11px] text-slate-400 capitalize">
+              {options.position.replace('-', ' ')}
+            </span>
           </div>
 
-          <div className="text-[10px] text-on-surface-variant font-medium text-center pt-1">Footer (Bottom)</div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {POSITION_GRID.slice(3, 6).map((pos) => {
-              const active = options.position === pos.id;
-              return (
+          <div className="p-3 rounded-2xl bg-[#f6f8fb] dark:bg-[#1c1e24] space-y-4">
+            <div className="grid grid-cols-3 gap-1.5">
+              {POSITION_GRID.slice(0, 3).map((pos) => (
                 <button
                   key={pos.id}
+                  type="button"
                   onClick={() => update({ position: pos.id as PageNumberPosition })}
-                  className={`py-2 px-1 text-center rounded-xl text-[11px] font-semibold border transition-all cursor-pointer ${
-                    active
-                      ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-300/80 dark:border-rose-700/60 text-rose-700 dark:text-rose-200'
-                      : 'bg-surface-container-lowest border-outline-variant/25 text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                  }`}
-                  title={pos.align}
+                  title={pos.label}
+                  className={cn(
+                    'h-8 rounded-lg text-[11px] font-medium transition-all cursor-pointer',
+                    options.position === pos.id
+                      ? 'bg-[#141416] text-white dark:bg-white dark:text-[#141416] font-semibold shadow-2xs'
+                      : 'bg-white dark:bg-[#242730] text-slate-500 hover:text-on-surface'
+                  )}
                 >
                   {pos.label.split(' ')[1]}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className="space-y-1 px-4 opacity-45">
+              <div className="h-1 w-full rounded-full bg-slate-300 dark:bg-white/20" />
+              <div className="h-1 w-4/5 rounded-full bg-slate-300 dark:bg-white/20" />
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {POSITION_GRID.slice(3, 6).map((pos) => (
+                <button
+                  key={pos.id}
+                  type="button"
+                  onClick={() => update({ position: pos.id as PageNumberPosition })}
+                  title={pos.label}
+                  className={cn(
+                    'h-8 rounded-lg text-[11px] font-medium transition-all cursor-pointer',
+                    options.position === pos.id
+                      ? 'bg-[#141416] text-white dark:bg-white dark:text-[#141416] font-semibold shadow-2xs'
+                      : 'bg-white dark:bg-[#242730] text-slate-500 hover:text-on-surface'
+                  )}
+                >
+                  {pos.label.split(' ')[1]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* 2. Numbering Format */}
-      <div>
-        <label className="text-[11px] font-bold text-on-surface uppercase tracking-wider block mb-2">
-          Format
-        </label>
-        <div className="flex flex-wrap gap-1.5 mb-2.5">
-          {FORMAT_PRESETS.map((item) => {
-            const active = options.format === item.format;
-            return (
+        <div className="h-px bg-slate-900/[0.05] dark:bg-white/[0.06]" />
+
+        {/* Number Format */}
+        <div className="space-y-2.5">
+          <label className="text-xs font-semibold text-on-surface block">Format</label>
+          <div className="flex flex-wrap gap-1.5">
+            {FORMAT_PRESETS.map((item) => (
               <button
                 key={item.format}
+                type="button"
                 onClick={() => update({ format: item.format })}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-                  active
-                    ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-300/80 dark:border-rose-700/60 text-rose-700 dark:text-rose-200'
-                    : 'bg-surface-container-low border-outline-variant/25 text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                }`}
+                className={cn(
+                  'px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer',
+                  options.format === item.format
+                    ? 'bg-[#141416] text-white dark:bg-white dark:text-[#141416] font-semibold'
+                    : 'bg-[#f6f8fb] dark:bg-[#1c1e24] text-slate-600 dark:text-slate-300 hover:text-on-surface'
+                )}
               >
                 {item.label}
               </button>
-            );
-          })}
-        </div>
-        <input
-          type="text"
-          value={options.format}
-          onChange={(e) => update({ format: e.target.value })}
-          placeholder="e.g. Page {n} of {total}"
-          className="w-full px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface font-mono focus:outline-none focus:border-rose-300/70"
-        />
-        <p className="text-[10px] text-on-surface-variant mt-1">Use {'{n}'} for page number, {'{total}'} for total pages.</p>
-      </div>
-
-      {/* 3. Page Scope */}
-      <div>
-        <label className="text-[11px] font-bold text-on-surface uppercase tracking-wider block mb-1.5">
-          Apply To Pages
-        </label>
-        <select
-          value={options.pagesScope}
-          onChange={(e) => update({ pagesScope: e.target.value as any })}
-          className="w-full px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70 cursor-pointer"
-        >
-          <option value="all">All Pages (1 to {totalPages})</option>
-          <option value="skip-first">Skip First Page (Exclude Cover)</option>
-          <option value="odd">Odd Pages Only</option>
-          <option value="even">Even Pages Only</option>
-          <option value="range">Custom Page Range</option>
-        </select>
-
-        {options.pagesScope === 'range' && (
+            ))}
+          </div>
           <input
             type="text"
-            value={options.customPages}
-            onChange={(e) => update({ customPages: e.target.value })}
-            placeholder="e.g. 2-5, 8"
-            className="w-full mt-2 px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70"
+            value={options.format}
+            onChange={(e) => update({ format: e.target.value })}
+            placeholder="Page {n} of {total}"
+            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
           />
-        )}
-      </div>
-
-      {/* 4. Numbering Parameters */}
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="text-[11px] font-medium text-on-surface-variant block mb-1">First Number</label>
-          <input
-            type="number"
-            min={1}
-            value={options.firstNumber}
-            onChange={(e) => update({ firstNumber: Math.max(1, parseInt(e.target.value || '1', 10)) })}
-            className="w-full px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70"
-          />
+          <p className="text-[11px] text-slate-400">
+            Use {'{n}'} for page number and {'{total}'} for total ({totalPages}).
+          </p>
         </div>
-        <div>
-          <label className="text-[11px] font-medium text-on-surface-variant block mb-1">Offset</label>
-          <input
-            type="number"
-            value={options.startOffset}
-            onChange={(e) => update({ startOffset: parseInt(e.target.value || '0', 10) })}
-            className="w-full px-3 py-1.5 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-rose-300/70"
-          />
-        </div>
-      </div>
 
-      {/* 5. Typography & Font Family */}
-      <div>
-        <label className="text-[11px] font-bold text-on-surface uppercase tracking-wider block mb-2">
-          Font Style
-        </label>
-        <div className="grid grid-cols-3 gap-1.5">
-          {FONT_OPTIONS.map((f) => {
-            const active = options.fontFamily === f.id;
-            return (
+        <div className="h-px bg-slate-900/[0.05] dark:bg-white/[0.06]" />
+
+        {/* Pages Scope */}
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-on-surface block">Pages</label>
+          <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+            {[
+              { id: 'all' as const, label: 'All' },
+              { id: 'skip-first' as const, label: 'Skip 1st' },
+              { id: 'odd' as const, label: 'Odd' },
+              { id: 'even' as const, label: 'Even' },
+              { id: 'range' as const, label: 'Range' },
+            ].map((item) => (
               <button
-                key={f.id}
-                onClick={() => update({ fontFamily: f.id })}
-                className={`py-1.5 text-center rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-                  active
-                    ? 'bg-rose-50/90 dark:bg-rose-950/45 border-rose-300/80 dark:border-rose-700/60 text-rose-700 dark:text-rose-200'
-                    : 'bg-surface-container-low border-outline-variant/25 text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                }`}
-                style={{ fontFamily: f.family }}
+                key={item.id}
+                type="button"
+                onClick={() => update({ pagesScope: item.id })}
+                className={cn(
+                  'flex-1 min-w-[46px] py-1 px-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer text-center',
+                  options.pagesScope === item.id
+                    ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                    : 'text-slate-500 hover:text-on-surface'
+                )}
               >
-                {f.label}
+                {item.label}
               </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 6. Font Size & Margin Sliders */}
-      <div className="space-y-3">
-        <div>
-          <div className="flex items-center justify-between text-xs mb-1">
-            <span className="font-medium text-on-surface-variant">Font Size</span>
-            <span className="font-mono text-on-surface-variant font-semibold">{options.fontSize}pt</span>
+            ))}
           </div>
-          <input
-            type="range"
-            min={8}
-            max={18}
-            value={options.fontSize}
-            onChange={(e) => update({ fontSize: parseInt(e.target.value, 10) })}
-            className="w-full accent-rose-500 cursor-pointer"
-          />
-        </div>
 
-        <div>
-          <div className="flex items-center justify-between text-xs mb-1">
-            <span className="font-medium text-on-surface-variant">Edge Margin</span>
-            <span className="font-mono text-on-surface-variant font-semibold">{options.margin}pt</span>
-          </div>
-          <input
-            type="range"
-            min={16}
-            max={54}
-            value={options.margin}
-            onChange={(e) => update({ margin: parseInt(e.target.value, 10) })}
-            className="w-full accent-rose-500 cursor-pointer"
-          />
-        </div>
-      </div>
+          {options.pagesScope === 'range' && (
+            <input
+              type="text"
+              value={options.customPages}
+              onChange={(e) => update({ customPages: e.target.value })}
+              placeholder="e.g. 2-5, 8"
+              className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
+            />
+          )}
 
-      {/* 7. Color Swatches */}
-      <div>
-        <label className="text-[11px] font-bold text-on-surface uppercase tracking-wider block mb-2">
-          Color
-        </label>
-        <div className="flex items-center gap-2 flex-wrap">
-          {PAGE_NUMBER_COLORS.map((c) => {
-            const active = options.colorHex.toLowerCase() === c.hex.toLowerCase();
-            return (
-              <button
-                key={c.hex}
-                onClick={() => update({ colorHex: c.hex })}
-                className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
-                  active ? 'scale-110 border-on-surface ring-2 ring-rose-300/70' : 'border-outline-variant/30 hover:scale-105'
-                }`}
-                style={{ backgroundColor: c.hex }}
-                title={c.name}
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label className="text-[11px] font-medium text-slate-400 block mb-1">Start at #</label>
+              <input
+                type="number"
+                min={1}
+                value={options.firstNumber}
+                onChange={(e) =>
+                  update({ firstNumber: Math.max(1, parseInt(e.target.value || '1', 10)) })
+                }
+                className="w-full h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
               />
-            );
-          })}
+            </div>
+            <div>
+              <label className="text-[11px] font-medium text-slate-400 block mb-1">Offset</label>
+              <input
+                type="number"
+                value={options.startOffset}
+                onChange={(e) => update({ startOffset: parseInt(e.target.value || '0', 10) })}
+                className="w-full h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
+              />
+            </div>
+          </div>
         </div>
+
+        <div className="h-px bg-slate-900/[0.05] dark:bg-white/[0.06]" />
+
+        <PdfPageNumberStyleSection options={options} onUpdate={update} />
       </div>
-    </div>
+
+      {/* Pinned Save & Apply Dock */}
+      <div className="p-4 border-t border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#242730] space-y-2.5 shrink-0">
+        <div>
+          <label className="text-[11px] font-medium text-slate-400 block mb-1">
+            Output file name
+          </label>
+          <input
+            type="text"
+            value={outputName}
+            onChange={(e) => setOutputName(e.target.value)}
+            placeholder="Numbered_Document.pdf"
+            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
+          />
+        </div>
+
+        {error && (
+          <div className="px-3 py-2 rounded-xl bg-rose-50/85 dark:bg-rose-950/35 text-xs text-rose-700 dark:text-rose-300">
+            {error}
+          </div>
+        )}
+
+        <button
+          type="button"
+          disabled={totalPages === 0 || isProcessing}
+          onClick={onApplyPageNumbers}
+          className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 active:scale-[0.99]"
+        >
+          {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          <span>{isProcessing ? 'Adding Numbers...' : 'Add Page Numbers'}</span>
+        </button>
+      </div>
+    </aside>
   );
 };

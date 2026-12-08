@@ -1,19 +1,15 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import {
-  Plus,
-  AlertCircle,
-  CheckCircle2,
-  ChevronRight,
-  Image as ImageIcon,
-  Volume2,
-  Sliders,
-  LayoutTemplate,
-} from 'lucide-react';
+import { Plus, WifiOff } from 'lucide-react';
+import { GoogleCatalogFont } from '@shared/types';
 import { GOOGLE_FONTS_CATALOG, BUILTIN_SUITE_FONTS } from './HubFontsCatalog';
-import { HubFontCard } from './HubFontCard';
+import {
+  ensureFontPreviewStylesheets,
+  loadFullGoogleFontsCatalog,
+} from './googleFontsDirectory';
+import { HubFontCatalogGrid } from './HubFontCatalogGrid';
 import { HubFontFilters, FontCategoryItem } from './HubFontFilters';
+import { HubToast } from '../HubToast';
 import { useHubFonts } from './useHubFonts';
-import { cn } from '@/lib/utils';
 
 const CATEGORIES: FontCategoryItem[] = [
   { id: 'all', label: 'All' },
@@ -24,58 +20,89 @@ const CATEGORIES: FontCategoryItem[] = [
   { id: 'monospace', label: 'Monospace' },
 ];
 
-const UPCOMING_LIBRARY_SECTIONS = [
-  { id: 'media', label: 'Images & Logos', note: 'Saved stamps and brand marks', icon: ImageIcon },
-  { id: 'audio', label: 'Audio & Clips', note: 'Reusable sound beds and cues', icon: Volume2 },
-  { id: 'presets', label: 'Presets & Transitions', note: 'Color looks and video effects', icon: Sliders },
-  { id: 'templates', label: 'Templates', note: 'Reusable layouts across apps', icon: LayoutTemplate },
-];
+const VISIBLE_BATCH = 24;
+
+const SOFT_BUTTON_CLS =
+  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer';
 
 export const HubFontView: React.FC = () => {
+  const [catalogFonts, setCatalogFonts] = useState<GoogleCatalogFont[]>(GOOGLE_FONTS_CATALOG);
   const [searchQuery, setSearchQuery] = useState('');
   const [previewText, setPreviewText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'catalog' | 'installed'>('catalog');
-  const [showFutureSections, setShowFutureSections] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_BATCH);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [previewLoadFailed, setPreviewLoadFailed] = useState(false);
 
   const {
     installedFonts,
     downloadingId,
+    justInstalledId,
     feedback,
+    dismissFeedback,
     handleDownload,
     handleImportLocal,
     handleDelete,
   } = useHubFonts();
 
   useEffect(() => {
-    const linkId = 'solstice-hub-font-preview-stylesheet';
-    if (!document.getElementById(linkId)) {
-      const link = document.createElement('link');
-      link.id = linkId;
-      link.rel = 'stylesheet';
-      link.href =
-        'https://fonts.googleapis.com/css2?family=Poppins&family=Montserrat&family=Raleway&family=Open+Sans&family=Cinzel&family=DM+Serif+Display&family=Baskervville&family=Cormorant+Garamond&family=Dancing+Script&family=Pacifico&family=Great+Vibes&family=Shadows+Into+Light&family=Bebas+Neue&family=Abril+Fatface&family=Righteous&family=Fira+Code&family=Space+Mono&display=swap';
-      document.head.appendChild(link);
-    }
+    let alive = true;
+    loadFullGoogleFontsCatalog().then((full) => {
+      if (alive && full.length > GOOGLE_FONTS_CATALOG.length) {
+        setCatalogFonts(full);
+      }
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  const isInstalledMap = useMemo(() => {
-    const map = new Set<string>();
-    installedFonts.forEach((f) => map.add(f.name.toLowerCase()));
-    return map;
-  }, [installedFonts]);
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOnline(true);
+      setPreviewLoadFailed(false);
+    };
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    setVisibleCount(VISIBLE_BATCH);
+  }, [selectedCategory, searchQuery, activeTab]);
+
+  const builtinNameSet = useMemo(
+    () => new Set(BUILTIN_SUITE_FONTS.map((f) => f.name.toLowerCase())),
+    []
+  );
+
+  const nonBuiltinInstalled = useMemo(
+    () => installedFonts.filter((f) => !builtinNameSet.has(f.name.toLowerCase())),
+    [installedFonts, builtinNameSet]
+  );
+
+  const isInstalledMap = useMemo(
+    () => new Set(installedFonts.map((f) => f.name.toLowerCase())),
+    [installedFonts]
+  );
 
   const filterList = <T extends { name: string; category: string; tagline?: string }>(items: T[]) => {
     const q = searchQuery.toLowerCase().trim();
-    return items.filter((f) => {
-      const matchesCategory = selectedCategory === 'all' || f.category === selectedCategory;
-      const matchesQuery =
-        !q ||
-        f.name.toLowerCase().includes(q) ||
-        (f.tagline?.toLowerCase().includes(q) ?? false) ||
-        f.category.toLowerCase().includes(q);
-      return matchesCategory && matchesQuery;
-    });
+    return items.filter(
+      (f) =>
+        (selectedCategory === 'all' || f.category === selectedCategory) &&
+        (!q ||
+          f.name.toLowerCase().includes(q) ||
+          (f.tagline?.toLowerCase().includes(q) ?? false) ||
+          f.category.toLowerCase().includes(q))
+    );
   };
 
   const filteredBuiltin = useMemo(
@@ -83,58 +110,62 @@ export const HubFontView: React.FC = () => {
     [selectedCategory, searchQuery]
   );
   const filteredCatalog = useMemo(
-    () => filterList(GOOGLE_FONTS_CATALOG),
-    [selectedCategory, searchQuery]
+    () =>
+      filterList(
+        catalogFonts.filter(
+          (f) =>
+            !builtinNameSet.has(f.name.toLowerCase()) &&
+            (!isInstalledMap.has(f.name.toLowerCase()) ||
+              justInstalledId === f.name)
+        )
+      ),
+    [catalogFonts, builtinNameSet, isInstalledMap, justInstalledId, selectedCategory, searchQuery]
   );
   const filteredInstalled = useMemo(
-    () => filterList(installedFonts),
-    [installedFonts, selectedCategory, searchQuery]
+    () => filterList(nonBuiltinInstalled),
+    [nonBuiltinInstalled, selectedCategory, searchQuery]
   );
 
-  const totalSuiteAvailable = BUILTIN_SUITE_FONTS.length + installedFonts.length;
+  const visibleCatalog = useMemo(
+    () => filteredCatalog.slice(0, visibleCount),
+    [filteredCatalog, visibleCount]
+  );
+  const remainingCatalogCount = filteredCatalog.length - visibleCatalog.length;
+
+  useEffect(() => {
+    if (activeTab !== 'catalog' || visibleCatalog.length === 0) return;
+    ensureFontPreviewStylesheets(
+      visibleCatalog.map((f) => f.name),
+      setPreviewLoadFailed
+    );
+  }, [activeTab, visibleCatalog]);
+
+  const totalSuiteAvailable = BUILTIN_SUITE_FONTS.length + nonBuiltinInstalled.length;
   const hasActiveFilter = selectedCategory !== 'all' || searchQuery.trim().length > 0;
-  const hasResults =
-    activeTab === 'catalog'
-      ? filteredCatalog.length > 0
-      : filteredBuiltin.length > 0 || filteredInstalled.length > 0;
 
   return (
-    <div className="flex flex-col w-full px-7 pt-4 pb-12 max-w-5xl mx-auto">
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-xl font-semibold text-on-surface tracking-tight">
-            Library
-          </h1>
-          <span className="text-xs text-outline">
-            Fonts &middot; {totalSuiteAvailable} ready
-          </span>
-        </div>
+    <div className="flex flex-col flex-1 min-h-0 w-full max-w-5xl mx-auto px-8 pt-6 pb-8">
+      <header className="mb-5 shrink-0 flex items-center justify-between gap-4">
+        <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
+          Library
+        </h1>
 
         <button
           type="button"
           onClick={handleImportLocal}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container border border-outline-variant/25 transition-colors cursor-pointer"
+          className={SOFT_BUTTON_CLS}
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-3.5 w-3.5 shrink-0" />
           <span>Import Font</span>
         </button>
       </header>
 
-      {feedback && (
-        <div
-          className={cn(
-            'flex items-center gap-2.5 px-4 py-2.5 rounded-xl border mb-5 text-xs animate-in fade-in duration-200',
-            feedback.type === 'success'
-              ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200/70 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300'
-              : 'bg-rose-50/70 dark:bg-rose-950/40 border-rose-200/70 dark:border-rose-800/50 text-rose-800 dark:text-rose-300'
-          )}
-        >
-          {feedback.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-          ) : (
-            <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
-          )}
-          <span>{feedback.message}</span>
+      {activeTab === 'catalog' && (!isOnline || previewLoadFailed) && (
+        <div className="shrink-0 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-50/65 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-800/90 dark:text-amber-300 text-xs mb-4">
+          <WifiOff className="h-3.5 w-3.5 shrink-0" />
+          <span>
+            You are offline — un-installed Discover previews fall back to your system font, while your Installed and Built-in fonts continue working offline.
+          </span>
         </div>
       )}
 
@@ -151,106 +182,28 @@ export const HubFontView: React.FC = () => {
         categories={CATEGORIES}
       />
 
-      {hasResults ? (
-        <div key={activeTab} className="divide-y divide-outline-variant/15 animate-in fade-in duration-150">
-          {activeTab === 'catalog' ? (
-            filteredCatalog.map((f) => {
-              const installed = isInstalledMap.has(f.name.toLowerCase());
-              return (
-                <HubFontCard
-                  key={f.id}
-                  font={f}
-                  isInstalled={installed}
-                  isDownloading={downloadingId === f.name}
-                  sampleText={f.previewSentence}
-                  previewOverride={previewText}
-                  onDownload={() => handleDownload(f.name, f.category)}
-                  onDelete={installed ? () => handleDelete(f.name) : undefined}
-                />
-              );
-            })
-          ) : (
-            <>
-              {filteredBuiltin.map((f) => (
-                <HubFontCard
-                  key={`builtin-${f.id}`}
-                  font={f}
-                  isInstalled={true}
-                  isPreinstalled={true}
-                  isDownloading={false}
-                  sampleText={f.previewSentence}
-                  previewOverride={previewText}
-                  onDownload={() => {}}
-                />
-              ))}
-              {filteredInstalled.map((f) => (
-                <HubFontCard
-                  key={f.id}
-                  font={f}
-                  isInstalled={true}
-                  isDownloading={false}
-                  sampleText="The quick brown fox jumps over the lazy dog."
-                  previewOverride={previewText}
-                  onDownload={() => {}}
-                  onDelete={() => handleDelete(f.id)}
-                />
-              ))}
-            </>
-          )}
-        </div>
-      ) : (
-        <div className="py-16 text-center rounded-2xl bg-surface-container-low/40 border border-outline-variant/20">
-          <p className="text-xs text-on-surface-variant">
-            No fonts match your current search or filter.
-          </p>
-          {hasActiveFilter && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedCategory('all');
-              }}
-              className="mt-3 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest border border-outline-variant/30 text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
-      )}
+      <HubFontCatalogGrid
+        activeTab={activeTab}
+        filterKey={`${selectedCategory}::${searchQuery}`}
+        visibleCatalog={visibleCatalog}
+        remainingCatalogCount={remainingCatalogCount}
+        filteredInstalled={filteredInstalled}
+        filteredBuiltin={filteredBuiltin}
+        downloadingId={downloadingId}
+        justInstalledId={justInstalledId}
+        previewText={previewText}
+        hasActiveFilter={hasActiveFilter}
+        softButtonCls={SOFT_BUTTON_CLS}
+        onLoadMore={() => setVisibleCount((prev) => prev + VISIBLE_BATCH)}
+        onDownload={handleDownload}
+        onDelete={handleDelete}
+        onResetFilters={() => {
+          setSearchQuery('');
+          setSelectedCategory('all');
+        }}
+      />
 
-      {/* Collapsible Future Library Sections */}
-      <div className="mt-10 pt-5 border-t border-outline-variant/15">
-        <button
-          type="button"
-          onClick={() => setShowFutureSections((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-outline hover:text-on-surface transition-colors cursor-pointer"
-        >
-          <ChevronRight
-            className={cn('h-3.5 w-3.5 transition-transform duration-150', showFutureSections && 'rotate-90')}
-          />
-          <span>Coming to Library ({UPCOMING_LIBRARY_SECTIONS.length})</span>
-        </button>
-
-        {showFutureSections && (
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 animate-in fade-in slide-in-from-top-2 duration-150">
-            {UPCOMING_LIBRARY_SECTIONS.map((item) => {
-              const IconComp = item.icon;
-              return (
-                <div
-                  key={item.id}
-                  className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-surface-container-low/60 border border-outline-variant/15"
-                >
-                  <IconComp className="h-4 w-4 text-outline shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-on-surface/85">{item.label}</p>
-                    <p className="text-[11px] text-outline mt-0.5 leading-snug">{item.note}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <HubToast toast={feedback} onDismiss={dismissFeedback} />
     </div>
   );
 };

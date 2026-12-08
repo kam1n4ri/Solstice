@@ -1,12 +1,28 @@
 import React, { useState } from 'react';
-import { OrganizePage, DragState, OrganizeCardSize } from './PdfOrganizeTypes';
+import { X } from 'lucide-react';
+import { OrganizeFile, OrganizePage, DragState, OrganizeCardSize } from './PdfOrganizeTypes';
 import { PdfOrganizeCard } from './PdfOrganizeCard';
 import { PdfOrganizeControls } from './PdfOrganizeControls';
 import { PDFDocumentProxy } from '../pdfjsSetup';
 
 interface PdfOrganizeGridProps {
+  files: OrganizeFile[];
   pages: OrganizePage[];
+  initialPageCount: number;
   docProxies: Map<string, PDFDocumentProxy | null>;
+  selectedIds: Set<string>;
+  canUndo: boolean;
+  isProcessing: boolean;
+  saveAsCopy?: boolean;
+  error: string | null;
+  onUndo: () => void;
+  onSelectPage: (index: number, e: React.MouseEvent) => void;
+  onSelectAll: () => void;
+  onClearSelection: () => void;
+  onBatchRotate: (delta: number) => void;
+  onBatchDuplicate: () => void;
+  onBatchDelete: () => void;
+  onPreviewPage: (index: number) => void;
   onReorderPages: (fromIndex: number, toIndex: number, position: 'before' | 'after') => void;
   onRotatePage: (index: number, delta: number) => void;
   onRotateAll: (delta: number) => void;
@@ -15,13 +31,31 @@ interface PdfOrganizeGridProps {
   onReverseOrder: () => void;
   onResetOrder: () => void;
   onAddFiles: () => void;
-  fileCount: number;
+  onRemoveFile: (fileId: string) => void;
+  onOrganize: () => void;
+  onCancel: () => void;
   isMultiFile: boolean;
 }
 
+/** Full-width drafting table layout with floating toolbar, responsive auto-fill grid, and multi-file strip. */
 export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
+  files,
   pages,
+  initialPageCount,
   docProxies,
+  selectedIds,
+  canUndo,
+  isProcessing,
+  saveAsCopy = true,
+  error,
+  onUndo,
+  onSelectPage,
+  onSelectAll,
+  onClearSelection,
+  onBatchRotate,
+  onBatchDuplicate,
+  onBatchDelete,
+  onPreviewPage,
   onReorderPages,
   onRotatePage,
   onRotateAll,
@@ -30,7 +64,9 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
   onReverseOrder,
   onResetOrder,
   onAddFiles,
-  fileCount,
+  onRemoveFile,
+  onOrganize,
+  onCancel,
   isMultiFile,
 }) => {
   const [dragState, setDragState] = useState<DragState>({
@@ -99,39 +135,106 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
 
   const gridClass =
     cardSize === 'large'
-      ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-8'
+      ? 'grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-7'
       : cardSize === 'small'
-      ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6'
-      : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-8';
+      ? 'grid-cols-[repeat(auto-fill,minmax(135px,1fr))] gap-5'
+      : 'grid-cols-[repeat(auto-fill,minmax(185px,1fr))] gap-6';
+
+  const rotatedCount = pages.filter((p) => p.rotation !== 0).length;
+  const pageDelta = pages.length - initialPageCount;
 
   return (
-    <div className="flex-1 h-full flex flex-col overflow-hidden bg-surface-container-low/70 relative select-none">
-      <PdfOrganizeControls
-        cardSize={cardSize}
-        onCardSizeChange={setCardSize}
-        onReverseOrder={onReverseOrder}
-        onRotateAll={onRotateAll}
-        onResetOrder={onResetOrder}
-        onAddFiles={onAddFiles}
-        fileCount={fileCount}
-      />
+    <div
+      className="flex-1 h-full overflow-y-auto bg-[#f6f8fb] dark:bg-[#1c1e24] px-6 sm:px-8 pb-14 custom-scrollbar select-none"
+      onClick={() => {
+        if (selectedIds.size > 0) onClearSelection();
+      }}
+    >
+      <div className="pt-4">
+        <PdfOrganizeControls
+          cardSize={cardSize}
+          onCardSizeChange={setCardSize}
+          selectedCount={selectedIds.size}
+          totalPages={pages.length}
+          rotatedCount={rotatedCount}
+          pageDelta={pageDelta}
+          canUndo={canUndo}
+          isProcessing={isProcessing}
+          saveAsCopy={saveAsCopy}
+          onUndo={onUndo}
+          onSelectAll={onSelectAll}
+          onClearSelection={onClearSelection}
+          onBatchRotate={onBatchRotate}
+          onBatchDuplicate={onBatchDuplicate}
+          onBatchDelete={onBatchDelete}
+          onReverseOrder={onReverseOrder}
+          onRotateAll={onRotateAll}
+          onResetOrder={onResetOrder}
+          onAddFiles={onAddFiles}
+          onOrganize={onOrganize}
+          onCancel={onCancel}
+        />
+      </div>
 
-      {/* Spacious Grid Viewport */}
-      <div className="flex-1 overflow-y-auto p-6 sm:p-10 custom-scrollbar">
+      {/* Multi-file strip & Error feedback (only shown when relevant) */}
+      {(isMultiFile || error) && (
+        <div
+          className="max-w-7xl mx-auto mt-3 flex flex-wrap items-center justify-between gap-2"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {isMultiFile && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {files.map((file) => (
+                <div
+                  key={file.id}
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/90 dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] text-xs"
+                >
+                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-900/[0.06] dark:bg-white/[0.1] text-on-surface">
+                    {file.prefix}
+                  </span>
+                  <span className="truncate max-w-[160px] font-medium text-on-surface">
+                    {file.name}
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-400">{file.pageCount}p</span>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFile(file.id)}
+                    className="p-0.5 rounded text-slate-400 hover:text-rose-600 cursor-pointer"
+                    title="Remove file"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {error && (
+            <div className="px-3 py-1.5 rounded-xl bg-rose-50/85 dark:bg-rose-950/35 text-xs text-rose-700 dark:text-rose-300">
+              {error}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Full-Width Sheet Grid */}
+      <div className="max-w-7xl mx-auto pt-6">
         {pages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-8">
+          <div className="py-24 flex flex-col items-center justify-center text-center">
             <p className="text-sm font-semibold text-on-surface">All pages have been removed.</p>
-            <p className="text-xs text-on-surface-variant mt-1">Reset your pages or add another PDF file to continue.</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+              Restore the original pages, undo, or add another PDF file.
+            </p>
             <button
               type="button"
               onClick={onResetOrder}
-              className="mt-4 px-4 py-2 rounded-xl bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100/80 dark:hover:bg-rose-900/50 transition-colors cursor-pointer"
+              className="mt-4 h-9 px-4 rounded-xl bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 shadow-[0_1px_3px_rgba(15,23,42,0.05)] text-on-surface text-xs font-medium hover:bg-white transition-colors cursor-pointer"
             >
-              Reset Pages
+              Restore Original Pages
             </button>
           </div>
         ) : (
-          <div className={`grid ${gridClass} justify-items-center max-w-7xl mx-auto pb-12`}>
+          <div className={`grid ${gridClass}`}>
             {pages.map((page, index) => (
               <PdfOrganizeCard
                 key={page.id}
@@ -140,6 +243,12 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
                 docProxy={docProxies.get(page.fileId) || null}
                 dragState={dragState}
                 cardSize={cardSize}
+                isSelected={selectedIds.has(page.id)}
+                onSelect={(idx, e) => {
+                  e.stopPropagation();
+                  onSelectPage(idx, e);
+                }}
+                onPreview={onPreviewPage}
                 onDragStart={handleDragStart}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}

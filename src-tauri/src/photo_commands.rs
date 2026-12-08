@@ -119,7 +119,11 @@ fn read_photo_path_payload(app: &AppHandle, path: &PathBuf) -> PhotoOpenResponse
 #[tauri::command]
 pub async fn photo_open_file(app: AppHandle, file_path: Option<String>) -> Result<PhotoOpenResponse, String> {
     if let Some(p) = file_path {
-        return Ok(read_photo_path_payload(&app, &PathBuf::from(p)));
+        return tauri::async_runtime::spawn_blocking(move || {
+            read_photo_path_payload(&app, &PathBuf::from(p))
+        })
+        .await
+        .map_err(|e| e.to_string());
     }
 
     let picked = tauri::async_runtime::spawn_blocking(|| {
@@ -135,7 +139,11 @@ pub async fn photo_open_file(app: AppHandle, file_path: Option<String>) -> Resul
     .map_err(|e| e.to_string())?;
 
     match picked {
-        Some(path) => Ok(read_photo_path_payload(&app, &path)),
+        Some(path) => tauri::async_runtime::spawn_blocking(move || {
+            read_photo_path_payload(&app, &path)
+        })
+        .await
+        .map_err(|e| e.to_string()),
         None => Ok(PhotoOpenResponse {
             success: false,
             file_path: None,
@@ -161,27 +169,29 @@ pub async fn photo_pick_image_layer() -> Result<PhotoPickImageResponse, String> 
     .map_err(|e| e.to_string())?;
 
     match picked {
-        Some(path) => {
+        Some(path) => tauri::async_runtime::spawn_blocking(move || {
             let title = path
                 .file_stem()
                 .and_then(|s| s.to_str())
                 .map(sanitize_photo_title)
                 .unwrap_or_else(|| "Image layer".to_string());
             match read_image_as_data_url(&path) {
-                Ok(data_url) => Ok(PhotoPickImageResponse {
+                Ok(data_url) => PhotoPickImageResponse {
                     success: true,
                     title: Some(title),
                     image_data_url: Some(data_url),
                     error: None,
-                }),
-                Err(e) => Ok(PhotoPickImageResponse {
+                },
+                Err(e) => PhotoPickImageResponse {
                     success: false,
                     title: None,
                     image_data_url: None,
                     error: Some(e),
-                }),
+                },
             }
-        }
+        })
+        .await
+        .map_err(|e| e.to_string()),
         None => Ok(PhotoPickImageResponse {
             success: false,
             title: None,

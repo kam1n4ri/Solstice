@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { ActivePdfDocument } from '../../PdfContainer';
 import { MergeFileItem, MergeResultData } from './PdfMergeTypes';
+import { RecentPdfItem } from '../../home/PdfRecentStorage';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
 import { sortByNaturalFileName } from '@/lib/pdf/pdfFileOrder';
 
@@ -24,6 +25,7 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MergeResultData | null>(null);
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const handleAddFiles = async () => {
     try {
@@ -121,7 +123,31 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
   useTauriFileDrop({
     enabled: !result && !isProcessing,
     onDropPaths: handleDropPaths,
+    onDragChange: setIsDragOver,
   });
+
+  const handlePickRecent = async (item: RecentPdfItem) => {
+    if (!item.filePath || !window.solsticeAPI?.pdfReadFile) return;
+    if (files.some((f) => f.filePath === item.filePath)) return;
+    const res = await window.solsticeAPI.pdfReadFile(item.filePath).catch(() => null);
+    if (res?.success && res.data) {
+      const bytes = new Uint8Array(res.data);
+      const displayName = `${item.title.replace(/\.pdf$/i, '')}.pdf`;
+      setFiles((prev) => [
+        ...prev,
+        {
+          id: `${item.filePath}-${Date.now()}`,
+          filePath: item.filePath,
+          fileName: displayName,
+          fileSize: res.fileSize ?? bytes.byteLength,
+          fileData: bytes,
+        },
+      ]);
+      setError(null);
+    } else {
+      setError(res?.error || 'Could not read selected PDF file.');
+    }
+  };
 
   const handleMove = (index: number, direction: 'left' | 'right') => {
     const targetIndex = direction === 'left' ? index - 1 : index + 1;
@@ -140,12 +166,15 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
     setFiles((prev) => sortByNaturalFileName(prev));
   };
 
-  const handleDragStart = (_e: React.DragEvent, index: number) => {
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
     setDraggedIdx(index);
   };
 
   const handleDragOver = (e: React.DragEvent, index: number) => {
     e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
     if (draggedIdx === null || draggedIdx === index) return;
     const updated = [...files];
     const [moved] = updated.splice(draggedIdx, 1);
@@ -156,6 +185,10 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
+    setDraggedIdx(null);
+  };
+
+  const handleDragEnd = () => {
     setDraggedIdx(null);
   };
 
@@ -213,14 +246,18 @@ export function usePdfMergeState(currentDocument?: ActivePdfDocument | null) {
     result,
     setResult,
     draggedIdx,
+    isDragOver,
+    setIsDragOver,
     handleAddFiles,
     handleDropFiles,
+    handlePickRecent,
     handleMove,
     handleRemove,
     handleSortAlphabetical,
     handleDragStart,
     handleDragOver,
     handleDrop,
+    handleDragEnd,
     handleMerge,
   };
 }

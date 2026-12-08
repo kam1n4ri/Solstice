@@ -20,6 +20,7 @@ import {
 } from '../src/renderer/components/photo/engine/photoHitTest';
 import { createBlankProject, createShapeLayer } from '../src/renderer/components/photo/engine/photoDefaults';
 import { buildFilterString } from '../src/renderer/components/photo/engine/photoRenderer';
+import { extractFontUrlsFromCss } from '../src/renderer/lib/hub/tauriFontBridge';
 import { Schema } from '@tiptap/pm/model';
 
 export async function runAllTests(): Promise<void> {
@@ -152,10 +153,42 @@ export async function runAllTests(): Promise<void> {
     const doc = await PDFDocument.create();
     doc.addPage([200, 300]);
     const orig = await doc.save();
-    const out = await embedAnnotationsIntoPdf(orig, [], 90);
+    const out = await embedAnnotationsIntoPdf(
+      orig,
+      [
+        {
+          id: 'txt-1',
+          type: 'text',
+          pageNumber: 1,
+          xRatio: 0.25,
+          yRatio: 0.25,
+          widthRatio: 0.4,
+          text: 'Reviewed θ = ω²r OK',
+          fontSize: 14,
+          color: '#141416',
+        },
+        {
+          id: 'pen-1',
+          type: 'pen',
+          pageNumber: 1,
+          points: [{ xRatio: 0.1, yRatio: 0.1 }, { xRatio: 0.2, yRatio: 0.2 }],
+          color: '#141416',
+          width: 2.5,
+        },
+      ],
+      90
+    );
     const reloaded = await PDFDocument.load(out);
     assert.equal(reloaded.getPage(0).getRotation().angle, 90, 'Expected reader rotation to persist in saved PDF');
-    results.push('pdfRotationGeometry + PDF rotation persistence');
+    assert.ok(out.byteLength > orig.byteLength, 'Expected embedded text & pen annotations to increase PDF size');
+    // Verify second save onto an already-90-deg-rotated page works with Unicode text cleanly
+    const out2 = await embedAnnotationsIntoPdf(
+      out,
+      [{ id: 'txt-2', type: 'text', pageNumber: 1, xRatio: 0.3, yRatio: 0.4, text: 'Rotated π check', fontSize: 16, color: '#e11d48' }],
+      0
+    );
+    assert.ok(out2.byteLength > out.byteLength, 'Expected rotated-page Unicode note to embed without throwing');
+    results.push('pdfRotationGeometry + text/rotation annotation persistence');
   }
 
   // 8. Solstice Photo hit-test, snapping, crop clamping & filter builder
@@ -181,6 +214,40 @@ export async function runAllTests(): Promise<void> {
     assert.equal(buildFilterString({ ...shape.adjustments }), 'none');
     assert.ok(buildFilterString({ ...shape.adjustments, brightness: 120, saturation: 80 }).includes('brightness(120%)'));
     results.push('photoHitTest + snap + crop clamp + filter builder');
+  }
+
+  // 9. Google Fonts CSS binary extraction (.ttf and .woff2)
+  {
+    const ttfCss = `
+      @font-face {
+        font-family: 'Poppins';
+        font-weight: 400;
+        src: url(https://fonts.gstatic.com/s/poppins/v24/reg.ttf) format('truetype');
+      }
+      @font-face {
+        font-family: 'Poppins';
+        font-weight: 700;
+        src: url(https://fonts.gstatic.com/s/poppins/v24/bold.ttf) format('truetype');
+      }
+    `;
+    const parsedTtf = extractFontUrlsFromCss(ttfCss, 'Poppins');
+    assert.equal(parsedTtf.regularExt, 'ttf');
+    assert.equal(parsedTtf.regularUrl, 'https://fonts.gstatic.com/s/poppins/v24/reg.ttf');
+    assert.equal(parsedTtf.boldExt, 'ttf');
+    assert.equal(parsedTtf.boldUrl, 'https://fonts.gstatic.com/s/poppins/v24/bold.ttf');
+
+    const woff2Css = `
+      /* latin */
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 200 800;
+        src: url(https://fonts.gstatic.com/s/plusjakartasans/v12/var.woff2) format('woff2');
+      }
+    `;
+    const parsedWoff2 = extractFontUrlsFromCss(woff2Css, 'Plus Jakarta Sans');
+    assert.equal(parsedWoff2.regularExt, 'woff2');
+    assert.equal(parsedWoff2.regularUrl, 'https://fonts.gstatic.com/s/plusjakartasans/v12/var.woff2');
+    results.push('tauriFontBridge CSS extraction (.ttf + .woff2)');
   }
 
   console.log(`Passed ${results.length} TypeScript unit test suites:`);

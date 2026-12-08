@@ -5,6 +5,8 @@ import { PageDimensions } from './usePdfDocument';
 import { AnnotationTool, PdfAnnotation } from './annotations/PdfAnnotationTypes';
 import { PdfContextMenu } from './PdfContextMenu';
 import { PdfSearchHighlightState } from './pdfSearchHighlight';
+import { PdfFormFieldInfo } from '@shared/types';
+import { cn } from '@/lib/utils';
 
 interface PdfCanvasProps {
   numPages: number;
@@ -15,18 +17,21 @@ interface PdfCanvasProps {
   onPageChange: (pageNumber: number) => void;
   defaultDims: PageDimensions;
   scrollTarget?: { page: number; seq: number } | null;
-  forceRenderAll?: boolean;
-  onAllPagesRendered?: () => void;
   searchHighlight?: PdfSearchHighlightState | null;
   annotations?: PdfAnnotation[];
   activeTool?: AnnotationTool;
   highlightColor?: string;
   penColor?: string;
   penWidth?: number;
+  textColor?: string;
+  textSize?: number;
   onAddAnnotation?: (annotation: PdfAnnotation) => void;
+  onUpdateAnnotation?: (id: string, updater: (ann: PdfAnnotation) => PdfAnnotation) => void;
   onDeleteAnnotation?: (id: string) => void;
   onSearchText?: (query: string) => void;
   onZoomChange?: (scale: number | ((prev: number) => number)) => void;
+  formFields?: PdfFormFieldInfo[];
+  onUpdateFormField?: (id: string, patch: { value?: string; checked?: boolean }) => void;
 }
 
 export const PdfCanvas: React.FC<PdfCanvasProps> = ({
@@ -38,17 +43,20 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
   onPageChange,
   defaultDims,
   scrollTarget,
-  forceRenderAll = false,
-  onAllPagesRendered,
   searchHighlight,
   annotations,
   activeTool,
   highlightColor,
   penColor,
   penWidth,
+  textColor,
+  textSize,
   onAddAnnotation,
+  onUpdateAnnotation,
   onDeleteAnnotation,
   onZoomChange,
+  formFields,
+  onUpdateFormField,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [visiblePages, setVisiblePages] = useState<Set<number>>(new Set([1, 2]));
@@ -57,67 +65,54 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
   const isProgrammaticScrollRef = useRef(false);
   const lastReportedPageRef = useRef(currentPage);
   const scrollRafIdRef = useRef<number | null>(null);
-  const renderedPagesRef = useRef<Set<number>>(new Set());
-  const printNotifiedRef = useRef(false);
+  const intersectingPagesRef = useRef<Set<number>>(new Set());
 
-  // Reset rendered tracking when page layout changes
-  useEffect(() => {
-    renderedPagesRef.current.clear();
-  }, [numPages, scale, rotation]);
-
-  // Expand visible pages to render the full document cleanly before printing
-  useEffect(() => {
-    if (!forceRenderAll || numPages === 0) {
-      printNotifiedRef.current = false;
-      return;
-    }
-    const allPages = new Set<number>(Array.from({ length: numPages }, (_, i) => i + 1));
-    setVisiblePages(allPages);
-    if (renderedPagesRef.current.size >= numPages && !printNotifiedRef.current) {
-      printNotifiedRef.current = true;
-      onAllPagesRendered?.();
-    }
-  }, [forceRenderAll, numPages, onAllPagesRendered]);
-
-  const handlePageRendered = useCallback(
-    (pageNumber: number) => {
-      renderedPagesRef.current.add(pageNumber);
-      if (
-        forceRenderAll &&
-        !printNotifiedRef.current &&
-        renderedPagesRef.current.size >= numPages
-      ) {
-        printNotifiedRef.current = true;
-        onAllPagesRendered?.();
-      }
-    },
-    [forceRenderAll, numPages, onAllPagesRendered]
-  );
-
-  // 1. Lazy render pages near viewport (buffer)
+  // 1. Sliding-window virtualization around visible viewport + currentPage (frees off-screen canvases)
   useEffect(() => {
     const container = containerRef.current;
     if (!container || numPages === 0) return;
 
+    const rebuildWindow = () => {
+      const next = new Set<number>();
+      const anchors =
+        intersectingPagesRef.current.size > 0
+          ? Array.from(intersectingPagesRef.current)
+          : [Math.max(1, Math.min(numPages, lastReportedPageRef.current || 1))];
+
+      for (const p of anchors) {
+        for (let offset = -2; offset <= 2; offset++) {
+          const candidate = p + offset;
+          if (candidate >= 1 && candidate <= numPages) next.add(candidate);
+        }
+      }
+
+      setVisiblePages((prev) => {
+        if (prev.size === next.size) {
+          let identical = true;
+          for (const page of next) {
+            if (!prev.has(page)) {
+              identical = false;
+              break;
+            }
+          }
+          if (identical) return prev;
+        }
+        return next;
+      });
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = new Set<number>();
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const pageNum = parseInt(entry.target.getAttribute('data-page-number') || '1', 10);
-            visible.add(pageNum);
-            if (pageNum > 1) visible.add(pageNum - 1);
-            if (pageNum < numPages) visible.add(pageNum + 1);
-          }
+          const pageNum = parseInt(entry.target.getAttribute('data-page-number') || '1', 10);
+          if (entry.isIntersecting) intersectingPagesRef.current.add(pageNum);
+          else intersectingPagesRef.current.delete(pageNum);
         });
-
-        if (visible.size > 0) {
-          setVisiblePages((prev) => new Set([...prev, ...visible]));
-        }
+        rebuildWindow();
       },
       {
         root: container,
-        rootMargin: '600px 0px',
+        rootMargin: '500px 0px',
         threshold: 0,
       }
     );
@@ -127,6 +122,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
 
     return () => {
       observer.disconnect();
+      intersectingPagesRef.current.clear();
     };
   }, [numPages, scale, rotation]);
 
@@ -231,12 +227,27 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
     return map;
   }, [annotations]);
 
+  const formFieldsByPage = useMemo(() => {
+    const map = new Map<number, PdfFormFieldInfo[]>();
+    if (!formFields) return map;
+    for (let i = 0; i < formFields.length; i++) {
+      const f = formFields[i];
+      const list = map.get(f.pageNumber) || [];
+      list.push(f);
+      map.set(f.pageNumber, list);
+    }
+    return map;
+  }, [formFields]);
+
   return (
     <div
       ref={containerRef}
       onScroll={handleScroll}
       onContextMenu={handleContextMenu}
-      className="flex-1 w-full h-full overflow-y-auto overflow-x-auto p-6 flex flex-col items-center custom-scrollbar bg-surface-container-low/70"
+      className={cn(
+        'flex-1 w-full h-full overflow-y-auto overflow-x-auto px-6 pb-10 flex flex-col items-center custom-scrollbar bg-[#f6f8fb] dark:bg-[#1c1e24]',
+        formFields && formFields.length > 0 ? 'pt-24' : 'pt-16'
+      )}
     >
       <div className="flex flex-col items-center min-w-full">
         {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNumber) => (
@@ -254,10 +265,14 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
             highlightColor={highlightColor}
             penColor={penColor}
             penWidth={penWidth}
+            textColor={textColor}
+            textSize={textSize}
             onAddAnnotation={onAddAnnotation}
+            onUpdateAnnotation={onUpdateAnnotation}
             onDeleteAnnotation={onDeleteAnnotation}
-            onPageRendered={handlePageRendered}
             searchHighlight={searchHighlight}
+            formFields={formFieldsByPage.get(pageNumber)}
+            onUpdateFormField={onUpdateFormField}
           />
         ))}
       </div>

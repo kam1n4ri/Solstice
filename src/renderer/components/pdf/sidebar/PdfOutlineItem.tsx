@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronRight, ChevronDown, Bookmark } from 'lucide-react';
+import { ChevronRight, Bookmark } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PDFDocumentProxy } from '../pdfjsSetup';
 
 export interface OutlineNode {
@@ -48,17 +49,16 @@ export const PdfOutlineItem: React.FC<PdfOutlineItemProps> = ({
       >
         {hasChildren ? (
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               setIsOpen(!isOpen);
             }}
-            className="p-0.5 rounded hover:bg-surface-container text-on-surface-variant group-hover:text-on-surface transition-colors"
+            className="p-0.5 rounded hover:bg-surface-container text-on-surface-variant group-hover:text-on-surface transition-colors cursor-pointer"
           >
-            {isOpen ? (
-              <ChevronDown className="w-3.5 h-3.5" />
-            ) : (
-              <ChevronRight className="w-3.5 h-3.5" />
-            )}
+            <ChevronRight
+              className={`w-3.5 h-3.5 transition-transform duration-150 ${isOpen ? 'rotate-90' : ''}`}
+            />
           </button>
         ) : (
           <Bookmark className="w-3 h-3 text-on-surface-variant flex-shrink-0 ml-0.5" />
@@ -69,19 +69,27 @@ export const PdfOutlineItem: React.FC<PdfOutlineItemProps> = ({
         </span>
       </div>
 
-      {hasChildren && isOpen && (
-        <div className="flex flex-col">
-          {item.items!.map((child, idx) => (
-            <PdfOutlineItem
-              key={`${child.title}-${idx}`}
-              item={child}
-              doc={doc}
-              depth={depth + 1}
-              onJumpToPage={onJumpToPage}
-            />
-          ))}
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {hasChildren && isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col overflow-hidden"
+          >
+            {item.items!.map((child, idx) => (
+              <PdfOutlineItem
+                key={`${child.title}-${idx}`}
+                item={child}
+                doc={doc}
+                depth={depth + 1}
+                onJumpToPage={onJumpToPage}
+              />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

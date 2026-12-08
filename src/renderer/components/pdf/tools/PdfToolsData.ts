@@ -7,6 +7,9 @@ import {
   Hash,
   Image as ImageIcon,
   Shield,
+  Minimize2,
+  ScanText,
+  EyeOff,
 } from 'lucide-react';
 
 export interface ToolDefinition {
@@ -82,6 +85,26 @@ export const PDF_TOOLS: ToolDefinition[] = [
     helpText: 'Convert image files (PNG, JPG, WebP) into PDF pages or extract pages to high-res images.',
   },
   {
+    id: 'compress',
+    name: 'Compress PDF',
+    description: 'Shrink file size cleanly',
+    badge: 'Compress',
+    icon: Minimize2,
+    category: 'enhance',
+    defaultActionName: 'Compress PDF',
+    helpText: 'Optimize document streams and embedded images offline without losing clarity.',
+  },
+  {
+    id: 'ocr',
+    name: 'Recognize Text (OCR)',
+    description: 'Make scanned PDFs searchable',
+    badge: 'OCR',
+    icon: ScanText,
+    category: 'enhance',
+    defaultActionName: 'Run OCR',
+    helpText: 'Recognize text from scanned PDFs offline using Tesseract and PDFium.',
+  },
+  {
     id: 'security',
     name: 'Protect & Unlock',
     description: 'AES-256 encryption',
@@ -90,6 +113,16 @@ export const PDF_TOOLS: ToolDefinition[] = [
     category: 'security',
     defaultActionName: 'Protect PDF',
     helpText: 'Apply AES-256 bit encryption to restrict document viewing or remove existing passwords.',
+  },
+  {
+    id: 'redact',
+    name: 'Redact PDF',
+    description: 'Erase sensitive details permanently',
+    badge: 'Redact',
+    icon: EyeOff,
+    category: 'security',
+    defaultActionName: 'Apply Redactions',
+    helpText: 'Permanently remove underlying text and content beneath marked redaction rectangles.',
   },
 ];
 

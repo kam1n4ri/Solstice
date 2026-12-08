@@ -3,31 +3,74 @@ import { listen } from '@tauri-apps/api/event';
 import { InstalledFont } from '@shared/types';
 import { SolsticeAPI } from '@shared/types/api';
 
-function extractWoff2UrlsFromCss(
+type FontExt = 'woff2' | 'woff' | 'ttf' | 'otf';
+
+interface ExtractedFontAsset {
+  url: string;
+  ext: FontExt;
+}
+
+function normalizeExt(raw: string | undefined): FontExt {
+  const lower = (raw || 'ttf').toLowerCase();
+  if (lower === 'woff2' || lower === 'woff' || lower === 'ttf' || lower === 'otf') {
+    return lower;
+  }
+  return 'ttf';
+}
+
+function matchesWeight(rawWeight: string | undefined, target: 400 | 700): 'exact' | 'range' | 'none' {
+  if (!rawWeight) return target === 400 ? 'exact' : 'none';
+  const clean = rawWeight.trim().toLowerCase();
+  if (target === 400 && (clean === '400' || clean === 'normal')) return 'exact';
+  if (target === 700 && (clean === '700' || clean === 'bold')) return 'exact';
+
+  const nums = clean.split(/\s+/).map((part) => Number(part)).filter((n) => !Number.isNaN(n));
+  if (nums.length === 1 && nums[0] === target) return 'exact';
+  if (nums.length >= 2 && nums[0] <= target && nums[1] >= target) return 'range';
+  return 'none';
+}
+
+/** Extracts regular and optional bold font binary URLs (.ttf, .woff2, .woff, .otf) from Google Fonts CSS. */
+export function extractFontUrlsFromCss(
   css: string,
   name: string
-): { woff2Url: string; boldWoff2Url?: string } {
+): { regularUrl: string; regularExt: FontExt; boldUrl?: string; boldExt?: FontExt } {
   const extractFromBlocks = (blocks: string[]) => {
-    let regular = '';
-    let bold: string | undefined;
+    let regular: ExtractedFontAsset | undefined;
+    let regularFallback: ExtractedFontAsset | undefined;
+    let bold: ExtractedFontAsset | undefined;
+    let firstAny: ExtractedFontAsset | undefined;
+
     for (const block of blocks) {
-      const urlMatch = block.match(/src:\s*url\((https:[^)]+\.woff2)\)/i);
+      const urlMatch = block.match(/src:\s*url\(['"]?(https:\/\/[^'")\s]+\.(woff2|woff|ttf|otf))['"]?\)/i);
       if (!urlMatch?.[1]) continue;
-      const weightMatch = block.match(/font-weight:\s*([^;}\s]+)/i);
-      const weight = weightMatch?.[1]?.toLowerCase();
-      if ((weight === '700' || weight === 'bold') && !bold) {
-        bold = urlMatch[1];
-      } else if ((weight === '400' || weight === 'normal' || !weight) && !regular) {
-        regular = urlMatch[1];
+
+      const asset: ExtractedFontAsset = {
+        url: urlMatch[1],
+        ext: normalizeExt(urlMatch[2]),
+      };
+      if (!firstAny) firstAny = asset;
+
+      const weightMatch = block.match(/font-weight:\s*([^;}\n]+)/i);
+      const rawWeight = weightMatch?.[1];
+
+      const regMatch = matchesWeight(rawWeight, 400);
+      if (regMatch === 'exact' && !regular) {
+        regular = asset;
+      } else if (regMatch === 'range' && !regularFallback) {
+        regularFallback = asset;
+      }
+
+      const boldMatch = matchesWeight(rawWeight, 700);
+      if ((boldMatch === 'exact' || boldMatch === 'range') && !bold) {
+        bold = asset;
       }
     }
-    if (!regular && blocks.length > 0) {
-      const firstMatch = blocks
-        .map((b) => b.match(/src:\s*url\((https:[^)]+\.woff2)\)/i)?.[1])
-        .find(Boolean);
-      if (firstMatch) regular = firstMatch;
-    }
-    return { regular, bold };
+
+    return {
+      regular: regular ?? regularFallback ?? firstAny,
+      bold,
+    };
   };
 
   const latinBlocks = Array.from(
@@ -35,30 +78,35 @@ function extractWoff2UrlsFromCss(
     (m) => m[1]
   );
   const latinResult = extractFromBlocks(latinBlocks);
-  let woff2Url = latinResult.regular;
-  let boldWoff2Url = latinResult.bold;
+  let regular = latinResult.regular;
+  let bold = latinResult.bold;
 
-  if (!woff2Url) {
+  if (!regular) {
     const allBlocks = Array.from(css.matchAll(/@font-face\s*\{[^}]*\}/gi), (m) => m[0]);
     const fallbackResult = extractFromBlocks(allBlocks);
-    woff2Url = fallbackResult.regular;
-    if (!boldWoff2Url) boldWoff2Url = fallbackResult.bold;
+    regular = fallbackResult.regular;
+    if (!bold) bold = fallbackResult.bold;
   }
 
-  if (!woff2Url) {
-    const bareMatch = css.match(/src:\s*url\((https:[^)]+\.woff2)\)/i);
+  if (!regular) {
+    const bareMatch = css.match(/src:\s*url\(['"]?(https:\/\/[^'")\s]+\.(woff2|woff|ttf|otf))['"]?\)/i);
     if (bareMatch?.[1]) {
-      woff2Url = bareMatch[1];
+      regular = { url: bareMatch[1], ext: normalizeExt(bareMatch[2]) };
     } else {
       throw new Error(`Could not locate binary font package for ${name}`);
     }
   }
 
-  if (boldWoff2Url === woff2Url) {
-    boldWoff2Url = undefined;
+  if (bold && bold.url === regular.url) {
+    bold = undefined;
   }
 
-  return { woff2Url, boldWoff2Url };
+  return {
+    regularUrl: regular.url,
+    regularExt: regular.ext,
+    boldUrl: bold?.url,
+    boldExt: bold?.ext,
+  };
 }
 
 export const tauriFontBridge: Partial<SolsticeAPI> = {
@@ -78,22 +126,22 @@ export const tauriFontBridge: Partial<SolsticeAPI> = {
     category?: string;
   }): Promise<{ success: boolean; font?: InstalledFont; error?: string }> => {
     try {
-      const cssUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}:wght@400;700&display=swap`;
-      const res = await fetch(cssUrl, {
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        },
-      });
+      const weightedUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}:wght@400;700&display=swap`;
+      let res = await fetch(weightedUrl);
+
+      if (!res.ok) {
+        const singleWeightUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}&display=swap`;
+        res = await fetch(singleWeightUrl);
+      }
 
       if (!res.ok) {
         throw new Error(`Google Fonts service returned HTTP ${res.status}`);
       }
 
       const css = await res.text();
-      const { woff2Url, boldWoff2Url } = extractWoff2UrlsFromCss(css, name);
+      const { regularUrl, regularExt, boldUrl, boldExt } = extractFontUrlsFromCss(css, name);
 
-      const fontRes = await fetch(woff2Url);
+      const fontRes = await fetch(regularUrl);
       if (!fontRes.ok) {
         throw new Error(`Font binary download returned HTTP ${fontRes.status}`);
       }
@@ -104,14 +152,15 @@ export const tauriFontBridge: Partial<SolsticeAPI> = {
 
       let boldBytes: Uint8Array | undefined;
       let boldFileName: string | undefined;
-      if (boldWoff2Url) {
+      const safeName = name.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'google-font';
+      if (boldUrl && boldExt) {
         try {
-          const boldRes = await fetch(boldWoff2Url);
+          const boldRes = await fetch(boldUrl);
           if (boldRes.ok) {
             const candidate = new Uint8Array(await boldRes.arrayBuffer());
             if (candidate.byteLength > 0) {
               boldBytes = candidate;
-              boldFileName = `${name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-bold.woff2`;
+              boldFileName = `${safeName}-bold.${boldExt}`;
             }
           }
         } catch {
@@ -119,13 +168,12 @@ export const tauriFontBridge: Partial<SolsticeAPI> = {
         }
       }
 
-      const safeName = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
-      const fileName = `${safeName}.woff2`;
+      const fileName = `${safeName}.${regularExt}`;
 
       const fontRecord: InstalledFont = {
         id: name,
         name,
-        category: (category as any) || 'sans-serif',
+        category: (category as InstalledFont['category']) || 'sans-serif',
         fileName,
         boldFileName,
         source: 'google',
@@ -135,7 +183,7 @@ export const tauriFontBridge: Partial<SolsticeAPI> = {
       const saved = await invoke<InstalledFont>('save_installed_font', {
         font: fontRecord,
         data: Array.from(fontBytes),
-        boldData: boldBytes ? Array.from(boldBytes) : undefined,
+        boldData: boldBytes ? Array.from(boldBytes) : null,
       });
 
       return { success: true, font: saved };

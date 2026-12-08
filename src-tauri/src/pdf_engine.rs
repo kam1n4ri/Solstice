@@ -1,10 +1,17 @@
+use crate::pdf_annotation_store::{atomic_write_file, migrate_editor_state};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Manager};
 
 const WORKING_COPY_MAP_FILE: &str = "pdf-working-copies.json";
+static WORKING_COPY_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+
+pub fn engine_lock() -> &'static Mutex<()> {
+    WORKING_COPY_LOCK.get_or_init(|| Mutex::new(()))
+}
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct FileRecord {
@@ -49,8 +56,7 @@ fn save_working_copy_map(app: &AppHandle, map: &HashMap<String, String>) -> Resu
     let map_path = get_working_copy_map_path(app);
     let content = serde_json::to_string_pretty(map)
         .map_err(|e| format!("Failed to serialize PDF working copy map: {}", e))?;
-    fs::write(map_path, content)
-        .map_err(|e| format!("Failed to persist PDF working copy map: {}", e))
+    atomic_write_file(&map_path, content.as_bytes())
 }
 
 pub fn normalize_path(p: &Path) -> String {
@@ -84,15 +90,16 @@ fn sanitize_pdf_title(raw: &str) -> String {
     }
 }
 
-/// Ensures an external PDF is isolated in ~/Documents/Solstice/PDFs/
-/// External files are NEVER mutated. Reuses existing mapped working copy without duplicates.
+/// Ensures an external PDF is isolated in ~/Documents/Solstice/PDFs/ without duplicating mapped files.
 pub fn ensure_working_copy(app: &AppHandle, source_path_str: &str) -> Result<PathBuf, String> {
+    let _guard = engine_lock().lock().map_err(|_| "Working copy lock poisoned".to_string())?;
+    ensure_working_copy_locked(app, source_path_str)
+}
+
+fn ensure_working_copy_locked(app: &AppHandle, source_path_str: &str) -> Result<PathBuf, String> {
     let source_path = PathBuf::from(source_path_str);
     if !source_path.exists() {
-        return Err(format!(
-            "Source PDF file does not exist: {}",
-            source_path_str
-        ));
+        return Err(format!("Source PDF file does not exist: {}", source_path_str));
     }
 
     let solstice_dir = get_solstice_pdf_dir(app);
@@ -143,22 +150,11 @@ pub fn save_working_pdf(
     title: Option<String>,
     data: &[u8],
 ) -> Result<(String, String), String> {
+    let _guard = engine_lock().lock().map_err(|_| "Working copy lock poisoned".to_string())?;
     let solstice_dir = get_solstice_pdf_dir(app);
 
-    let raw_title = title
-        .or(file_name)
-        .unwrap_or_else(|| "Untitled.pdf".to_string());
-    let clean_title = raw_title
-        .trim_end_matches(".pdf")
-        .trim_end_matches(".PDF")
-        .replace(['/', '\\', '?', '%', '*', ':', '|', '"', '<', '>'], "-")
-        .trim()
-        .to_string();
-    let clean_title = if clean_title.is_empty() {
-        "Untitled".to_string()
-    } else {
-        clean_title
-    };
+    let raw_title = title.or(file_name).unwrap_or_else(|| "Untitled.pdf".to_string());
+    let clean_title = sanitize_pdf_title(&raw_title);
     let desired_name = format!("{}.pdf", clean_title);
 
     let target_path = match file_path {
@@ -167,7 +163,7 @@ pub fn save_working_pdf(
             if is_inside_dir(&path, &solstice_dir) {
                 path
             } else {
-                ensure_working_copy(app, &path_str)?
+                ensure_working_copy_locked(app, &path_str)?
             }
         }
         None => {
@@ -181,8 +177,7 @@ pub fn save_working_pdf(
         }
     };
 
-    fs::write(&target_path, data)
-        .map_err(|e| format!("Failed to write PDF working copy: {}", e))?;
+    atomic_write_file(&target_path, data)?;
 
     let final_name = target_path
         .file_name()
@@ -198,6 +193,7 @@ pub fn rename_working_pdf(
     old_path_str: &str,
     new_title: &str,
 ) -> Result<(String, String), String> {
+    let _guard = engine_lock().lock().map_err(|_| "Working copy lock poisoned".to_string())?;
     let old_path = PathBuf::from(old_path_str);
     if !old_path.exists() {
         return Err("File to rename does not exist".to_string());
@@ -208,32 +204,32 @@ pub fn rename_working_pdf(
         return Err("Cannot rename files outside the Solstice PDF working directory".to_string());
     }
 
-    let clean_title = sanitize_pdf_title(new_title);
-    if clean_title == "Document" && new_title.trim().is_empty() {
+    if new_title.trim().is_empty() {
         return Err("Title cannot be empty".to_string());
     }
+    let clean_title = sanitize_pdf_title(new_title);
 
     let mut new_path = solstice_dir.join(format!("{}.pdf", clean_title));
     let mut counter = 1;
+    let norm_old = normalize_path(&old_path);
 
-    while new_path.exists() && normalize_path(&new_path) != normalize_path(&old_path) {
+    while new_path.exists() && normalize_path(&new_path) != norm_old {
         new_path = solstice_dir.join(format!("{}-{}.pdf", clean_title, counter));
         counter += 1;
     }
 
-    if normalize_path(&new_path) != normalize_path(&old_path) {
+    let norm_new = normalize_path(&new_path);
+    if norm_new != norm_old {
         fs::rename(&old_path, &new_path).map_err(|e| format!("Failed to rename PDF: {}", e))?;
 
         let mut map = load_working_copy_map(app);
-        let norm_old = normalize_path(&old_path);
-        let norm_new = normalize_path(&new_path);
-
         for (_, dest) in map.iter_mut() {
             if dest == &norm_old {
                 *dest = norm_new.clone();
             }
         }
         save_working_copy_map(app, &map)?;
+        migrate_editor_state(app, &norm_old, &norm_new);
     }
 
     let final_name = new_path
@@ -242,5 +238,5 @@ pub fn rename_working_pdf(
         .unwrap_or("Document.pdf")
         .to_string();
 
-    Ok((normalize_path(&new_path), final_name))
+    Ok((norm_new, final_name))
 }

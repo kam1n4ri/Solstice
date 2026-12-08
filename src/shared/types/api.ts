@@ -46,8 +46,25 @@ import {
   PdfProtectResult,
   PdfUnlockPayload,
   PdfUnlockResult,
+  PdfCompressPayload,
+  PdfCompressResult,
+  PdfOcrPayload,
+  PdfOcrResult,
+  PdfRedactPayload,
+  PdfRedactResult,
 } from './pdf';
 import { InstalledFont } from './fonts';
+
+export interface FilePreviewResult {
+  success: boolean;
+  kind: 'docs' | 'pdf' | 'whiteboard' | 'photo' | 'unknown';
+  format?: string;
+  textTitle?: string;
+  textLines?: string[];
+  imageDataUrl?: string;
+  whiteboardJson?: string;
+  error?: string;
+}
 import {
   PhotoOpenResult,
   PhotoPickImageResult,
@@ -121,9 +138,13 @@ export interface SolsticeAPI {
   pdfPageNumbers?: (payload: PdfPageNumberPayload) => Promise<PdfPageNumberResult>;
   pdfProtect?: (payload: PdfProtectPayload) => Promise<PdfProtectResult>;
   pdfUnlock?: (payload: PdfUnlockPayload) => Promise<PdfUnlockResult>;
+  pdfCompress?: (payload: PdfCompressPayload) => Promise<PdfCompressResult>;
+  pdfOcr?: (payload: PdfOcrPayload) => Promise<PdfOcrResult>;
+  pdfRedact?: (payload: PdfRedactPayload) => Promise<PdfRedactResult>;
 
   // Hub Recent Files & Disk Management IPC
   getRecentFiles: () => Promise<RecentFileRecord[]>;
+  getFilePreview?: (filePath: string) => Promise<FilePreviewResult>;
   onOpenFileRequested?: (callback: (filePath: string) => void) => () => void;
   removeRecentFile?: (filePath: string, deleteFromDisk?: boolean) => Promise<boolean>;
   deleteFile?: (filePath: string) => Promise<{ success: boolean; error?: string }>;
@@ -138,7 +159,12 @@ export interface SolsticeAPI {
   openExternalUrl?: (url: string) => Promise<boolean>;
 
   // Workspace storage info & folder shortcut
-  getStorageInfo?: () => Promise<{ rootPath: string; totalBytes: number; fileCount: number }>;
+  getStorageInfo?: () => Promise<{
+    rootPath: string;
+    totalBytes: number;
+    fileCount: number;
+    categories?: Array<{ id: string; label: string; bytes: number; fileCount: number }>;
+  }>;
   openSolsticeFolder?: () => Promise<boolean>;
 
   // Suite-Wide Font Asset Management

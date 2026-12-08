@@ -3,6 +3,7 @@ import { usePdfDocument } from './usePdfDocument';
 import { PdfHeader } from './PdfHeader';
 import { PdfCanvas } from './PdfCanvas';
 import { PdfSidebar } from './sidebar/PdfSidebar';
+import { PdfSidebarTogglePill } from './sidebar/PdfSidebarTogglePill';
 import { PdfSearchBar } from './PdfSearchBar';
 import { PdfToolbar } from './PdfToolbar';
 import { usePdfAnnotations } from './annotations/usePdfAnnotations';
@@ -10,9 +11,12 @@ import { usePdfFileOps } from './usePdfFileOps';
 import { ActivePdfDocument } from './PdfContainer';
 import { PdfOrganizeView } from './organize/PdfOrganizeView';
 import { usePdfKeyboardShortcuts } from './usePdfKeyboardShortcuts';
-import { usePdfPrint } from './usePdfPrint';
 import { PdfPasswordPrompt, PdfErrorView } from './PdfPasswordPrompt';
 import { PdfSearchHighlightState } from './pdfSearchHighlight';
+import { clearPdfEditorState } from '@/lib/pdf/pdfEditorStateIpc';
+import { PdfAnnotation } from './annotations/PdfAnnotationTypes';
+import { usePdfFormFields } from './forms/usePdfFormFields';
+import { PdfFormBanner } from './forms/PdfFormBanner';
 
 interface PdfWorkspaceProps {
   document: ActivePdfDocument;
@@ -27,9 +31,6 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   onOpenTool,
   onDocumentUpdate,
 }) => {
-  const { doc, numPages, outline, defaultPageDimensions, isLoading, error, passwordPrompt, submitPassword, getPage } =
-    usePdfDocument(document.data);
-
   const [scale, setScale] = useState<number>(1.15);
   const [rotation, setRotation] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -41,14 +42,21 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   const [isOrganizeMode, setIsOrganizeMode] = useState<boolean>(false);
   const [organizeData, setOrganizeData] = useState<Uint8Array | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState<number>(240);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
 
   const ann = usePdfAnnotations();
-  const { isPreparingPrint, handlePrint, triggerNativePrint } = usePdfPrint(numPages);
+  const hydrateAnnotations = ann.hydrateAnnotations;
+
+  const handleHydrateEditor = useCallback(
+    (restoredAnnotations: PdfAnnotation[], restoredRotation: number) => {
+      hydrateAnnotations(restoredAnnotations);
+      setRotation(restoredRotation);
+    },
+    [hydrateAnnotations]
+  );
 
   // Passive page change (from user scrolling canvas)
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
-  }, []);
+  const handlePageChange = useCallback((page: number) => setCurrentPage(page), []);
 
   // Programmatic jump to page (re-triggers even when re-selecting the same page)
   const handleJumpToPage = useCallback((page: number) => {
@@ -57,23 +65,11 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     setScrollTarget({ page, seq: scrollSeqRef.current });
   }, []);
 
-  const handleToggleSearch = useCallback(() => {
-    setIsSearchOpen((prev) => !prev);
-  }, []);
-
+  const handleToggleSearch = useCallback(() => setIsSearchOpen((prev) => !prev), []);
   const handleExitOrganize = useCallback(() => {
     setIsOrganizeMode(false);
     setOrganizeData(null);
   }, []);
-
-  usePdfKeyboardShortcuts({
-    currentPage,
-    numPages,
-    isOrganizeMode,
-    onJumpToPage: handleJumpToPage,
-    onToggleSearch: handleToggleSearch,
-    onExitOrganize: handleExitOrganize,
-  });
 
   const handleSearchFromSelection = useCallback((text: string) => {
     setSearchQuery(text);
@@ -81,23 +77,22 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   }, []);
 
   const handleZoomChange = useCallback((s: number | ((prev: number) => number)) => {
-    setScale((prev) => {
-      const next = typeof s === 'function' ? s(prev) : s;
-      return Math.max(0.4, Math.min(3.0, next));
-    });
+    setScale((prev) => Math.max(0.4, Math.min(3.0, typeof s === 'function' ? s(prev) : s)));
   }, []);
   const handleRotate = useCallback(() => setRotation((prev) => (prev + 90) % 360), []);
 
-  // Dedicated Auto-Save, Rename, Reveal & Export Operations
+  // Dedicated Auto-Save, Sidecar Recovery, Rename, Reveal & Export Operations
   const {
     filePath,
     title,
+    cleanBaseData,
     setTitle,
     commitTitleRename,
     statusText,
     handleRevealFolder,
     handleExport,
     flushAutoSave,
+    saveNow,
   } = usePdfFileOps({
     initialFilePath: document.filePath,
     initialFileName: document.fileName,
@@ -105,6 +100,32 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     annotations: ann.annotations,
     rotation,
     exportDocumentWithAnnotations: ann.exportDocumentWithAnnotations,
+    onHydrate: handleHydrateEditor,
+  });
+
+  const { doc, numPages, outline, defaultPageDimensions, isLoading, error, passwordPrompt, submitPassword, getPage } =
+    usePdfDocument(cleanBaseData);
+
+  const forms = usePdfFormFields({
+    pdfBytes: cleanBaseData || document.data,
+    filePath,
+    title,
+    onDocumentUpdated: onDocumentUpdate,
+  });
+
+  usePdfKeyboardShortcuts({
+    currentPage,
+    numPages,
+    isOrganizeMode,
+    isSearchOpen,
+    onJumpToPage: handleJumpToPage,
+    onToggleSearch: handleToggleSearch,
+    onCloseSearch: () => {
+      setIsSearchOpen(false);
+      setSearchQuery('');
+    },
+    onExitOrganize: handleExitOrganize,
+    onSaveNow: saveNow,
   });
 
   const handleBackToHome = useCallback(async () => {
@@ -114,10 +135,10 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
 
   const handleOpenOrganize = useCallback(async () => {
     await flushAutoSave();
-    const baked = await ann.exportDocumentWithAnnotations(document.data, rotation).catch(() => document.data);
+    const baked = await ann.exportDocumentWithAnnotations(cleanBaseData || document.data, rotation).catch(() => document.data);
     setOrganizeData(baked);
     setIsOrganizeMode(true);
-  }, [flushAutoSave, ann, document.data, rotation]);
+  }, [flushAutoSave, ann, cleanBaseData, document.data, rotation]);
 
   useEffect(() => {
     const unsub = window.solsticeAPI?.onSaveAndCloseRequested?.(async () => {
@@ -133,9 +154,10 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   }, [flushAutoSave]);
 
   const handleFitWidth = useCallback(() => {
-    const containerWidth = window.innerWidth - sidebarWidth - 64;
+    const activeSidebarW = isSidebarOpen ? sidebarWidth : 0;
+    const containerWidth = window.innerWidth - activeSidebarW - 64;
     setScale(Math.max(0.5, Math.min(2.5, containerWidth / (defaultPageDimensions.width || 600))));
-  }, [defaultPageDimensions.width, sidebarWidth]);
+  }, [defaultPageDimensions.width, sidebarWidth, isSidebarOpen]);
 
   if (passwordPrompt.required) {
     return (
@@ -147,10 +169,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
       />
     );
   }
-
-  if (error) {
-    return <PdfErrorView error={error} onBackToHome={onBackToHome} />;
-  }
+  if (error) return <PdfErrorView error={error} onBackToHome={onBackToHome} />;
 
   if (isOrganizeMode) {
     return (
@@ -162,12 +181,8 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
           statusText="Organize Mode"
           filePath={filePath}
           onRevealFolder={handleRevealFolder}
-          onPrint={handlePrint}
           onExport={handleExport}
-          onBackToHome={() => {
-            setIsOrganizeMode(false);
-            setOrganizeData(null);
-          }}
+          onBackToHome={handleExitOrganize}
           backTitle="Return to Reader (Esc)"
         />
         <PdfOrganizeView
@@ -175,116 +190,82 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
           initialFileName={title.endsWith('.pdf') ? title : `${title}.pdf`}
           initialData={organizeData || document.data}
           saveAsCopy={false}
-          onSuccess={(newFilePath, newData, newFileName) => {
-            setIsOrganizeMode(false);
-            setOrganizeData(null);
+          onSuccess={async (newFilePath, newData, newFileName) => {
+            await clearPdfEditorState(newFilePath);
+            handleExitOrganize();
             onDocumentUpdate?.(newFilePath, newData, newFileName);
           }}
-          onCancel={() => {
-            setIsOrganizeMode(false);
-            setOrganizeData(null);
-          }}
+          onCancel={handleExitOrganize}
         />
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-screen bg-surface-container-low/70 dark:bg-surface flex flex-col font-sans overflow-hidden">
+    <div className="h-screen w-screen bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans overflow-hidden">
       <PdfHeader
-        title={title}
-        onTitleChange={setTitle}
-        onTitleCommit={commitTitleRename}
-        statusText={statusText}
-        filePath={filePath}
-        onRevealFolder={handleRevealFolder}
-        onPrint={handlePrint}
-        onExport={handleExport}
-        onBackToHome={handleBackToHome}
-        onOpenOrganize={handleOpenOrganize}
-        onOpenTool={onOpenTool}
+        title={title} onTitleChange={setTitle} onTitleCommit={commitTitleRename}
+        statusText={statusText} filePath={filePath}
+        onRevealFolder={handleRevealFolder} onExport={handleExport}
+        onBackToHome={handleBackToHome} onOpenOrganize={handleOpenOrganize} onOpenTool={onOpenTool}
       />
 
       <div className="flex-1 relative flex overflow-hidden">
-        {/* Left: Resizable Sidebar Drawer (Thumbnails Preview & Outline) */}
         <PdfSidebar
-          width={sidebarWidth}
-          onResize={setSidebarWidth}
-          numPages={numPages}
-          currentPage={currentPage}
-          getPage={getPage}
-          doc={doc}
-          outline={outline}
-          onJumpToPage={handleJumpToPage}
+          isOpen={isSidebarOpen} width={sidebarWidth} onResize={setSidebarWidth}
+          onCollapse={() => setIsSidebarOpen(false)} numPages={numPages} currentPage={currentPage}
+          getPage={getPage} doc={doc} outline={outline} onJumpToPage={handleJumpToPage}
         />
 
-        {/* Center / Canvas Column (fills remaining workspace) */}
         <div className="flex-1 flex flex-col overflow-hidden relative">
-          <div className="relative z-40 shrink-0">
-            <PdfToolbar
-              scale={scale}
-              onZoomChange={handleZoomChange}
-              onFitWidth={handleFitWidth}
-              onRotate={handleRotate}
-              isSearchOpen={isSearchOpen}
-              onToggleSearch={() => setIsSearchOpen((prev) => !prev)}
-              activeTool={ann.activeTool}
-              onSelectTool={ann.setActiveTool}
-              highlightColor={ann.highlightColor}
-              onSelectHighlightColor={ann.setHighlightColor}
-              penColor={ann.penColor}
-              onSelectPenColor={ann.setPenColor}
-              penWidth={ann.penWidth}
-              onSelectPenWidth={ann.setPenWidth}
-              onUndo={ann.undo}
-              canUndo={ann.canUndo}
-              onRedo={ann.redo}
-              canRedo={ann.canRedo}
-              currentPage={currentPage}
-              numPages={numPages}
-              onPageChange={handleJumpToPage}
-            />
-          </div>
+          <PdfSidebarTogglePill visible={!isSidebarOpen} onOpen={() => setIsSidebarOpen(true)} />
+
+          <PdfToolbar
+            scale={scale} onZoomChange={handleZoomChange} onFitWidth={handleFitWidth} onRotate={handleRotate}
+            isSearchOpen={isSearchOpen} onToggleSearch={() => setIsSearchOpen((prev) => !prev)}
+            activeTool={ann.activeTool} onSelectTool={ann.setActiveTool}
+            highlightColor={ann.highlightColor} onSelectHighlightColor={ann.setHighlightColor}
+            penColor={ann.penColor} onSelectPenColor={ann.setPenColor}
+            penWidth={ann.penWidth} onSelectPenWidth={ann.setPenWidth}
+            textColor={ann.textColor} onSelectTextColor={ann.setTextColor}
+            textSize={ann.textSize} onSelectTextSize={ann.setTextSize}
+            onUndo={ann.undo} canUndo={ann.canUndo} onRedo={ann.redo} canRedo={ann.canRedo}
+            currentPage={currentPage} numPages={numPages} onPageChange={handleJumpToPage}
+          />
+
+          <PdfFormBanner
+            fieldCount={forms.fields.length}
+            isDirty={forms.isDirty}
+            isSaving={forms.isSaving}
+            saveMsg={forms.saveMsg}
+            onSaveForm={(flatten) => void forms.saveForm(flatten)}
+          />
 
           <div className="flex-1 relative flex overflow-hidden z-0">
             <PdfSearchBar
               isOpen={isSearchOpen}
-              onClose={() => {
-                setIsSearchOpen(false);
-                setSearchQuery('');
-              }}
-              doc={doc}
-              onJumpToPage={handleJumpToPage}
-              onSearchStateChange={setSearchHighlight}
-              initialQuery={searchQuery}
+              onClose={() => { setIsSearchOpen(false); setSearchQuery(''); }}
+              doc={doc} onJumpToPage={handleJumpToPage}
+              onSearchStateChange={setSearchHighlight} initialQuery={searchQuery}
             />
 
             {isLoading ? (
-              <div className="flex-1 flex items-center justify-center text-xs text-on-surface-variant font-medium">
+              <div className="flex-1 flex items-center justify-center text-xs text-slate-400 font-medium">
                 <span className="animate-pulse">Rendering PDF document...</span>
               </div>
             ) : (
               <PdfCanvas
-                numPages={numPages}
-                getPage={getPage}
-                scale={scale}
-                rotation={rotation}
-                currentPage={currentPage}
-                onPageChange={handlePageChange}
-                defaultDims={defaultPageDimensions}
-                scrollTarget={scrollTarget}
-                forceRenderAll={isPreparingPrint}
-                onAllPagesRendered={triggerNativePrint}
-                searchHighlight={searchHighlight}
-                annotations={ann.annotations}
-                activeTool={ann.activeTool}
-                highlightColor={ann.highlightColor}
-                penColor={ann.penColor}
-                penWidth={ann.penWidth}
-                onAddAnnotation={ann.addAnnotation}
-                onDeleteAnnotation={ann.deleteAnnotation}
-                onSearchText={handleSearchFromSelection}
+                numPages={numPages} getPage={getPage} scale={scale} rotation={rotation}
+                currentPage={currentPage} onPageChange={handlePageChange} defaultDims={defaultPageDimensions}
+                scrollTarget={scrollTarget} searchHighlight={searchHighlight} annotations={ann.annotations}
+                activeTool={ann.activeTool} highlightColor={ann.highlightColor}
+                penColor={ann.penColor} penWidth={ann.penWidth}
+                textColor={ann.textColor} textSize={ann.textSize}
+                onAddAnnotation={ann.addAnnotation} onUpdateAnnotation={ann.updateAnnotation}
+                onDeleteAnnotation={ann.deleteAnnotation} onSearchText={handleSearchFromSelection}
                 onZoomChange={handleZoomChange}
+                formFields={forms.fields}
+                onUpdateFormField={forms.updateField}
               />
             )}
           </div>

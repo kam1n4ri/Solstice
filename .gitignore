@@ -6,6 +6,7 @@ dist/
 dist-electron/
 target/
 src-tauri/target/
+src-tauri/resources/engines/
 
 # TypeScript cache
 *.tsbuildinfo

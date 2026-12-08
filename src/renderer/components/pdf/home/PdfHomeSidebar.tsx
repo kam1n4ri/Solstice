@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Home, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -9,55 +9,84 @@ interface PdfHomeSidebarProps {
   onTabChange: (tab: PdfHomeTab) => void;
 }
 
+const NAV_ITEMS: Array<{
+  id: PdfHomeTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'tools', label: 'Tools', icon: Layers },
+];
+
+/** Left navigation rail for Solstice PDF matching Hub's gliding pill indicator. */
 export const PdfHomeSidebar: React.FC<PdfHomeSidebarProps> = ({
   activeTab,
   onTabChange,
 }) => {
-  const activeItemCls =
-    'bg-surface-container-lowest dark:bg-surface-container text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.05)] border border-outline-variant/25 dark:border-white/[0.09] active:scale-[0.98]';
-  const inactiveItemCls =
-    'text-on-surface-variant hover:bg-surface-container/60 hover:text-on-surface border border-transparent active:scale-[0.98]';
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 0,
+    visible: false,
+  });
+
+  useLayoutEffect(() => {
+    const btn = itemRefs.current[activeTab];
+    if (!btn) {
+      setIndicator((prev) => ({ ...prev, visible: false }));
+      return;
+    }
+    setIndicator({ top: btn.offsetTop, height: btn.offsetHeight, visible: true });
+  }, [activeTab]);
 
   return (
-    <aside className="w-56 shrink-0 h-full flex flex-col px-3 py-4 select-none font-sans">
-      {/* Brand Wordmark */}
-      <div className="px-3 pt-1 pb-6">
-        <div className="flex items-baseline select-none">
-          <span className="text-[19px] font-bold tracking-tight text-on-surface">
-            Solstice
-          </span>
-          <span className="font-caveat text-2xl font-bold text-rose-500/90 dark:text-rose-400 ml-1.5 lowercase tracking-wide leading-none">
-            pdf
-          </span>
+    <aside className="w-60 shrink-0 h-screen flex flex-col justify-between px-3 py-4 select-none font-sans">
+      <div className="space-y-6 overflow-y-auto">
+        <div className="px-3 pt-1 pb-1">
+          <div className="flex items-baseline select-none">
+            <span className="text-[19px] font-bold tracking-tight text-on-surface">
+              Solstice
+            </span>
+            <span className="font-caveat text-2xl font-bold text-[#c26a85] dark:text-[#e59eb2] ml-1.5 lowercase tracking-wide leading-none">
+              pdf
+            </span>
+          </div>
         </div>
+
+        <nav className="relative space-y-1">
+          {indicator.visible && (
+            <span
+              aria-hidden="true"
+              style={{ top: indicator.top, height: indicator.height }}
+              className="pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+            />
+          )}
+
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                ref={(el) => {
+                  itemRefs.current[item.id] = el;
+                }}
+                type="button"
+                onClick={() => onTabChange(item.id)}
+                className={cn(
+                  'relative z-10 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 text-xs cursor-pointer active:scale-[0.98]',
+                  active
+                    ? 'text-on-surface font-medium'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/50'
+                )}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
-
-      {/* Navigation Pills */}
-      <nav className="space-y-1 flex-1">
-        <button
-          type="button"
-          onClick={() => onTabChange('home')}
-          className={cn(
-            'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all cursor-pointer',
-            activeTab === 'home' ? activeItemCls : inactiveItemCls
-          )}
-        >
-          <Home className={cn('w-4 h-4 shrink-0', activeTab === 'home' && 'text-rose-500/90 dark:text-rose-400')} />
-          <span>Home</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onTabChange('tools')}
-          className={cn(
-            'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all cursor-pointer',
-            activeTab === 'tools' ? activeItemCls : inactiveItemCls
-          )}
-        >
-          <Layers className={cn('w-4 h-4 shrink-0', activeTab === 'tools' && 'text-rose-500/90 dark:text-rose-400')} />
-          <span>Tools</span>
-        </button>
-      </nav>
     </aside>
   );
 };

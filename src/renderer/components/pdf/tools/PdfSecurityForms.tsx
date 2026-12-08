@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Unlock } from 'lucide-react';
 
 interface PdfProtectFormProps {
   hasFile: boolean;
@@ -10,9 +10,14 @@ interface PdfProtectFormProps {
   setConfirmPassword: (val: string) => void;
   showPassword: boolean;
   setShowPassword: React.Dispatch<React.SetStateAction<boolean>>;
+  allowPrint: boolean;
+  setAllowPrint: (val: boolean) => void;
+  allowCopy: boolean;
+  setAllowCopy: (val: boolean) => void;
   onProtect: () => void;
 }
 
+/** Monochrome password entry form for encrypting a PDF with AES-256. */
 export const PdfProtectForm: React.FC<PdfProtectFormProps> = ({
   hasFile,
   isProcessing,
@@ -22,56 +27,92 @@ export const PdfProtectForm: React.FC<PdfProtectFormProps> = ({
   setConfirmPassword,
   showPassword,
   setShowPassword,
+  allowPrint,
+  setAllowPrint,
+  allowCopy,
+  setAllowCopy,
   onProtect,
-}) => (
-  <div className="space-y-3">
-    <div>
-      <label className="text-xs font-medium text-on-surface block mb-1">Set Password</label>
-      <div className="relative">
+}) => {
+  const canSubmit = hasFile && !isProcessing && password.length >= 4 && password === confirmPassword;
+
+  return (
+    <div className="space-y-3.5">
+      <div>
+        <label className="text-xs font-semibold text-on-surface block mb-1.5">
+          Set Password
+        </label>
+        <div className="relative">
+          <input
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Minimum 4 characters"
+            className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((p) => !p)}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-on-surface cursor-pointer"
+            title={showPassword ? 'Hide password' : 'Show password'}
+          >
+            {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold text-on-surface block mb-1.5">
+          Confirm Password
+        </label>
         <input
           type={showPassword ? 'text' : 'password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Enter document password..."
-          className="w-full px-3 py-2 pr-9 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-rose-300/70 font-mono"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && canSubmit) onProtect();
+          }}
+          placeholder="Re-enter password"
+          className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
         />
-        <button
-          type="button"
-          onClick={() => setShowPassword((p) => !p)}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface cursor-pointer"
-        >
-          {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-        </button>
       </div>
-    </div>
 
-    <div>
-      <label className="text-xs font-medium text-on-surface block mb-1">Confirm Password</label>
-      <input
-        type={showPassword ? 'text' : 'password'}
-        value={confirmPassword}
-        onChange={(e) => setConfirmPassword(e.target.value)}
-        placeholder="Repeat password..."
-        className="w-full px-3 py-2 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-rose-300/70 font-mono"
-      />
-    </div>
+      <div className="flex items-center gap-4 pt-0.5">
+        <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={allowPrint}
+            onChange={(e) => setAllowPrint(e.target.checked)}
+            className="w-3.5 h-3.5 rounded accent-[#141416] dark:accent-white cursor-pointer"
+          />
+          <span>Allow printing</span>
+        </label>
+        <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={allowCopy}
+            onChange={(e) => setAllowCopy(e.target.checked)}
+            className="w-3.5 h-3.5 rounded accent-[#141416] dark:accent-white cursor-pointer"
+          />
+          <span>Allow copying text</span>
+        </label>
+      </div>
 
-    <div className="p-3 rounded-xl bg-surface-container-low border border-outline-variant/25 text-[11px] text-on-surface-variant">
-      Uses standard AES-256 encryption. Anyone opening this document will be prompted for this password.
-    </div>
+      <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
+        Uses AES-256 encryption locally on your device. Keep a note of your password — encrypted files cannot be recovered without it.
+      </p>
 
-    <div className="pt-2 border-t border-outline-variant/20 flex justify-end">
       <button
+        type="button"
         disabled={!hasFile || isProcessing}
         onClick={onProtect}
-        className="px-5 py-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/45 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 font-semibold text-xs disabled:opacity-40 transition-all flex items-center gap-2 cursor-pointer"
+        className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 active:scale-[0.99]"
       >
-        {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-        <span>{isProcessing ? 'Encrypting...' : 'Protect Document'}</span>
+        {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
+        <span>{isProcessing ? 'Encrypting PDF...' : 'Protect PDF'}</span>
       </button>
     </div>
-  </div>
-);
+  );
+};
 
 interface PdfUnlockFormProps {
   hasFile: boolean;
@@ -83,6 +124,7 @@ interface PdfUnlockFormProps {
   onUnlock: () => void;
 }
 
+/** Monochrome password entry form for removing PDF password/permission locks. */
 export const PdfUnlockForm: React.FC<PdfUnlockFormProps> = ({
   hasFile,
   isProcessing,
@@ -92,10 +134,11 @@ export const PdfUnlockForm: React.FC<PdfUnlockFormProps> = ({
   setShowPassword,
   onUnlock,
 }) => (
-  <div className="space-y-3">
+  <div className="space-y-3.5">
     <div>
-      <label className="text-xs font-medium text-on-surface block mb-1">
-        Document Password <span className="text-on-surface-variant font-normal">(optional for permission-only locks)</span>
+      <label className="text-xs font-semibold text-on-surface block mb-1.5">
+        Current Password{' '}
+        <span className="text-slate-400 font-normal">(leave blank if permissions-only)</span>
       </label>
       <div className="relative">
         <input
@@ -105,35 +148,32 @@ export const PdfUnlockForm: React.FC<PdfUnlockFormProps> = ({
           onKeyDown={(e) => {
             if (e.key === 'Enter' && hasFile && !isProcessing) onUnlock();
           }}
-          placeholder="Enter open or owner password..."
-          className="w-full px-3 py-2 pr-9 rounded-xl border border-outline-variant/30 bg-surface-container-low text-xs text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-rose-300/70 font-mono"
+          placeholder="Enter PDF password"
+          className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
         />
         <button
           type="button"
           onClick={() => setShowPassword((p) => !p)}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface cursor-pointer"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-on-surface cursor-pointer"
+          title={showPassword ? 'Hide password' : 'Show password'}
         >
           {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
         </button>
       </div>
     </div>
 
-    <div className="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/25">
-      <p className="text-xs font-semibold text-on-surface">Remove Password Protection</p>
-      <p className="text-[11px] text-on-surface-variant mt-1">
-        Decrypts all streams and strings (AES-256, AES-128, RC4) and saves a clean copy without passwords or restrictions.
-      </p>
-    </div>
+    <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
+      Removes password prompts and editing restrictions into a clean unlocked copy in your Solstice PDFs folder.
+    </p>
 
-    <div className="pt-2 border-t border-outline-variant/20 flex justify-end">
-      <button
-        disabled={!hasFile || isProcessing}
-        onClick={onUnlock}
-        className="px-5 py-2.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/45 border border-rose-200/70 dark:border-rose-800/50 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-200 font-semibold text-xs disabled:opacity-40 transition-all flex items-center gap-2 cursor-pointer"
-      >
-        {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-        <span>{isProcessing ? 'Unlocking...' : 'Unlock & Save Decrypted Copy'}</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      disabled={!hasFile || isProcessing}
+      onClick={onUnlock}
+      className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 active:scale-[0.99]"
+    >
+      {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Unlock className="w-3.5 h-3.5" />}
+      <span>{isProcessing ? 'Unlocking PDF...' : 'Unlock PDF'}</span>
+    </button>
   </div>
 );

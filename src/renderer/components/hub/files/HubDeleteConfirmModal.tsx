@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Trash2, X } from 'lucide-react';
 import { RecentFileRecord } from '@shared/types';
+import { HoldButton } from '@/components/ui/hold-button';
 
 interface HubDeleteConfirmModalProps {
   file: RecentFileRecord | null;
@@ -40,7 +41,7 @@ export const HubDeleteConfirmModal: React.FC<HubDeleteConfirmModalProps> = ({
       }}
     >
       <div
-        className="bg-white dark:bg-[#191d29] border border-slate-900/[0.08] dark:border-white/[0.1] rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] max-w-sm w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150 text-on-surface"
+        className="bg-white dark:bg-[#242730] border border-slate-900/[0.08] dark:border-white/[0.08] rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] max-w-sm w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150 text-on-surface"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -48,7 +49,7 @@ export const HubDeleteConfirmModal: React.FC<HubDeleteConfirmModalProps> = ({
           disabled={isDeleting}
           onClick={onClose}
           title="Close dialog"
-          className="absolute top-4 right-4 p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer disabled:opacity-40"
+          className="absolute top-4 right-4 p-1.5 rounded-xl text-outline hover:text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer disabled:opacity-40"
         >
           <X className="h-4 w-4" />
         </button>
@@ -57,7 +58,7 @@ export const HubDeleteConfirmModal: React.FC<HubDeleteConfirmModalProps> = ({
           <div className="w-9 h-9 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 text-rose-700/90 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/50 flex items-center justify-center shrink-0">
             <Trash2 className="h-4 w-4" />
           </div>
-          <div className="flex-1 pr-4">
+          <div className="flex-1 pr-5">
             <h3 id="hub-delete-dialog-title" className="text-sm font-semibold text-on-surface">
               Delete File
             </h3>
@@ -67,23 +68,26 @@ export const HubDeleteConfirmModal: React.FC<HubDeleteConfirmModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container/70">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/15 dark:border-white/[0.07]">
           <button
             type="button"
             disabled={isDeleting}
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer disabled:opacity-40"
+            className="h-9 px-3.5 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-surface-container text-on-surface shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 dark:border-white/[0.09] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40"
           >
             Cancel
           </button>
-          <button
-            type="button"
-            disabled={isDeleting}
-            onClick={() => onConfirmDelete(file)}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700/90 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/50 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {isDeleting ? 'Deleting...' : 'Delete File'}
-          </button>
+
+          <HoldButton
+            label="Hold to Delete"
+            completedLabel="Deleting..."
+            loadingLabel="Deleting..."
+            isLoading={isDeleting}
+            holdDuration={800}
+            variant="rose"
+            size="md"
+            onComplete={() => onConfirmDelete(file)}
+          />
         </div>
       </div>
     </div>

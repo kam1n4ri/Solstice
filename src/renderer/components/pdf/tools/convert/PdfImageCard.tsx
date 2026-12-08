@@ -1,6 +1,7 @@
 import React from 'react';
-import { GripVertical, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, GripVertical, Image as ImageIcon, Trash2 } from 'lucide-react';
 import { ImageItem } from './PdfConvertTypes';
+import { cn } from '@/lib/utils';
 
 interface PdfImageCardProps {
   item: ImageItem;
@@ -11,9 +12,20 @@ interface PdfImageCardProps {
   onDragStart: (e: React.DragEvent, index: number) => void;
   onDragOver: (e: React.DragEvent, index: number) => void;
   onDrop: (e: React.DragEvent, index: number) => void;
+  onDragEnd: () => void;
   isDragging?: boolean;
+  isDropTarget?: boolean;
+  dropSide?: 'before' | 'after' | null;
 }
 
+function formatSize(bytes: number): string {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Clean gallery image card with lightweight thumbnail stage and jitter-free drop indicators. */
 export const PdfImageCard: React.FC<PdfImageCardProps> = ({
   item,
   index,
@@ -23,16 +35,12 @@ export const PdfImageCard: React.FC<PdfImageCardProps> = ({
   onDragStart,
   onDragOver,
   onDrop,
+  onDragEnd,
   isDragging = false,
+  isDropTarget = false,
+  dropSide = null,
 }) => {
-  const formatSize = (bytes: number): string => {
-    if (!bytes || bytes <= 0) return '0 B';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
-  const imageSrc = item.previewUrl || (item.filePath ? `file://${encodeURI(item.filePath)}` : '');
+  const sizeLabel = formatSize(item.fileSize);
 
   return (
     <div
@@ -40,86 +48,99 @@ export const PdfImageCard: React.FC<PdfImageCardProps> = ({
       onDragStart={(e) => onDragStart(e, index)}
       onDragOver={(e) => onDragOver(e, index)}
       onDrop={(e) => onDrop(e, index)}
-      className={`group relative flex flex-col justify-between w-52 h-64 p-3 bg-surface-container-lowest rounded-2xl border transition-all duration-150 select-none cursor-grab active:cursor-grabbing shadow-xs ${
-        isDragging
-          ? 'opacity-30 scale-95 border-rose-300 dark:border-rose-700 shadow-none'
-          : 'border-outline-variant/30 hover:border-rose-300/70 dark:hover:border-rose-700/60 hover:shadow-md'
-      }`}
+      onDragEnd={onDragEnd}
+      className="group relative flex flex-col select-none"
     >
-      {/* Top Header: Order Badge & Drag Handle & Remove */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <span className="w-5 h-5 rounded-md bg-surface-container text-on-surface-variant text-[10px] font-bold font-mono flex items-center justify-center border border-outline-variant/25">
-            {index + 1}
-          </span>
-          <span className="text-outline/70 group-hover:text-on-surface-variant transition-colors">
-            <GripVertical className="w-4 h-4" />
-          </span>
+      {isDropTarget && dropSide === 'before' && (
+        <div className="absolute -left-2.5 top-2 bottom-8 w-0.5 rounded-full bg-[#141416] dark:bg-white z-30" />
+      )}
+      {isDropTarget && dropSide === 'after' && (
+        <div className="absolute -right-2.5 top-2 bottom-8 w-0.5 rounded-full bg-[#141416] dark:bg-white z-30" />
+      )}
+
+      {/* Elevated Image Sheet */}
+      <div
+        className={cn(
+          'relative h-48 w-full rounded-2xl bg-white dark:bg-[#242730] overflow-hidden flex items-center justify-center p-3 transition-all duration-200 cursor-grab active:cursor-grabbing',
+          isDragging
+            ? 'ring-2 ring-[#141416] dark:ring-white shadow-[0_14px_30px_-10px_rgba(15,23,42,0.18)] scale-[0.98]'
+            : isDropTarget
+            ? 'ring-2 ring-slate-400/70'
+            : 'border border-slate-900/[0.06] hover:border-slate-900/[0.12] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] group-hover:-translate-y-0.5 group-hover:shadow-[0_12px_28px_-10px_rgba(15,23,42,0.12)]'
+        )}
+      >
+        {item.previewUrl ? (
+          <img
+            src={item.previewUrl}
+            alt={item.fileName}
+            draggable={false}
+            decoding="async"
+            className="max-w-full max-h-full object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        ) : (
+          <div className="w-full h-full rounded-xl bg-[#f6f8fb] dark:bg-white/[0.04] flex items-center justify-center">
+            <ImageIcon className="w-6 h-6 text-slate-300 dark:text-slate-600 animate-pulse" />
+          </div>
+        )}
+
+        {/* Order Index Pill */}
+        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-[11px] font-mono font-semibold text-on-surface">
+          <GripVertical className="w-3 h-3 text-slate-400" />
+          <span>{index + 1}</span>
         </div>
 
+        {/* Hover Remove */}
         <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation();
             onRemove(index);
           }}
           title="Remove image"
-          className="p-1 rounded-lg text-outline hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+          className="absolute top-2.5 right-2.5 h-7 w-7 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
-      </div>
 
-      {/* Middle Image Thumbnail */}
-      <div className="flex-1 my-2 rounded-xl bg-surface-container-low/80 border border-outline-variant/20 overflow-hidden flex items-center justify-center relative group-hover:bg-rose-50/20 dark:group-hover:bg-rose-950/20 transition-colors">
-        {imageSrc ? (
-          <img
-            src={imageSrc}
-            alt={item.fileName}
-            className="w-full h-full object-contain p-1 rounded-lg transition-transform duration-150 group-hover:scale-[1.02]"
-            onError={(e) => {
-              (e.currentTarget as HTMLElement).style.display = 'none';
+        {/* Quick Left/Right Shift Arrows on Hover */}
+        <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            type="button"
+            disabled={index === 0}
+            onClick={(e) => {
+              e.stopPropagation();
+              onMove(index, 'left');
             }}
-          />
-        ) : (
-          <ImageIcon className="w-8 h-8 text-outline" />
-        )}
+            title="Move earlier"
+            className="h-7 w-7 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-600 dark:text-slate-300 hover:text-on-surface disabled:opacity-25 flex items-center justify-center cursor-pointer"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={index === totalCount - 1}
+            onClick={(e) => {
+              e.stopPropagation();
+              onMove(index, 'right');
+            }}
+            title="Move later"
+            className="h-7 w-7 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-600 dark:text-slate-300 hover:text-on-surface disabled:opacity-25 flex items-center justify-center cursor-pointer"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
-      {/* Image Name & Size */}
-      <div className="px-1 text-center">
-        <p className="text-xs font-medium text-on-surface truncate" title={item.fileName}>
+      {/* Caption Row Below Sheet */}
+      <div className="mt-2 px-1 flex items-center justify-between gap-2 min-w-0">
+        <span className="text-xs font-medium text-on-surface truncate" title={item.fileName}>
           {item.fileName}
-        </p>
-        <span className="text-[10px] text-on-surface-variant font-mono mt-0.5 block">
-          {formatSize(item.fileSize)}
         </span>
-      </div>
-
-      {/* Bottom Footer: Left/Right Ordering Controls */}
-      <div className="flex items-center justify-between pt-1 border-t border-outline-variant/15 mt-1">
-        <button
-          disabled={index === 0}
-          onClick={(e) => {
-            e.stopPropagation();
-            onMove(index, 'left');
-          }}
-          title="Move earlier"
-          className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-        <span className="text-[10px] text-on-surface-variant">Position {index + 1}</span>
-        <button
-          disabled={index === totalCount - 1}
-          onClick={(e) => {
-            e.stopPropagation();
-            onMove(index, 'right');
-          }}
-          title="Move later"
-          className="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
+        {sizeLabel && (
+          <span className="text-[11px] font-mono text-slate-400 shrink-0">
+            {sizeLabel}
+          </span>
+        )}
       </div>
     </div>
   );

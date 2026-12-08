@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Stamp, FolderOpen } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import { ActivePdfDocument } from '../PdfContainer';
 import { pdfjsLib, PDFDocumentProxy } from '../pdfjsSetup';
 import { WatermarkOptions, WatermarkResultData } from './watermark/PdfWatermarkTypes';
-import { PdfWatermarkEmptyState } from './watermark/PdfWatermarkEmptyState';
 import { PdfWatermarkPreview } from './watermark/PdfWatermarkPreview';
 import { PdfWatermarkInspector } from './watermark/PdfWatermarkInspector';
 import { PdfWatermarkResultView } from './watermark/PdfWatermarkResultView';
-import { PdfWatermarkFooter } from './watermark/PdfWatermarkFooter';
+import { PdfToolHeader } from './shared/PdfToolHeader';
+import { PdfToolDropzone } from './shared/PdfToolDropzone';
+import { RecentPdfItem } from '../home/PdfRecentStorage';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
 
 interface PdfWatermarkToolProps {
@@ -16,6 +17,7 @@ interface PdfWatermarkToolProps {
   currentDocument?: ActivePdfDocument | null;
 }
 
+/** Standalone offline Watermark PDF workspace with interactive preview and monochrome inspector. */
 export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   onClose,
   onOpenDocument,
@@ -41,8 +43,11 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
     customPages: '',
   });
 
-  const [outputName, setOutputName] = useState<string>(`Watermarked_${fileName}`);
+  const [outputName, setOutputName] = useState<string>(
+    `Watermarked_${currentDocument?.fileName || 'Document.pdf'}`
+  );
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<WatermarkResultData | null>(null);
 
@@ -53,53 +58,70 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
       return;
     }
     let isCancelled = false;
-    pdfjsLib.getDocument({ data: fileData.slice() }).promise.then((proxy) => {
-      if (!isCancelled) {
+    let loadedProxy: PDFDocumentProxy | null = null;
+    pdfjsLib
+      .getDocument({ data: fileData.slice() })
+      .promise.then((proxy) => {
+        if (isCancelled) {
+          proxy.destroy().catch(() => {});
+          return;
+        }
+        loadedProxy = proxy;
         setDocProxy(proxy);
         setTotalPages(proxy.numPages);
-      }
-    }).catch((err) => {
-      console.warn('[Watermark] Failed to parse document proxy:', err);
-    });
+      })
+      .catch((err) => {
+        console.warn('[Watermark] Failed to parse document proxy:', err);
+      });
     return () => {
       isCancelled = true;
+      loadedProxy?.destroy?.().catch(() => {});
     };
   }, [fileData]);
 
+  const loadFromPath = useCallback(async (targetPath: string, fallbackName?: string) => {
+    if (!window.solsticeAPI?.pdfReadFile) return;
+    const readRes = await window.solsticeAPI.pdfReadFile(targetPath).catch(() => null);
+    if (readRes?.success && readRes.data) {
+      const name = fallbackName || targetPath.split(/[/\\]/).pop() || 'Document.pdf';
+      setFilePath(targetPath);
+      setFileName(name);
+      setOutputName(`Watermarked_${name}`);
+      setFileData(new Uint8Array(readRes.data));
+      setResult(null);
+      setError(null);
+    } else {
+      setError(readRes?.error || 'Could not read selected PDF.');
+    }
+  }, []);
+
   const handleSelectFile = async () => {
     try {
-      if (!window.solsticeAPI?.pdfSelectFiles || !window.solsticeAPI.pdfReadFile) return;
-      const res = await window.solsticeAPI.pdfSelectFiles({ multiple: false, title: 'Select PDF to Watermark' });
+      if (!window.solsticeAPI?.pdfSelectFiles) return;
+      const res = await window.solsticeAPI.pdfSelectFiles({
+        multiple: false,
+        title: 'Select PDF to Watermark',
+      });
       if (!res.canceled && res.files.length > 0) {
-        const file = res.files[0];
-        const readRes = await window.solsticeAPI.pdfReadFile(file.filePath);
-        if (readRes.success && readRes.data) {
-          setFilePath(file.filePath);
-          setFileName(file.fileName);
-          setOutputName(`Watermarked_${file.fileName}`);
-          setFileData(new Uint8Array(readRes.data));
-          setResult(null);
-          setError(null);
-        }
+        await loadFromPath(res.files[0].filePath, res.files[0].fileName);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to select file');
     }
   };
 
-  const handleDropFile = async (droppedFile: File) => {
+  const handleDropFiles = async (droppedFiles: FileList) => {
+    const file = droppedFiles[0];
+    if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
+      setError('Please drop a valid PDF file.');
+      return;
+    }
     try {
-      if (!droppedFile.name.toLowerCase().endsWith('.pdf')) {
-        setError('Please drop a valid PDF file.');
-        return;
-      }
-      const buffer = await droppedFile.arrayBuffer();
-      const droppedPath = 'path' in droppedFile && typeof droppedFile.path === 'string'
-        ? droppedFile.path
-        : null;
+      const buffer = await file.arrayBuffer();
+      const droppedPath = 'path' in file && typeof file.path === 'string' ? file.path : null;
       setFilePath(droppedPath);
-      setFileName(droppedFile.name);
-      setOutputName(`Watermarked_${droppedFile.name}`);
+      setFileName(file.name);
+      setOutputName(`Watermarked_${file.name}`);
       setFileData(new Uint8Array(buffer));
       setResult(null);
       setError(null);
@@ -108,24 +130,17 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
     }
   };
 
-  const handleDropPaths = useCallback(async (paths: string[]) => {
-    const pdfPath = paths.find((p) => p.toLowerCase().endsWith('.pdf'));
-    if (!pdfPath || !window.solsticeAPI?.pdfReadFile) return;
-    const readRes = await window.solsticeAPI.pdfReadFile(pdfPath).catch(() => null);
-    if (readRes?.success && readRes.data) {
-      const name = pdfPath.split(/[/\\]/).pop() || 'Document.pdf';
-      setFilePath(pdfPath);
-      setFileName(name);
-      setOutputName(`Watermarked_${name}`);
-      setFileData(new Uint8Array(readRes.data));
-      setResult(null);
-      setError(null);
-    }
-  }, []);
+  const handlePickRecent = async (item: RecentPdfItem) => {
+    await loadFromPath(item.filePath, `${item.title.replace(/\.pdf$/i, '')}.pdf`);
+  };
 
   useTauriFileDrop({
     enabled: !fileData && !result,
-    onDropPaths: handleDropPaths,
+    onDropPaths: (paths) => {
+      const pdfPath = paths.find((p) => p.toLowerCase().endsWith('.pdf'));
+      if (pdfPath) void loadFromPath(pdfPath);
+    },
+    onDragChange: setIsDragOver,
   });
 
   const handleApplyWatermark = async () => {
@@ -180,47 +195,29 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-surface-container-low flex flex-col font-sans select-none animate-in fade-in-50 duration-150">
-      {/* Top Header */}
-      <header className="h-14 px-6 border-b border-outline-variant/20 bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1.5"
-            title="Back to Tools"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="text-xs font-medium">Back</span>
-          </button>
-          <div className="h-4 w-px bg-outline-variant/30" />
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-rose-50/85 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-300 flex items-center justify-center">
-              <Stamp className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <h2 className="text-xs font-bold text-on-surface tracking-tight">Watermark PDF</h2>
-              <p className="text-[10px] text-on-surface-variant -mt-0.5">Stamp customizable text across document pages</p>
-            </div>
-          </div>
-        </div>
-
-        {fileData && (
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant/25 max-w-xs truncate">
-              {fileName} ({totalPages} pages)
-            </span>
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+      <PdfToolHeader
+        title="Watermark PDF"
+        fileName={
+          fileData && !result
+            ? `${fileName} (${totalPages} ${totalPages === 1 ? 'page' : 'pages'})`
+            : undefined
+        }
+        onClose={onClose}
+        rightAction={
+          fileData && !result ? (
             <button
+              type="button"
               onClick={handleSelectFile}
-              className="px-2.5 py-1 rounded-lg border border-outline-variant/30 hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
-              <FolderOpen className="w-3.5 h-3.5" />
+              <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
             </button>
-          </div>
-        )}
-      </header>
+          ) : undefined
+        }
+      />
 
-      {/* Main Content Area */}
       {result ? (
         <PdfWatermarkResultView
           result={result}
@@ -233,31 +230,35 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
           onOpenDocument={onOpenDocument}
         />
       ) : !fileData ? (
-        <PdfWatermarkEmptyState onSelectFile={handleSelectFile} onDropFile={handleDropFile} />
+        <PdfToolDropzone
+          title="Select a PDF to watermark"
+          description="Stamp crisp text or graphic watermarks across every page or chosen pages."
+          buttonLabel="Select PDF"
+          isDragOver={isDragOver}
+          error={error}
+          onSelectFile={handleSelectFile}
+          onDropFiles={handleDropFiles}
+          onDragChange={setIsDragOver}
+          onPickRecent={handlePickRecent}
+        />
       ) : (
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 flex overflow-hidden">
-            <PdfWatermarkPreview
-              docProxy={docProxy}
-              totalPages={totalPages}
-              options={options}
-              onChangePosition={(x, y) =>
-                setOptions((prev) => ({ ...prev, xPercent: x, yPercent: y }))
-              }
-            />
+        <div className="flex-1 flex overflow-hidden">
+          <PdfWatermarkPreview
+            docProxy={docProxy}
+            totalPages={totalPages}
+            options={options}
+            onChangePosition={(x, y) =>
+              setOptions((prev) => ({ ...prev, xPercent: x, yPercent: y }))
+            }
+          />
 
-            <PdfWatermarkInspector
-              options={options}
-              onChangeOptions={setOptions}
-              totalPages={totalPages}
-            />
-          </div>
-
-          <PdfWatermarkFooter
+          <PdfWatermarkInspector
+            options={options}
+            onChangeOptions={setOptions}
+            totalPages={totalPages}
             outputName={outputName}
             setOutputName={setOutputName}
             error={error}
-            totalPages={totalPages}
             isProcessing={isProcessing}
             canApply={
               options.type === 'text'

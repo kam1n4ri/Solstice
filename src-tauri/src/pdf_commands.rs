@@ -103,13 +103,8 @@ pub async fn pdf_open_file(
         Ok(p) => p,
         Err(e) => {
             return Ok(PdfOpenResult {
-                success: false,
-                canceled: None,
-                file_path: None,
-                file_name: None,
-                file_size: None,
-                data: None,
-                error: Some(e),
+                success: false, canceled: None, file_path: None, file_name: None,
+                file_size: None, data: None, error: Some(e),
             });
         }
     };
@@ -118,12 +113,8 @@ pub async fn pdf_open_file(
         Ok(d) => d,
         Err(e) => {
             return Ok(PdfOpenResult {
-                success: false,
-                canceled: None,
-                file_path: Some(normalize_path(&working_path)),
-                file_name: None,
-                file_size: None,
-                data: None,
+                success: false, canceled: None, file_path: Some(normalize_path(&working_path)),
+                file_name: None, file_size: None, data: None,
                 error: Some(format!("Failed to read PDF file: {}", e)),
             });
         }
@@ -247,24 +238,28 @@ pub async fn pdf_export_file(
 }
 
 #[tauri::command]
-pub fn pdf_rename_file(
+pub async fn pdf_rename_file(
     app: AppHandle,
     payload: PdfRenamePayload,
 ) -> Result<PdfRenameResult, String> {
-    match rename_working_pdf(&app, &payload.old_path, &payload.new_title) {
-        Ok((new_path, new_file_name)) => Ok(PdfRenameResult {
-            success: true,
-            new_path: Some(new_path),
-            new_file_name: Some(new_file_name),
-            error: None,
-        }),
-        Err(e) => Ok(PdfRenameResult {
-            success: false,
-            new_path: None,
-            new_file_name: None,
-            error: Some(e),
-        }),
-    }
+    tauri::async_runtime::spawn_blocking(move || {
+        match rename_working_pdf(&app, &payload.old_path, &payload.new_title) {
+            Ok((new_path, new_file_name)) => PdfRenameResult {
+                success: true,
+                new_path: Some(new_path),
+                new_file_name: Some(new_file_name),
+                error: None,
+            },
+            Err(e) => PdfRenameResult {
+                success: false,
+                new_path: None,
+                new_file_name: None,
+                error: Some(e),
+            },
+        }
+    })
+    .await
+    .map_err(|e| format!("PDF rename worker failed: {}", e))
 }
 
 #[tauri::command]

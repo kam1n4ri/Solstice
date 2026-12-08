@@ -8,6 +8,9 @@ import { PdfConvertTool } from './tools/PdfConvertTool';
 import { PdfWatermarkTool } from './tools/PdfWatermarkTool';
 import { PdfPageNumberTool } from './tools/PdfPageNumberTool';
 import { PdfSecurityTool } from './tools/PdfSecurityTool';
+import { PdfCompressTool } from './tools/PdfCompressTool';
+import { PdfOcrTool } from './tools/PdfOcrTool';
+import { PdfRedactTool } from './tools/PdfRedactTool';
 
 export interface ActivePdfDocument {
   filePath: string | null;
@@ -21,6 +24,9 @@ export type ActivePdfTool =
   | 'split'
   | 'organize'
   | 'convert'
+  | 'compress'
+  | 'ocr'
+  | 'redact'
   | 'watermark'
   | 'page-numbers'
   | 'security'
@@ -203,6 +209,39 @@ export const PdfContainer: React.FC = () => {
 
       {activeTool === 'security' && (
         <PdfSecurityTool
+          onClose={() => setActiveTool(null)}
+          onOpenDocument={(fp, data, fn) => {
+            setActiveTool(null);
+            handleDocumentSelected(fp, data, fn);
+          }}
+          currentDocument={currentDocument}
+        />
+      )}
+
+      {activeTool === 'compress' && (
+        <PdfCompressTool
+          onClose={() => setActiveTool(null)}
+          onOpenDocument={(fp, data, fn) => {
+            setActiveTool(null);
+            handleDocumentSelected(fp, data, fn);
+          }}
+          currentDocument={currentDocument}
+        />
+      )}
+
+      {activeTool === 'ocr' && (
+        <PdfOcrTool
+          onClose={() => setActiveTool(null)}
+          onOpenDocument={(fp, data, fn) => {
+            setActiveTool(null);
+            handleDocumentSelected(fp, data, fn);
+          }}
+          currentDocument={currentDocument}
+        />
+      )}
+
+      {activeTool === 'redact' && (
+        <PdfRedactTool
           onClose={() => setActiveTool(null)}
           onOpenDocument={(fp, data, fn) => {
             setActiveTool(null);

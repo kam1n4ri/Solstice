@@ -1,12 +1,12 @@
-import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
+import { StandardFonts, rgb, degrees } from 'pdf-lib';
 import {
   PdfWatermarkPayload,
   PdfWatermarkResult,
   PdfPageNumberPayload,
   PdfPageNumberResult,
 } from '@shared/types';
-import { invoke } from '@tauri-apps/api/core';
 import { embedRasterImage } from './pdfImageUtils';
+import { loadPdfDocumentSafe, readPdfBytesRaw, savePdfBytesRaw, toRawUint8Array } from './pdfRawIpc';
 
 function hexToRgb(hex?: string): { r: number; g: number; b: number } {
   if (!hex || !/^#[0-9a-fA-F]{3,8}$/.test(hex)) {
@@ -62,18 +62,14 @@ export async function executePdfWatermark(payload: PdfWatermarkPayload): Promise
   try {
     let srcBytes: Uint8Array;
     if (payload.fileData) {
-      srcBytes = new Uint8Array(payload.fileData);
+      srcBytes = toRawUint8Array(payload.fileData);
     } else if (payload.filePath) {
-      const readRes = await invoke<any>('pdf_read_file', { filePath: payload.filePath });
-      if (!readRes.success || !readRes.data) {
-        return { success: false, error: `Failed to read PDF: ${payload.filePath}` };
-      }
-      srcBytes = new Uint8Array(readRes.data);
+      srcBytes = await readPdfBytesRaw(payload.filePath);
     } else {
       return { success: false, error: 'No source PDF provided.' };
     }
 
-    const pdfDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+    const pdfDoc = await loadPdfDocumentSafe(srcBytes);
     const pages = pdfDoc.getPages();
     const totalPages = pages.length;
 
@@ -90,10 +86,9 @@ export async function executePdfWatermark(payload: PdfWatermarkPayload): Promise
     if (isImage) {
       let imgBytes: Uint8Array | null = null;
       if (payload.imageData) {
-        imgBytes = new Uint8Array(payload.imageData);
+        imgBytes = toRawUint8Array(payload.imageData);
       } else if (payload.imagePath) {
-        const r = await invoke<any>('pdf_read_file', { filePath: payload.imagePath });
-        if (r.success && r.data) imgBytes = new Uint8Array(r.data);
+        imgBytes = await readPdfBytesRaw(payload.imagePath);
       }
 
       if (!imgBytes || imgBytes.length === 0) {
@@ -155,11 +150,9 @@ export async function executePdfWatermark(payload: PdfWatermarkPayload): Promise
     const stampedBytes = await pdfDoc.save();
     const defaultName = payload.defaultName || `Watermarked_${Date.now()}.pdf`;
 
-    const saveRes = await invoke<any>('pdf_save_file', {
-      payload: {
-        fileName: defaultName,
-        data: Array.from(stampedBytes),
-      },
+    const saveRes = await savePdfBytesRaw({
+      fileName: defaultName,
+      data: stampedBytes,
     });
 
     if (!saveRes.success) {
@@ -171,7 +164,7 @@ export async function executePdfWatermark(payload: PdfWatermarkPayload): Promise
       filePath: saveRes.filePath,
       fileName: saveRes.fileName || defaultName,
       pageCount: totalPages,
-      data: Array.from(stampedBytes),
+      data: stampedBytes,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Watermarking failed.' };
@@ -182,18 +175,14 @@ export async function executePdfPageNumbers(payload: PdfPageNumberPayload): Prom
   try {
     let srcBytes: Uint8Array;
     if (payload.fileData) {
-      srcBytes = new Uint8Array(payload.fileData);
+      srcBytes = toRawUint8Array(payload.fileData);
     } else if (payload.filePath) {
-      const readRes = await invoke<any>('pdf_read_file', { filePath: payload.filePath });
-      if (!readRes.success || !readRes.data) {
-        return { success: false, error: `Failed to read PDF: ${payload.filePath}` };
-      }
-      srcBytes = new Uint8Array(readRes.data);
+      srcBytes = await readPdfBytesRaw(payload.filePath);
     } else {
       return { success: false, error: 'No source PDF provided.' };
     }
 
-    const pdfDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+    const pdfDoc = await loadPdfDocumentSafe(srcBytes);
     let font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     if (payload.fontFamily === 'times') {
       font = await pdfDoc.embedFont(StandardFonts.TimesRoman);
@@ -241,11 +230,9 @@ export async function executePdfPageNumbers(payload: PdfPageNumberPayload): Prom
     const stampedBytes = await pdfDoc.save();
     const defaultName = payload.defaultName || `Numbered_${Date.now()}.pdf`;
 
-    const saveRes = await invoke<any>('pdf_save_file', {
-      payload: {
-        fileName: defaultName,
-        data: Array.from(stampedBytes),
-      },
+    const saveRes = await savePdfBytesRaw({
+      fileName: defaultName,
+      data: stampedBytes,
     });
 
     if (!saveRes.success) {
@@ -257,7 +244,7 @@ export async function executePdfPageNumbers(payload: PdfPageNumberPayload): Prom
       filePath: saveRes.filePath,
       fileName: saveRes.fileName || defaultName,
       pageCount: total,
-      data: Array.from(stampedBytes),
+      data: stampedBytes,
     };
   } catch (err: any) {
     return { success: false, error: err?.message || 'Adding page numbers failed.' };
