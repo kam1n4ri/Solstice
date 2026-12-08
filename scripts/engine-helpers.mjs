@@ -52,7 +52,15 @@ export function extractArchive(archivePath, extractDir) {
     }
     return;
   }
-  execFileSync('tar', ['-xzf', archivePath, '-C', extractDir], { stdio: 'inherit' });
+  const archiveDir = path.dirname(archivePath);
+  const relArchive = path.basename(archivePath);
+  const relExtract = path.relative(archiveDir, extractDir) || '.';
+  const winSystemTar = 'C:\\Windows\\System32\\tar.exe';
+  const tarCmd = process.platform === 'win32' && fs.existsSync(winSystemTar) ? winSystemTar : 'tar';
+  execFileSync(tarCmd, ['-xzf', relArchive, '-C', relExtract], {
+    cwd: archiveDir,
+    stdio: 'inherit',
+  });
 }
 
 export async function downloadFile(url, destPath) {
