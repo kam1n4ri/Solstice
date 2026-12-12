@@ -56,7 +56,7 @@ export const PdfCompressResultView: React.FC<PdfCompressResultViewProps> = ({
         setActionError('Could not load compressed PDF.');
         return;
       }
-      onOpenDocument(downloadedPath || result.filePath, bytes, result.fileName);
+      onOpenDocument(result.filePath, bytes, result.fileName);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to open compressed PDF.');
     } finally {
@@ -104,7 +104,7 @@ export const PdfCompressResultView: React.FC<PdfCompressResultViewProps> = ({
           <PdfPageThumb
             filePath={result.filePath}
             fileName={result.fileName}
-            lastModified={Date.now()}
+            lastModified={result.compressedSize || 1}
             variant="hero"
           />
         </div>

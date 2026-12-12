@@ -73,13 +73,17 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSortMenuOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsSortMenuOpen(false);
+      }
     };
     window.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
     return () => {
       window.removeEventListener('mousedown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown, true);
     };
   }, [isSortMenuOpen]);
 
@@ -122,7 +126,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
             <button
               type="button"
               onClick={onBatchDelete}
-              className="h-8 px-2.5 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 text-xs font-medium text-rose-600 dark:text-rose-300 hover:bg-rose-100/80 inline-flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#2b2f3a] text-xs font-medium text-rose-600/90 dark:text-rose-400 hover:bg-slate-200/70 dark:hover:bg-[#323745] inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>

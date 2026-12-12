@@ -1,4 +1,4 @@
-export type AnnotationTool = 'select' | 'highlight' | 'text' | 'pen' | 'eraser';
+export type AnnotationTool = 'select' | 'edit-text' | 'highlight' | 'text' | 'pen' | 'eraser';
 
 export interface PdfPathAnnotation {
   id: string;
@@ -34,10 +34,43 @@ export interface PdfTextAnnotation {
   color: string;
 }
 
+export interface PdfLineRect {
+  xRatio: number;
+  yRatio: number;
+  widthRatio: number;
+  heightRatio: number;
+}
+
+export interface PdfTextEditAnnotation {
+  id: string;
+  type: 'text-edit';
+  pageNumber: number;
+  origXRatio: number;
+  origYRatio: number;
+  origWidthRatio: number;
+  origHeightRatio: number;
+  origLineRects?: PdfLineRect[];
+  xRatio: number;
+  yRatio: number;
+  widthRatio: number;
+  heightRatio: number;
+  baselineOffsetRatio?: number;
+  lineHeightRatio?: number;
+  origText: string;
+  newText: string;
+  fontSize: number;
+  fontFamily: 'sans' | 'serif' | 'mono';
+  bold: boolean;
+  italic: boolean;
+  color: string;
+  bgColor: string;
+}
+
 export type PdfAnnotation =
   | PdfPathAnnotation
   | PdfHighlightAnnotation
-  | PdfTextAnnotation;
+  | PdfTextAnnotation
+  | PdfTextEditAnnotation;
 
 export const HIGHLIGHT_COLORS = [
   { id: 'amber', name: 'Amber', color: 'rgba(254, 240, 138, 0.55)', hex: '#fef08a', solid: '#d97706' },

@@ -34,16 +34,16 @@ export const PdfContextMenu: React.FC<PdfContextMenuProps> = ({ position, onClos
     <div
       style={{ left: `${left}px`, top: `${top}px` }}
       onMouseDown={(e) => e.stopPropagation()}
-      className="fixed z-50 min-w-[130px] bg-surface-container-lowest/95 backdrop-blur-md rounded-xl border border-outline-variant/30 shadow-xl p-1 text-xs font-sans animate-in fade-in zoom-in-95 duration-100 select-none"
+      className="fixed z-50 min-w-[144px] bg-white/95 dark:bg-[#242730]/95 backdrop-blur-xl rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] p-1.5 text-xs font-sans animate-in fade-in zoom-in-95 duration-100 select-none"
     >
       <button
         type="button"
         onClick={handleCopy}
-        className="flex items-center gap-2 w-full px-2.5 py-1.5 rounded-lg text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer text-left font-medium"
+        className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-on-surface hover:bg-slate-100/80 dark:hover:bg-white/[0.07] transition-colors cursor-pointer text-left font-medium"
       >
-        <Copy className="w-3.5 h-3.5 text-on-surface-variant shrink-0" />
+        <Copy className="w-3.5 h-3.5 text-slate-400 shrink-0" />
         <span className="flex-1">Copy</span>
-        <span className="text-[10px] text-on-surface-variant/70 font-mono tracking-tight">Ctrl+C</span>
+        <span className="text-[10px] text-slate-400 font-mono tracking-tight">Ctrl+C</span>
       </button>
     </div>
   );

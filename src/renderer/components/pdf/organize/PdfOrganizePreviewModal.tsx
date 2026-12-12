@@ -30,12 +30,15 @@ export const PdfOrganizePreviewModal: React.FC<PdfOrganizePreviewModalProps> = (
   useEffect(() => {
     if (activeIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowLeft' && activeIndex > 0) onChangeIndex(activeIndex - 1);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      } else if (e.key === 'ArrowLeft' && activeIndex > 0) onChangeIndex(activeIndex - 1);
       else if (e.key === 'ArrowRight' && activeIndex < pages.length - 1) onChangeIndex(activeIndex + 1);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [activeIndex, pages.length, onClose, onChangeIndex]);
 
   useEffect(() => {
@@ -114,7 +117,7 @@ export const PdfOrganizePreviewModal: React.FC<PdfOrganizePreviewModalProps> = (
               if (pages.length <= 1) onClose();
               else if (activeIndex >= pages.length - 1) onChangeIndex(pages.length - 2);
             }}
-            className="h-8 px-2.5 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50/70 dark:hover:bg-rose-950/35 inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-8 px-2.5 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Delete</span>
@@ -139,7 +142,7 @@ export const PdfOrganizePreviewModal: React.FC<PdfOrganizePreviewModalProps> = (
           type="button"
           disabled={activeIndex === 0}
           onClick={() => onChangeIndex(activeIndex - 1)}
-          className="h-10 w-10 rounded-full bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 shadow-md flex items-center justify-center text-on-surface disabled:opacity-30 cursor-pointer mr-4 shrink-0"
+          className="h-10 w-10 rounded-xl bg-white dark:bg-[#242730] border border-slate-900/[0.08] dark:border-white/[0.08] shadow-[0_4px_16px_rgba(15,23,42,0.08)] flex items-center justify-center text-on-surface disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-[#2b2f3a] transition-colors cursor-pointer mr-4 shrink-0"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -163,7 +166,7 @@ export const PdfOrganizePreviewModal: React.FC<PdfOrganizePreviewModalProps> = (
           type="button"
           disabled={activeIndex >= pages.length - 1}
           onClick={() => onChangeIndex(activeIndex + 1)}
-          className="h-10 w-10 rounded-full bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 shadow-md flex items-center justify-center text-on-surface disabled:opacity-30 cursor-pointer ml-4 shrink-0"
+          className="h-10 w-10 rounded-xl bg-white dark:bg-[#242730] border border-slate-900/[0.08] dark:border-white/[0.08] shadow-[0_4px_16px_rgba(15,23,42,0.08)] flex items-center justify-center text-on-surface disabled:opacity-30 hover:bg-slate-50 dark:hover:bg-[#2b2f3a] transition-colors cursor-pointer ml-4 shrink-0"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

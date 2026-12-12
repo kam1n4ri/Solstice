@@ -2,12 +2,14 @@ import { useState, useCallback, useEffect } from 'react';
 import {
   AnnotationTool,
   PdfAnnotation,
+  PdfTextEditAnnotation,
   HIGHLIGHT_COLORS,
   PEN_COLORS,
 } from './PdfAnnotationTypes';
 import { embedAnnotationsIntoPdf } from './PdfAnnotationSaver';
+import { applyPdfTextEdits } from '@/lib/pdf/pdfTextEditService';
 
-export function usePdfAnnotations() {
+export function usePdfAnnotations(disabled: boolean = false) {
   const [history, setHistory] = useState<{
     past: PdfAnnotation[][];
     present: PdfAnnotation[];
@@ -84,7 +86,9 @@ export function usePdfAnnotations() {
   }, []);
 
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -110,9 +114,14 @@ export function usePdfAnnotations() {
         return;
       }
 
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       switch (e.key.toLowerCase()) {
         case 'v':
           setActiveTool('select');
+          break;
+        case 'i':
+          setActiveTool('edit-text');
           break;
         case 't':
           setActiveTool('text');
@@ -134,11 +143,17 @@ export function usePdfAnnotations() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [undo, redo]);
+  }, [disabled, undo, redo]);
 
   const exportDocumentWithAnnotations = useCallback(
     async (originalBytes: Uint8Array, rotationDelta: number = 0): Promise<Uint8Array> => {
-      return await embedAnnotationsIntoPdf(originalBytes, annotations, rotationDelta);
+      const textEdits = annotations.filter(
+        (a): a is PdfTextEditAnnotation => a.type === 'text-edit'
+      );
+      const markups = annotations.filter((a) => a.type !== 'text-edit');
+      const baseWithEdits =
+        textEdits.length > 0 ? await applyPdfTextEdits(originalBytes, textEdits) : originalBytes;
+      return await embedAnnotationsIntoPdf(baseWithEdits, markups, rotationDelta);
     },
     [annotations]
   );

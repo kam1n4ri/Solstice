@@ -41,8 +41,12 @@ export function usePdfRedactState(currentDocument?: ActivePdfDocument | null) {
 
   useEffect(() => {
     let cancelled = false;
+    let loadedDoc: PDFDocumentProxy | null = null;
     if (!fileData) {
-      setPdfDoc(null);
+      setPdfDoc((prev) => {
+        prev?.destroy?.().catch(() => {});
+        return null;
+      });
       setNumPages(0);
       return;
     }
@@ -54,7 +58,11 @@ export function usePdfRedactState(currentDocument?: ActivePdfDocument | null) {
           void doc.destroy();
           return;
         }
-        setPdfDoc(doc);
+        loadedDoc = doc;
+        setPdfDoc((prev) => {
+          if (prev && prev !== doc) prev.destroy?.().catch(() => {});
+          return doc;
+        });
         setNumPages(doc.numPages);
       })
       .catch(() => {
@@ -63,6 +71,10 @@ export function usePdfRedactState(currentDocument?: ActivePdfDocument | null) {
 
     return () => {
       cancelled = true;
+      if (loadedDoc) {
+        loadedDoc.destroy?.().catch(() => {});
+        loadedDoc = null;
+      }
     };
   }, [fileData]);
 

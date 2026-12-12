@@ -58,7 +58,7 @@ export const PdfPageThumb: React.FC<PdfPageThumbProps> = ({
             draggable={false}
           />
         ) : (
-          <BookOpen className="w-3.5 h-3.5 text-rose-400/75" />
+          <BookOpen className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
         )}
       </div>
     );
@@ -83,12 +83,12 @@ export const PdfPageThumb: React.FC<PdfPageThumbProps> = ({
       ) : (
         <div className="h-full aspect-[3/4] rounded-lg bg-white dark:bg-[#292d38] shadow-[0_4px_14px_-6px_rgba(15,23,42,0.12)] border border-slate-900/[0.05] p-3 flex flex-col justify-between">
           <div className="space-y-1.5">
-            <div className="h-2 w-10 rounded-full bg-rose-200/75 dark:bg-rose-400/25" />
+            <div className="h-2 w-10 rounded-full bg-slate-200/90 dark:bg-white/[0.14]" />
             <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-white/[0.08]" />
             <div className="h-1.5 w-4/5 rounded-full bg-slate-200/60 dark:bg-white/[0.06]" />
             <div className="h-1.5 w-3/5 rounded-full bg-slate-200/60 dark:bg-white/[0.06]" />
           </div>
-          <BookOpen className="h-4 w-4 text-rose-300 dark:text-rose-400/50 self-end" />
+          <BookOpen className="h-4 w-4 text-slate-300 dark:text-slate-500 self-end" />
         </div>
       )}
     </div>

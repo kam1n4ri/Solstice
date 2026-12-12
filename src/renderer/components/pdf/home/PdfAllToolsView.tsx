@@ -1,115 +1,17 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import {
-  Layers,
-  Scissors,
-  Grid,
-  Stamp,
-  Hash,
-  Image as ImageIcon,
-  Shield,
-  Minimize2,
-  ScanText,
-  EyeOff,
-  ArrowUpRight,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { PdfToolIllustration } from './PdfToolIllustration';
+import {
+  PDF_TOOLS,
+  PDF_TOOL_CATEGORIES,
+  type PdfToolCategory,
+} from './pdfToolsCatalog';
 import { cn } from '@/lib/utils';
 
 interface PdfAllToolsViewProps {
   searchQuery: string;
   onOpenTool: (toolId: string) => void;
 }
-
-type ToolCategory = 'all' | 'pages' | 'convert' | 'security';
-
-interface PdfToolEntry {
-  id: string;
-  name: string;
-  description: string;
-  category: Exclude<ToolCategory, 'all'>;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const CATEGORIES: Array<{ id: ToolCategory; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'pages', label: 'Pages & Structure' },
-  { id: 'convert', label: 'Convert & Stamp' },
-  { id: 'security', label: 'Privacy & Security' },
-];
-
-/** Ordered so the top 4 form a balanced tall-stack-tall bento header on All view. */
-const ALL_TOOLS: PdfToolEntry[] = [
-  {
-    id: 'organize',
-    name: 'Organize Pages',
-    description: 'Reorder pages visually, rotate 90°, or remove unwanted pages.',
-    category: 'pages',
-    icon: Grid,
-  },
-  {
-    id: 'merge',
-    name: 'Merge PDF',
-    description: 'Combine multiple PDFs into one file in your chosen order.',
-    category: 'pages',
-    icon: Layers,
-  },
-  {
-    id: 'convert',
-    name: 'Images & PDF',
-    description: 'Turn JPG or PNG photos into PDFs, or export pages as images.',
-    category: 'convert',
-    icon: ImageIcon,
-  },
-  {
-    id: 'split',
-    name: 'Split PDF',
-    description: 'Extract page ranges or burst every page into separate files.',
-    category: 'pages',
-    icon: Scissors,
-  },
-  {
-    id: 'watermark',
-    name: 'Watermark PDF',
-    description: 'Add clean diagonal or centered text watermarks offline.',
-    category: 'convert',
-    icon: Stamp,
-  },
-  {
-    id: 'page-numbers',
-    name: 'Page Numbers',
-    description: 'Stamp crisp page numbers across headers or footers.',
-    category: 'convert',
-    icon: Hash,
-  },
-  {
-    id: 'security',
-    name: 'Protect & Unlock',
-    description: 'Add AES-256 encryption or unlock existing protected PDFs.',
-    category: 'security',
-    icon: Shield,
-  },
-  {
-    id: 'compress',
-    name: 'Compress PDF',
-    description: 'Shrink oversized PDFs cleanly while preserving clarity.',
-    category: 'convert',
-    icon: Minimize2,
-  },
-  {
-    id: 'ocr',
-    name: 'Recognize Text (OCR)',
-    description: 'Make scanned PDFs searchable and extract text cleanly.',
-    category: 'convert',
-    icon: ScanText,
-  },
-  {
-    id: 'redact',
-    name: 'Redact PDF',
-    description: 'Permanently erase sensitive text and areas from pages.',
-    category: 'security',
-    icon: EyeOff,
-  },
-];
 
 function getBalancedRowSpan(idx: number, count: number): string {
   const rem = count % 3;
@@ -136,7 +38,7 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
   searchQuery,
   onOpenTool,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<ToolCategory>('all');
+  const [selectedCategory, setSelectedCategory] = useState<PdfToolCategory>('all');
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pillStyle, setPillStyle] = useState<{ left: number; width: number; ready: boolean }>({
     left: 0,
@@ -151,7 +53,7 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
   }, [selectedCategory]);
 
   const query = searchQuery.trim().toLowerCase();
-  const filteredTools = ALL_TOOLS.filter((tool) => {
+  const filteredTools = PDF_TOOLS.filter((tool) => {
     if (selectedCategory !== 'all' && tool.category !== selectedCategory) return false;
     if (!query) return true;
     return (
@@ -174,7 +76,7 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
               style={{ left: pillStyle.left, width: pillStyle.width }}
             />
           )}
-          {CATEGORIES.map((cat) => {
+          {PDF_TOOL_CATEGORIES.map((cat) => {
             const isSelected = selectedCategory === cat.id;
             return (
               <button

@@ -272,7 +272,7 @@ pub async fn pdf_ocr_run(app: AppHandle, request: Request<'_>) -> Result<PdfOcrR
                         &img_path,
                         &out_prefix,
                         &lang_arg,
-                        dpi,
+                        page.effective_dpi,
                         &tessdata_dir,
                     )?;
                     merged_inputs.push(page_pdf);

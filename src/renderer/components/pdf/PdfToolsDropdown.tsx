@@ -2,10 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   ChevronDown,
   EyeOff,
+  FileText,
   Grid,
   Hash,
   Image as ImageIcon,
   Layers,
+  Loader2,
   Minimize2,
   ScanText,
   Scissors,
@@ -19,12 +21,16 @@ import { cn } from '@/lib/utils';
 interface PdfToolsDropdownProps {
   onOpenTool?: (toolId: string) => void;
   onOpenOrganize?: () => void;
+  onOpenInDocs?: () => void;
+  isOpeningInDocs?: boolean;
 }
 
 /** Monochrome Tools dropdown inside PDF Reader linking cleanly to every standalone utility. */
 export const PdfToolsDropdown: React.FC<PdfToolsDropdownProps> = ({
   onOpenTool,
   onOpenOrganize,
+  onOpenInDocs,
+  isOpeningInDocs = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -49,10 +55,26 @@ export const PdfToolsDropdown: React.FC<PdfToolsDropdownProps> = ({
   }, [isOpen]);
 
   const toolItems = [
+    ...(onOpenInDocs
+      ? [
+          {
+            id: 'open-in-docs',
+            name: isOpeningInDocs ? 'Opening in Docs...' : 'Open in Docs',
+            icon: isOpeningInDocs ? Loader2 : FileText,
+            spin: isOpeningInDocs,
+            action: () => {
+              if (isOpeningInDocs) return;
+              setIsOpen(false);
+              onOpenInDocs();
+            },
+          },
+        ]
+      : []),
     {
       id: 'organize',
       name: 'Organize Pages',
       icon: Grid,
+      spin: false,
       action: () => {
         setIsOpen(false);
         onOpenOrganize?.();
@@ -180,7 +202,12 @@ export const PdfToolsDropdown: React.FC<PdfToolsDropdownProps> = ({
                     onClick={item.action}
                     className="w-full px-2.5 py-2 rounded-xl text-left text-xs text-slate-600 dark:text-slate-300 hover:text-on-surface hover:bg-[#f6f8fb] dark:hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors cursor-pointer group"
                   >
-                    <Icon className="w-3.5 h-3.5 text-slate-400 group-hover:text-on-surface transition-colors shrink-0" />
+                    <Icon
+                      className={cn(
+                        'w-3.5 h-3.5 text-slate-400 group-hover:text-on-surface transition-colors shrink-0',
+                        'spin' in item && item.spin && 'animate-spin'
+                      )}
+                    />
                     <span className="font-medium">{item.name}</span>
                   </button>
                 </React.Fragment>

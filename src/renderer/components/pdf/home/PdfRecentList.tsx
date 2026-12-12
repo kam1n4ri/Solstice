@@ -45,6 +45,7 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
   onDeleteItem,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const q = searchQuery.trim().toLowerCase();
   const filteredItems = items.filter((item) => {
@@ -55,7 +56,7 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
     );
   });
 
-  const actionProps = { onToggleStar, onRevealFolder, onDeleteItem };
+  const actionProps = { onOpenItem, onToggleStar, onRevealFolder, onDeleteItem };
 
   return (
     <section className="pt-6 border-t border-slate-900/[0.06] dark:border-white/[0.07] select-none">
@@ -121,9 +122,12 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
             <article
               key={item.id}
               onClick={() => onOpenItem(item)}
-              className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.992] transition-all duration-200 cursor-pointer"
+              className={cn(
+                'group relative flex flex-col sm:flex-row rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] transition-all duration-200 cursor-pointer',
+                openMenuId === item.id ? 'z-40' : 'hover:-translate-y-0.5 active:scale-[0.992]'
+              )}
             >
-              <div className="w-full sm:w-52 h-36 shrink-0 overflow-hidden relative">
+              <div className="w-full sm:w-52 h-36 shrink-0 overflow-hidden rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none relative">
                 <PdfPageThumb
                   filePath={item.filePath}
                   fileName={fileName}
@@ -153,7 +157,12 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <PdfRecentActions item={item} compact {...actionProps} />
+                  <PdfRecentActions
+                    item={item}
+                    compact
+                    onMenuOpenChange={(open) => setOpenMenuId(open ? item.id : null)}
+                    {...actionProps}
+                  />
                   <span className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#f6f8fb] dark:bg-[#2b2f3a] text-xs font-medium text-on-surface group-hover:bg-slate-900/[0.05] dark:group-hover:bg-[#323745] transition-colors">
                     <span>Resume</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -175,9 +184,12 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
               <article
                 key={item.id}
                 onClick={() => onOpenItem(item)}
-                className="group overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_26px_-10px_rgba(15,23,42,0.11)] hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                className={cn(
+                  'group relative rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_26px_-10px_rgba(15,23,42,0.11)] transition-all duration-200 cursor-pointer flex flex-col justify-between',
+                  openMenuId === item.id ? 'z-40' : 'hover:-translate-y-0.5 active:scale-[0.985]'
+                )}
               >
-                <div className="h-36 relative overflow-hidden">
+                <div className="h-36 relative overflow-hidden rounded-t-2xl">
                   <PdfPageThumb
                     filePath={item.filePath}
                     fileName={fileName}
@@ -189,9 +201,15 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                     </div>
                   )}
-                  <div className="absolute top-2 right-2">
-                    <PdfRecentActions item={item} {...actionProps} />
-                  </div>
+                </div>
+
+                {/* Unclipped menu button anchored outside overflow-hidden preview stage */}
+                <div className="absolute top-2.5 right-2.5 z-30">
+                  <PdfRecentActions
+                    item={item}
+                    onMenuOpenChange={(open) => setOpenMenuId(open ? item.id : null)}
+                    {...actionProps}
+                  />
                 </div>
 
                 <div className="px-3.5 py-3 border-t border-slate-900/[0.045] dark:border-white/[0.06] flex flex-col gap-1">

@@ -36,8 +36,22 @@ pub fn atomic_write_file(dest: &Path, bytes: &[u8]) -> Result<(), String> {
     }
 
     #[cfg(target_os = "windows")]
-    if dest.exists() {
-        let _ = fs::remove_file(dest);
+    {
+        if dest.exists() {
+            let bak_path =
+                dest.with_file_name(format!(".{}.{}.{}.bak", file_name, std::process::id(), stamp));
+            if let Err(e) = fs::rename(dest, &bak_path) {
+                let _ = fs::remove_file(&tmp_path);
+                return Err(format!("Failed to stage backup for '{}': {}", dest.display(), e));
+            }
+            if let Err(e) = fs::rename(&tmp_path, dest) {
+                let _ = fs::rename(&bak_path, dest);
+                let _ = fs::remove_file(&tmp_path);
+                return Err(format!("Failed to finalize write to '{}': {}", dest.display(), e));
+            }
+            let _ = fs::remove_file(&bak_path);
+            return Ok(());
+        }
     }
 
     if let Err(e) = fs::rename(&tmp_path, dest) {
@@ -100,6 +114,9 @@ pub fn migrate_editor_state(app: &AppHandle, old_path: &str, new_path: &str) {
         if let Some(parent) = new_ann.parent() {
             let _ = fs::create_dir_all(parent);
         }
+        if new_ann.exists() {
+            let _ = fs::remove_file(&new_ann);
+        }
         let _ = fs::rename(&old_ann, &new_ann);
     }
 
@@ -108,6 +125,9 @@ pub fn migrate_editor_state(app: &AppHandle, old_path: &str, new_path: &str) {
     if old_base.exists() && old_base != new_base {
         if let Some(parent) = new_base.parent() {
             let _ = fs::create_dir_all(parent);
+        }
+        if new_base.exists() {
+            let _ = fs::remove_file(&new_base);
         }
         let _ = fs::rename(&old_base, &new_base);
     }
@@ -126,6 +146,13 @@ pub async fn pdf_load_editor_state(app: AppHandle, file_path: String) -> Result<
     })
     .await
     .map_err(|e| format!("Load PDF editor state worker failed: {}", e))?
+}
+
+pub fn update_clean_base_if_exists(app: &AppHandle, file_path: &str, bytes: &[u8]) {
+    let base_path = clean_base_path(app, file_path);
+    if base_path.exists() {
+        let _ = atomic_write_file(&base_path, bytes);
+    }
 }
 
 #[tauri::command]

@@ -59,9 +59,11 @@ export async function executePdfSplit(payload: PdfSplitPayload): Promise<PdfSpli
         const pageIndices: number[] = [];
         if (token.includes('-')) {
           const [startStr, endStr] = token.split('-');
-          const start = Math.max(1, parseInt(startStr, 10));
-          const end = Math.min(totalPages, parseInt(endStr, 10));
-          if (!isNaN(start) && !isNaN(end) && start <= end) {
+          const rawStart = parseInt(startStr, 10);
+          const rawEnd = parseInt(endStr, 10);
+          if (!isNaN(rawStart) && !isNaN(rawEnd)) {
+            const start = Math.max(1, Math.min(rawStart, rawEnd));
+            const end = Math.min(totalPages, Math.max(rawStart, rawEnd));
             for (let p = start; p <= end; p++) pageIndices.push(p - 1);
           }
         } else {

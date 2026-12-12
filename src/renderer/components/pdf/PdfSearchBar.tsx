@@ -33,6 +33,7 @@ export const PdfSearchBar: React.FC<PdfSearchBarProps> = ({
   const [isSearching, setIsSearching] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const searchSeqRef = useRef(0);
 
   // Auto-focus input when opened & set initial query if provided
   useEffect(() => {
@@ -55,10 +56,12 @@ export const PdfSearchBar: React.FC<PdfSearchBarProps> = ({
 
   // Execute full-text search across document pages
   const performSearch = useCallback(async () => {
+    const seq = ++searchSeqRef.current;
     const trimmed = query.trim();
     if (!trimmed || !doc) {
       setMatches([]);
       setCurrentIndex(-1);
+      setIsSearching(false);
       return;
     }
 
@@ -68,11 +71,17 @@ export const PdfSearchBar: React.FC<PdfSearchBarProps> = ({
 
     try {
       for (let p = 1; p <= doc.numPages; p++) {
+        if (seq !== searchSeqRef.current) return;
         const page = await doc.getPage(p);
+        if (seq !== searchSeqRef.current) return;
         const textContent = await page.getTextContent();
         const pageText = textContent.items
-          .map((item: any) => item.str || '')
-          .join(' ');
+          .map((item: any) => (typeof item.str === 'string' ? item.str : ''))
+          .filter((s: string) => s.length > 0)
+          .reduce((acc: string, chunk: string) => {
+            if (!acc) return chunk;
+            return /\s$/.test(acc) || /^\s/.test(chunk) ? acc + chunk : `${acc} ${chunk}`;
+          }, '');
 
         const target = caseSensitive ? pageText : pageText.toLowerCase();
         let pos = target.indexOf(searchTerm);
@@ -85,6 +94,7 @@ export const PdfSearchBar: React.FC<PdfSearchBarProps> = ({
         }
       }
 
+      if (seq !== searchSeqRef.current) return;
       setMatches(results);
       if (results.length > 0) {
         setCurrentIndex(0);
@@ -93,9 +103,9 @@ export const PdfSearchBar: React.FC<PdfSearchBarProps> = ({
         setCurrentIndex(-1);
       }
     } catch (err) {
-      console.warn('PDF search error:', err);
+      if (seq === searchSeqRef.current) console.warn('PDF search error:', err);
     } finally {
-      setIsSearching(false);
+      if (seq === searchSeqRef.current) setIsSearching(false);
     }
   }, [query, caseSensitive, doc, onJumpToPage]);
 

@@ -30,6 +30,7 @@ interface PdfCanvasProps {
   onDeleteAnnotation?: (id: string) => void;
   onSearchText?: (query: string) => void;
   onZoomChange?: (scale: number | ((prev: number) => number)) => void;
+  pdfBytes?: Uint8Array;
   formFields?: PdfFormFieldInfo[];
   onUpdateFormField?: (id: string, patch: { value?: string; checked?: boolean }) => void;
 }
@@ -55,6 +56,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
   onUpdateAnnotation,
   onDeleteAnnotation,
   onZoomChange,
+  pdfBytes,
   formFields,
   onUpdateFormField,
 }) => {
@@ -271,6 +273,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
             onUpdateAnnotation={onUpdateAnnotation}
             onDeleteAnnotation={onDeleteAnnotation}
             searchHighlight={searchHighlight}
+            pdfBytes={pdfBytes}
             formFields={formFieldsByPage.get(pageNumber)}
             onUpdateFormField={onUpdateFormField}
           />

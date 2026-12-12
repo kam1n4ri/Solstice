@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 interface PdfToolIllustrationProps {
   toolId: string;
   tall?: boolean;
+  compact?: boolean;
   FallbackIcon: React.ComponentType<{ className?: string }>;
 }
 
@@ -15,9 +16,14 @@ interface PdfToolIllustrationProps {
 export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
   toolId,
   tall = false,
+  compact = false,
   FallbackIcon,
 }) => {
-  const stageHeight = tall ? 'h-44 sm:h-52' : 'h-24';
+  const stageHeight = tall
+    ? 'h-44 sm:h-52'
+    : compact
+      ? 'h-[72px] scale-[0.86]'
+      : 'h-24';
 
   if (toolId === 'organize') {
     return (
@@ -207,6 +213,30 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
           <div className="h-1.5 w-10 rounded-full bg-slate-900/[0.12] dark:bg-white/[0.16]" />
           <div className="h-3 w-full rounded-md bg-[#141416] dark:bg-white transition-transform duration-300 group-hover:scale-x-105" />
           <div className="h-1.5 w-3/4 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (toolId === 'pdf-to-docs') {
+    return (
+      <div className={cn('w-full flex items-center justify-center', stageHeight)}>
+        <div className="relative w-28 h-20 flex items-center justify-center">
+          <div className="w-12 h-16 rounded-xl bg-slate-900/[0.06] dark:bg-white/[0.09] -translate-x-5 p-2 flex flex-col justify-between transition-transform duration-300 group-hover:-translate-x-6">
+            <div className="h-1.5 w-5 rounded-full bg-slate-900/[0.16] dark:bg-white/[0.22]" />
+            <div className="space-y-1">
+              <div className="h-1 w-full rounded-full bg-slate-900/[0.10] dark:bg-white/[0.14]" />
+              <div className="h-1 w-4/5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12]" />
+            </div>
+          </div>
+          <div className="w-14 h-[70px] rounded-xl bg-white dark:bg-[#2b2f3a] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_8px_20px_-6px_rgba(15,23,42,0.14)] translate-x-4 p-2.5 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-5">
+            <div className="h-2 w-7 rounded-full bg-[#141416]/80 dark:bg-white/80" />
+            <div className="space-y-1.5">
+              <div className="h-1 w-full rounded-full bg-slate-900/[0.12] dark:bg-white/[0.18]" />
+              <div className="h-1 w-5/6 rounded-full bg-slate-900/[0.10] dark:bg-white/[0.15]" />
+              <div className="h-1 w-2/3 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12]" />
+            </div>
+          </div>
         </div>
       </div>
     );

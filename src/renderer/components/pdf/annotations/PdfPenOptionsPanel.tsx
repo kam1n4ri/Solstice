@@ -90,8 +90,8 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
         </div>
       </div>
 
-      {/* Live stroke preview */}
-      <div className="h-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] px-3 flex items-center justify-center overflow-hidden">
+      {/* Live stroke preview on light paper surface so dark ink stays crisp in dark mode */}
+      <div className="h-9 rounded-xl bg-[#f6f8fb] dark:bg-white/95 px-3 flex items-center justify-center overflow-hidden">
         <svg viewBox="0 0 180 28" className="w-full h-7 overflow-visible">
           <path
             d="M 8 18 Q 52 5, 90 14 T 172 11"

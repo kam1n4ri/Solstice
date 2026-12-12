@@ -99,6 +99,8 @@ export const PdfTextOverlay: React.FC<PdfTextOverlayProps> = ({
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
         setSelectedId(null);
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
@@ -181,6 +183,7 @@ export const PdfTextOverlay: React.FC<PdfTextOverlayProps> = ({
                   color={ann.color}
                   fontSize={ann.fontSize}
                   placeBelow={vpY < 0.1}
+                  alignRight={vpX > 0.56}
                   onChangeColor={(color) => onUpdateNote(ann.id, { color })}
                   onChangeFontSize={(fontSize) => onUpdateNote(ann.id, { fontSize })}
                   onEdit={() => {

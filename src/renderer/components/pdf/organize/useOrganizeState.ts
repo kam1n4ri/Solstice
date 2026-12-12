@@ -187,11 +187,13 @@ export function useOrganizeState(pages: OrganizePage[], setPages: React.Dispatch
         e.preventDefault();
         handleBatchDelete();
       } else if (e.key === 'Escape' && selectedIds.size > 0 && previewIndex === null) {
+        e.preventDefault();
+        e.stopPropagation();
         handleClearSelection();
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [handleUndo, handleBatchDelete, handleClearSelection, selectedIds.size, previewIndex]);
 
   return {

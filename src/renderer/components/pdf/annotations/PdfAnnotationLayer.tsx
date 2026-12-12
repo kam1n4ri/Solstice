@@ -124,7 +124,7 @@ export const PdfAnnotationLayer: React.FC<PdfAnnotationLayerProps> = ({
     if (pt) updateDrawMove(pt);
   };
 
-  const isInteractive = activeTool !== 'select';
+  const isInteractive = activeTool !== 'select' && activeTool !== 'edit-text';
   const isEraser = activeTool === 'eraser';
 
   const handleEraseDown = useCallback(

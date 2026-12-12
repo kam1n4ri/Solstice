@@ -83,8 +83,8 @@ export const PdfTextOptionsPanel: React.FC<PdfTextOptionsPanelProps> = ({
         </div>
       </div>
 
-      {/* Live text preview */}
-      <div className="h-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] px-3 flex items-center justify-center overflow-hidden">
+      {/* Live text preview on light paper surface so dark ink stays crisp in dark mode */}
+      <div className="h-9 rounded-xl bg-[#f6f8fb] dark:bg-white/95 px-3 flex items-center justify-center overflow-hidden">
         <span
           className="font-sans font-medium truncate transition-all duration-150"
           style={{

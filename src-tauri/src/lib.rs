@@ -11,6 +11,7 @@ pub mod image_engine;
 pub mod pdf_annotation_store;
 pub mod pdf_build_engine;
 pub mod pdf_commands;
+pub mod pdf_docs_bridge;
 pub mod pdf_engine;
 pub mod pdf_ocr_commands;
 pub mod pdf_pdfium_commands;
@@ -19,8 +20,16 @@ pub mod pdf_raw_commands;
 pub mod pdf_tool_commands;
 pub mod pdf_writer;
 pub mod pdfium_engine;
+pub mod pdfium_fonts;
 pub mod pdfium_forms;
 pub mod pdfium_redact;
+pub mod pdfium_text_apply;
+pub mod pdfium_text_edit;
+pub mod pdfium_text_helpers;
+pub mod pdfium_to_docs;
+pub mod pdfium_to_docs_html;
+#[cfg(test)]
+mod pdfium_text_tests;
 pub mod photo_commands;
 pub mod photo_engine;
 pub mod photo_types;
@@ -41,6 +50,7 @@ use image_engine::*;
 use pdf_annotation_store::*;
 use pdf_build_engine::*;
 use pdf_commands::*;
+use pdf_docs_bridge::*;
 use pdf_ocr_commands::*;
 use pdf_pdfium_commands::*;
 use pdf_qpdf_commands::*;
@@ -103,6 +113,9 @@ pub fn run() {
             pdf_apply_forms,
             pdf_flatten_document,
             pdf_apply_redactions,
+            pdf_inspect_page_text,
+            pdf_apply_text_edits,
+            pdf_convert_to_docs,
             pdf_convert_images_native,
             pdf_pick_export_folder,
             pdf_write_binary_to_folder,

@@ -173,9 +173,10 @@ export const PdfPageNumberInspector: React.FC<PdfPageNumberInspectorProps> = ({
                 type="number"
                 min={1}
                 value={options.firstNumber}
-                onChange={(e) =>
-                  update({ firstNumber: Math.max(1, parseInt(e.target.value || '1', 10)) })
-                }
+                onChange={(e) => {
+                  const parsed = parseInt(e.target.value, 10);
+                  update({ firstNumber: Number.isNaN(parsed) ? 1 : Math.max(1, parsed) });
+                }}
                 className="w-full h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
               />
             </div>
@@ -184,7 +185,10 @@ export const PdfPageNumberInspector: React.FC<PdfPageNumberInspectorProps> = ({
               <input
                 type="number"
                 value={options.startOffset}
-                onChange={(e) => update({ startOffset: parseInt(e.target.value || '0', 10) })}
+                onChange={(e) => {
+                  const parsed = parseInt(e.target.value, 10);
+                  update({ startOffset: Number.isNaN(parsed) ? 0 : parsed });
+                }}
                 className="w-full h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
               />
             </div>

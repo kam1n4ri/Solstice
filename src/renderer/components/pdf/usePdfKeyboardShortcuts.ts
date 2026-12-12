@@ -5,6 +5,7 @@ interface UsePdfReaderShortcutsOptions {
   numPages: number;
   isOrganizeMode: boolean;
   isSearchOpen?: boolean;
+  disabled?: boolean;
   onJumpToPage: (page: number) => void;
   onToggleSearch: () => void;
   onCloseSearch?: () => void;
@@ -20,6 +21,7 @@ export function usePdfKeyboardShortcuts({
   numPages,
   isOrganizeMode,
   isSearchOpen = false,
+  disabled = false,
   onJumpToPage,
   onToggleSearch,
   onCloseSearch,
@@ -27,7 +29,9 @@ export function usePdfKeyboardShortcuts({
   onSaveNow,
 }: UsePdfReaderShortcutsOptions): void {
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       const activeEl = window.document.activeElement as HTMLElement | null;
       const activeTag = (activeEl?.tagName || '').toLowerCase();
       const isTextField =
@@ -99,13 +103,14 @@ export function usePdfKeyboardShortcuts({
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown, true);
-    return () => window.removeEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     currentPage,
     numPages,
     isOrganizeMode,
     isSearchOpen,
+    disabled,
     onJumpToPage,
     onToggleSearch,
     onCloseSearch,

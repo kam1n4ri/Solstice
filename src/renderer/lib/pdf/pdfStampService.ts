@@ -1,4 +1,24 @@
-import { StandardFonts, rgb, degrees } from 'pdf-lib';
+import { StandardFonts, PDFFont, rgb, degrees } from 'pdf-lib';
+
+function sanitizeStampText(raw: string, font: PDFFont): string {
+  const mapped = raw
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2013/g, '-')
+    .replace(/\u2014/g, '--')
+    .replace(/\u2026/g, '...')
+    .replace(/\u20B9/g, 'Rs.');
+  let safe = '';
+  for (const ch of mapped) {
+    try {
+      font.encodeText(ch);
+      safe += ch;
+    } catch {
+      safe += '?';
+    }
+  }
+  return safe || ' ';
+}
 import {
   PdfWatermarkPayload,
   PdfWatermarkResult,
@@ -120,7 +140,8 @@ export async function executePdfWatermark(payload: PdfWatermarkPayload): Promise
       }
     } else {
       const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-      const text = payload.text || 'CONFIDENTIAL';
+      const rawText = payload.text || 'CONFIDENTIAL';
+      const text = sanitizeStampText(rawText, font);
       const fontSize = payload.fontSize || 48;
       const { r, g, b } = hexToRgb(payload.colorHex);
 
@@ -208,7 +229,8 @@ export async function executePdfPageNumbers(payload: PdfPageNumberPayload): Prom
         (payload.pagesScope === 'skip-first' ? idx - 1 : idx) +
         (payload.startOffset || 0);
 
-      const text = format.replace('{n}', `${pageNum}`).replace('{total}', `${total}`);
+      const rawText = format.replace('{n}', `${pageNum}`).replace('{total}', `${total}`);
+      const text = sanitizeStampText(rawText, font);
       const textWidth = font.widthOfTextAtSize(text, fontSize);
 
       const isTop = payload.position.startsWith('top');

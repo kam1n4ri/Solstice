@@ -8,6 +8,7 @@ import {
   Redo2,
   RotateCw,
   Search,
+  TextCursorInput,
   Type,
   Undo2,
   ZoomIn,
@@ -95,6 +96,7 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
     hasOptions?: boolean;
   }> = [
     { id: 'select', label: 'Select Text (V)', icon: MousePointer },
+    { id: 'edit-text', label: 'Edit Existing Text (I)', icon: TextCursorInput },
     { id: 'highlight', label: 'Highlight (H)', icon: Highlighter, dot: activeHighlightSolid, hasOptions: true },
     { id: 'text', label: 'Add Text Note (T)', icon: Type, dot: textColor, hasOptions: true },
     { id: 'pen', label: 'Draw (P)', icon: PenTool, dot: penColor, hasOptions: true },

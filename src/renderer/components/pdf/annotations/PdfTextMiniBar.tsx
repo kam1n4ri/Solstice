@@ -8,6 +8,7 @@ interface PdfTextMiniBarProps {
   color: string;
   fontSize: number;
   placeBelow?: boolean;
+  alignRight?: boolean;
   onChangeColor: (color: string) => void;
   onChangeFontSize: (size: number) => void;
   onEdit: () => void;
@@ -20,6 +21,7 @@ export const PdfTextMiniBar: React.FC<PdfTextMiniBarProps> = ({
   color,
   fontSize,
   placeBelow = false,
+  alignRight = false,
   onChangeColor,
   onChangeFontSize,
   onEdit,
@@ -46,7 +48,8 @@ export const PdfTextMiniBar: React.FC<PdfTextMiniBarProps> = ({
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        'no-print absolute left-0 z-40 flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#242730] border border-slate-900/[0.08] dark:border-white/[0.1] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.20)] text-xs select-none whitespace-nowrap',
+        'no-print absolute z-40 flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#242730] border border-slate-900/[0.08] dark:border-white/[0.1] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.20)] text-xs select-none whitespace-nowrap',
+        alignRight ? 'right-0' : 'left-0',
         placeBelow ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
       )}
     >

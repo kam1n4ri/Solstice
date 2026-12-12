@@ -10,6 +10,7 @@ pub struct RenderedOcrPage {
     pub image_path: Option<PathBuf>,
     pub existing_text: String,
     pub skipped_ocr: bool,
+    pub effective_dpi: u16,
 }
 
 fn pdfium_lib_name() -> &'static str {
@@ -106,6 +107,7 @@ where
                         image_path: None,
                         existing_text: existing,
                         skipped_ocr: true,
+                        effective_dpi: dpi,
                     });
                     continue;
                 }
@@ -117,6 +119,7 @@ where
 
         let config = PdfRenderConfig::new()
             .set_target_width(target_width)
+            .set_maximum_height(4800)
             .render_form_data(true)
             .render_annotations(true);
 
@@ -124,11 +127,15 @@ where
             .render_with_config(&config)
             .map_err(|e| format!("Failed to render page {}: {:?}", page_num, e))?;
 
-        let png_path = out_dir.join(format!("page_{:04}.png", page_num));
-        bitmap
+        let rendered_rgb = bitmap
             .as_image()
             .map_err(|e| format!("Failed to extract image from page {}: {:?}", page_num, e))?
-            .into_rgb8()
+            .into_rgb8();
+        let actual_w = rendered_rgb.width() as f32;
+        let effective_dpi = ((actual_w / (width_pts / 72.0)).round() as u16).clamp(72, 600);
+
+        let png_path = out_dir.join(format!("page_{:04}.png", page_num));
+        rendered_rgb
             .save_with_format(&png_path, image::ImageFormat::Png)
             .map_err(|e| format!("Failed to save rendered page {}: {}", page_num, e))?;
 
@@ -137,6 +144,7 @@ where
             image_path: Some(png_path),
             existing_text: String::new(),
             skipped_ocr: false,
+            effective_dpi,
         });
     }
 

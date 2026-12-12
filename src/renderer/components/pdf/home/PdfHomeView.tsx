@@ -33,6 +33,7 @@ export const PdfHomeView: React.FC<PdfHomeViewProps> = ({
   } = usePdfHome({ onDocumentSelected, disableFileDrop });
 
   useEffect(() => {
+    if (disableFileDrop) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
@@ -45,7 +46,7 @@ export const PdfHomeView: React.FC<PdfHomeViewProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [setSearchQuery]);
+  }, [setSearchQuery, disableFileDrop]);
 
   const isSearching = Boolean(searchQuery.trim());
 
@@ -64,7 +65,7 @@ export const PdfHomeView: React.FC<PdfHomeViewProps> = ({
             />
 
             {errorMessage && (
-              <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/75 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
+              <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/85 dark:bg-rose-950/40 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span className="truncate">{errorMessage}</span>

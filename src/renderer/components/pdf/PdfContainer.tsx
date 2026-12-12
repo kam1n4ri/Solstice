@@ -11,6 +11,7 @@ import { PdfSecurityTool } from './tools/PdfSecurityTool';
 import { PdfCompressTool } from './tools/PdfCompressTool';
 import { PdfOcrTool } from './tools/PdfOcrTool';
 import { PdfRedactTool } from './tools/PdfRedactTool';
+import { PdfToDocsTool } from './tools/PdfToDocsTool';
 
 export interface ActivePdfDocument {
   filePath: string | null;
@@ -27,6 +28,7 @@ export type ActivePdfTool =
   | 'compress'
   | 'ocr'
   | 'redact'
+  | 'pdf-to-docs'
   | 'watermark'
   | 'page-numbers'
   | 'security'
@@ -103,11 +105,11 @@ export const PdfContainer: React.FC = () => {
     setActiveTool(toolId as ActivePdfTool);
   }, []);
 
-  // Close active standalone tool modal with Escape (blur focused form controls first)
+  // Close active standalone tool modal with Escape (blur focused form controls first; respect inner popovers)
   useEffect(() => {
     if (!activeTool) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       const activeEl = document.activeElement as HTMLElement | null;
       const tag = activeEl?.tagName?.toLowerCase();
       if (activeEl && (tag === 'input' || tag === 'textarea' || tag === 'select')) {
@@ -137,6 +139,7 @@ export const PdfContainer: React.FC = () => {
           onBackToHome={handleBackToHome}
           onOpenTool={handleOpenTool}
           onDocumentUpdate={handleDocumentSelected}
+          isToolModalOpen={Boolean(activeTool)}
         />
       )}
 
@@ -247,6 +250,13 @@ export const PdfContainer: React.FC = () => {
             setActiveTool(null);
             handleDocumentSelected(fp, data, fn);
           }}
+          currentDocument={currentDocument}
+        />
+      )}
+
+      {activeTool === 'pdf-to-docs' && (
+        <PdfToDocsTool
+          onClose={() => setActiveTool(null)}
           currentDocument={currentDocument}
         />
       )}

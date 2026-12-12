@@ -202,7 +202,7 @@ export const PdfOrganizeView: React.FC<PdfOrganizeViewProps> = ({
 
       const res = await window.solsticeAPI.pdfOrganize({
         files: files.map((f) => ({ filePath: f.filePath, fileData: Array.from(f.fileData) })),
-        filePath: files[0]?.filePath,
+        filePath: saveAsCopy ? files[0]?.filePath : (initialFilePath ?? undefined),
         fileData: files[0] ? Array.from(files[0].fileData) : undefined,
         pageActions: pages.map((p) => {
           const fIdx = files.findIndex((f) => f.id === p.fileId);

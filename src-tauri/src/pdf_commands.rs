@@ -273,8 +273,11 @@ pub fn reveal_in_folder(file_path: String) -> Result<(), String> {
 
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
+        let raw_str = path.to_string_lossy();
+        let clean_str = raw_str.strip_prefix(r"\\?\").unwrap_or(&raw_str);
         let _ = std::process::Command::new("explorer")
-            .arg(format!("/select,\"{}\"", path.display()))
+            .raw_arg(format!("/select,\"{}\"", clean_str))
             .spawn();
     }
 

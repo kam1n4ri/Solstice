@@ -24,13 +24,10 @@ export const PdfFormOverlay: React.FC<PdfFormOverlayProps> = ({
 }) => {
   if (!fields.length || pageWidth <= 0 || pageHeight <= 0) return null;
 
+  const controlPointer = interactive ? 'pointer-events-auto' : 'pointer-events-none';
+
   return (
-    <div
-      className={cn(
-        'absolute inset-0 z-[12] no-print',
-        interactive ? 'pointer-events-auto' : 'pointer-events-none'
-      )}
-    >
+    <div className="absolute inset-0 z-[12] no-print pointer-events-none">
       {fields.map((field) => {
         const rect = rectBaseToViewport(
           {
@@ -66,6 +63,7 @@ export const PdfFormOverlay: React.FC<PdfFormOverlayProps> = ({
               title={field.name}
               className={cn(
                 'flex items-center justify-center rounded-[3px] border transition-colors cursor-pointer',
+                controlPointer,
                 field.checked
                   ? 'bg-[#141416]/90 border-[#141416] text-white'
                   : 'bg-sky-50/60 border-slate-400/70 hover:bg-sky-100/80'
@@ -87,6 +85,7 @@ export const PdfFormOverlay: React.FC<PdfFormOverlayProps> = ({
               title={field.name}
               className={cn(
                 'flex items-center justify-center rounded-full border transition-colors cursor-pointer',
+                controlPointer,
                 field.checked
                   ? 'bg-[#141416]/90 border-[#141416]'
                   : 'bg-sky-50/60 border-slate-400/70 hover:bg-sky-100/80'
@@ -106,7 +105,10 @@ export const PdfFormOverlay: React.FC<PdfFormOverlayProps> = ({
               style={baseStyle}
               onChange={(e) => onUpdateField(field.id, { value: e.target.value })}
               title={field.name}
-              className="px-1 rounded-[3px] bg-sky-50/75 hover:bg-sky-50/95 focus:bg-white border border-slate-400/60 focus:border-[#141416] text-[11px] text-[#141416] outline-none"
+              className={cn(
+                'px-1 rounded-[3px] bg-sky-50/75 hover:bg-sky-50/95 focus:bg-white border border-slate-400/60 focus:border-[#141416] text-[11px] text-[#141416] outline-none',
+                controlPointer
+              )}
             >
               {!field.options.includes(field.value) && (
                 <option value={field.value}>{field.value || 'Select...'}</option>
@@ -129,7 +131,10 @@ export const PdfFormOverlay: React.FC<PdfFormOverlayProps> = ({
               style={{ ...baseStyle, fontSize: Math.max(10, Math.min(14, height * 0.22)) }}
               onChange={(e) => onUpdateField(field.id, { value: e.target.value })}
               title={field.name}
-              className="px-1.5 py-0.5 rounded-[3px] bg-sky-50/65 hover:bg-sky-50/90 focus:bg-white border border-slate-400/50 focus:border-[#141416] text-[#141416] resize-none outline-none leading-snug"
+              className={cn(
+                'px-1.5 py-0.5 rounded-[3px] bg-sky-50/65 hover:bg-sky-50/90 focus:bg-white border border-slate-400/50 focus:border-[#141416] text-[#141416] resize-none outline-none leading-snug',
+                controlPointer
+              )}
             />
           );
         }
@@ -143,7 +148,10 @@ export const PdfFormOverlay: React.FC<PdfFormOverlayProps> = ({
             style={{ ...baseStyle, fontSize: Math.max(10, Math.min(14, height * 0.62)) }}
             onChange={(e) => onUpdateField(field.id, { value: e.target.value })}
             title={field.name}
-            className="px-1.5 rounded-[3px] bg-sky-50/65 hover:bg-sky-50/90 focus:bg-white border border-slate-400/50 focus:border-[#141416] text-[#141416] outline-none"
+            className={cn(
+              'px-1.5 rounded-[3px] bg-sky-50/65 hover:bg-sky-50/90 focus:bg-white border border-slate-400/50 focus:border-[#141416] text-[#141416] outline-none',
+              controlPointer
+            )}
           />
         );
       })}

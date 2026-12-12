@@ -50,28 +50,36 @@ export const PdfRedactPageCanvas: React.FC<PdfRedactPageCanvasProps> = ({
   useEffect(() => {
     if (!isVisible) return;
     let cancelled = false;
+    let renderTask: { cancel?: () => void; promise: Promise<void> } | null = null;
 
-    void pdfDoc.getPage(pageNumber).then(async (page) => {
-      if (cancelled) return;
-      const baseVp = page.getViewport({ scale: 1 });
-      const targetW = Math.min(720, Math.max(500, baseVp.width * 1.1));
-      const scale = targetW / baseVp.width;
-      const vp = page.getViewport({ scale });
-      setDims({ width: Math.floor(vp.width), height: Math.floor(vp.height) });
+    void pdfDoc
+      .getPage(pageNumber)
+      .then(async (page) => {
+        if (cancelled) return;
+        const baseVp = page.getViewport({ scale: 1 });
+        const targetW = Math.min(720, Math.max(500, baseVp.width * 1.1));
+        const scale = targetW / baseVp.width;
+        const vp = page.getViewport({ scale });
+        setDims({ width: Math.floor(vp.width), height: Math.floor(vp.height) });
 
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(vp.width * dpr);
-      canvas.height = Math.floor(vp.height * dpr);
-      const ctx = canvas.getContext('2d', { alpha: false });
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
-    });
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(vp.width * dpr);
+        canvas.height = Math.floor(vp.height * dpr);
+        const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderTask = page.render({ canvasContext: ctx, viewport: vp });
+        await renderTask.promise;
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;
+      try {
+        renderTask?.cancel?.();
+      } catch {}
     };
   }, [pdfDoc, pageNumber, isVisible]);
 
@@ -151,7 +159,7 @@ export const PdfRedactPageCanvas: React.FC<PdfRedactPageCanvasProps> = ({
               type="button"
               onClick={() => onRemoveMark(m.id)}
               title="Remove redaction mark"
-              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#141416] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm cursor-pointer"
+              className="absolute top-1 right-1 w-5 h-5 rounded-lg bg-[#141416] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm cursor-pointer"
             >
               <X className="w-3 h-3" />
             </button>

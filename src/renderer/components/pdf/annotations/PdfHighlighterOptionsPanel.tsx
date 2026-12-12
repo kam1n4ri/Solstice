@@ -49,8 +49,8 @@ export const PdfHighlighterOptionsPanel: React.FC<PdfHighlighterOptionsPanelProp
         })}
       </div>
 
-      {/* Live highlight stripe preview */}
-      <div className="h-8 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] px-3 flex items-center justify-center">
+      {/* Live highlight stripe preview on light paper surface */}
+      <div className="h-8 rounded-xl bg-[#f6f8fb] dark:bg-white/95 px-3 flex items-center justify-center">
         <span
           className="px-2 py-0.5 rounded-md text-[11px] font-medium text-[#141416] transition-colors duration-150"
           style={{ backgroundColor: activeHighlight.color }}

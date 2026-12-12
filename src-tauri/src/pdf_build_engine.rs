@@ -54,13 +54,20 @@ fn load_image_for_pdf(path: &Path) -> Result<PreparedImage, String> {
         .with_guessed_format()
         .map_err(|e| format!("Unrecognized image {}: {}", path.display(), e))?;
 
+    let mut exif_orientation = image::metadata::Orientation::NoTransforms;
     if reader.format() == Some(ImageFormat::Jpeg) {
         let mut jpeg_info: Option<(u32, u32, bool)> = None;
         let info_reader = ImageReader::with_format(std::io::Cursor::new(&raw), ImageFormat::Jpeg);
-        if let Ok(dec) = info_reader.into_decoder() {
+        if let Ok(mut dec) = info_reader.into_decoder() {
+            exif_orientation = image::ImageDecoder::orientation(&mut dec)
+                .unwrap_or(image::metadata::Orientation::NoTransforms);
             let color = image::ImageDecoder::color_type(&dec);
             let (width, height) = image::ImageDecoder::dimensions(&dec);
-            if width > 0 && height > 0 && matches!(color, ColorType::Rgb8 | ColorType::L8) {
+            if exif_orientation == image::metadata::Orientation::NoTransforms
+                && width > 0
+                && height > 0
+                && matches!(color, ColorType::Rgb8 | ColorType::L8)
+            {
                 jpeg_info = Some((width, height, color == ColorType::L8));
             }
         }
@@ -74,11 +81,14 @@ fn load_image_for_pdf(path: &Path) -> Result<PreparedImage, String> {
         }
     }
 
-    let decoded = ImageReader::new(std::io::Cursor::new(&raw))
+    let mut decoded = ImageReader::new(std::io::Cursor::new(&raw))
         .with_guessed_format()
         .map_err(|e| e.to_string())?
         .decode()
         .map_err(|e| format!("Failed to decode {}: {}", path.display(), e))?;
+    if exif_orientation != image::metadata::Orientation::NoTransforms {
+        decoded.apply_orientation(exif_orientation);
+    }
 
     let width = decoded.width();
     let height = decoded.height();

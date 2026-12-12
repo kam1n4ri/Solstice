@@ -59,16 +59,44 @@ fn save_working_copy_map(app: &AppHandle, map: &HashMap<String, String>) -> Resu
     atomic_write_file(&map_path, content.as_bytes())
 }
 
+fn strip_verbatim_prefix(p: &Path) -> PathBuf {
+    let s = p.to_string_lossy();
+    if let Some(stripped) = s.strip_prefix(r"\\?\") {
+        PathBuf::from(stripped)
+    } else {
+        p.to_path_buf()
+    }
+}
+
+fn normalize_lexical(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for comp in strip_verbatim_prefix(path).components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
+}
+
 pub fn normalize_path(p: &Path) -> String {
     p.canonicalize()
-        .unwrap_or_else(|_| p.to_path_buf())
+        .unwrap_or_else(|_| normalize_lexical(p))
         .to_string_lossy()
         .to_string()
 }
 
 pub fn is_inside_dir(path: &Path, dir: &Path) -> bool {
-    let norm_path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-    let norm_dir = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let norm_dir = normalize_lexical(&dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf()));
+    let norm_path = if path.exists() {
+        normalize_lexical(&path.canonicalize().unwrap_or_else(|_| path.to_path_buf()))
+    } else {
+        normalize_lexical(path)
+    };
     norm_path.starts_with(&norm_dir)
 }
 
@@ -218,10 +246,24 @@ pub fn rename_working_pdf(
         counter += 1;
     }
 
-    let norm_new = normalize_path(&new_path);
-    if norm_new != norm_old {
-        fs::rename(&old_path, &new_path).map_err(|e| format!("Failed to rename PDF: {}", e))?;
+    let old_file_name = old_path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    let target_file_name = new_path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    let is_case_only_rename =
+        new_path.exists() && normalize_path(&new_path) == norm_old && old_file_name != target_file_name;
 
+    if is_case_only_rename {
+        let tmp_name = solstice_dir.join(format!(".rename-{}.pdf", std::process::id()));
+        fs::rename(&old_path, &tmp_name).map_err(|e| format!("Failed to stage PDF rename: {}", e))?;
+        if let Err(e) = fs::rename(&tmp_name, &new_path) {
+            let _ = fs::rename(&tmp_name, &old_path);
+            return Err(format!("Failed to finalize PDF rename: {}", e));
+        }
+    } else if normalize_path(&new_path) != norm_old {
+        fs::rename(&old_path, &new_path).map_err(|e| format!("Failed to rename PDF: {}", e))?;
+    }
+
+    let norm_new = normalize_path(&new_path);
+    if norm_new != norm_old || is_case_only_rename {
         let mut map = load_working_copy_map(app);
         for (_, dest) in map.iter_mut() {
             if dest == &norm_old {
@@ -229,7 +271,9 @@ pub fn rename_working_pdf(
             }
         }
         save_working_copy_map(app, &map)?;
-        migrate_editor_state(app, &norm_old, &norm_new);
+        if norm_new != norm_old {
+            migrate_editor_state(app, &norm_old, &norm_new);
+        }
     }
 
     let final_name = new_path

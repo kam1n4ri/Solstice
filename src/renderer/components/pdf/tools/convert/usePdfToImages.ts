@@ -248,7 +248,23 @@ export function usePdfToImages(currentDocument?: ActivePdfDocument | null) {
     }
   };
 
-  const handleDownloadSingle = (img: RenderedPageImage) => {
+  const handleDownloadSingle = async (img: RenderedPageImage) => {
+    if (window.solsticeAPI?.pdfExportImages) {
+      try {
+        const res = await window.solsticeAPI.pdfExportImages({
+          images: [{ pageNumber: img.pageNumber, dataUrl: img.dataUrl }],
+          baseName: fileName.replace(/\.pdf$/i, '') || 'page',
+        });
+        if (res.success && res.outputDir) {
+          setSavedFolder(res.outputDir);
+        } else if (!res.canceled && res.error) {
+          setError(res.error);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to save image.');
+      }
+      return;
+    }
     const link = document.createElement('a');
     link.href = img.dataUrl;
     link.download = img.fileName;
@@ -261,6 +277,14 @@ export function usePdfToImages(currentDocument?: ActivePdfDocument | null) {
     revokeThumbUrls(renderedRef.current);
     setRenderedImages(null);
     setSavedFolder(null);
+    setFileData(null);
+    setFileName('');
+    setTotalPages(0);
+    setSelectedPages([]);
+    if (docProxy) {
+      docProxy.destroy?.().catch(() => {});
+      setDocProxy(null);
+    }
   };
 
   return {

@@ -17,12 +17,14 @@ import { clearPdfEditorState } from '@/lib/pdf/pdfEditorStateIpc';
 import { PdfAnnotation } from './annotations/PdfAnnotationTypes';
 import { usePdfFormFields } from './forms/usePdfFormFields';
 import { PdfFormBanner } from './forms/PdfFormBanner';
+import { convertPdfToDocs, openConvertedDocInDocs } from '@/lib/pdf/pdfToDocsService';
 
 interface PdfWorkspaceProps {
   document: ActivePdfDocument;
   onBackToHome: () => void;
   onOpenTool?: (toolId: string) => void;
   onDocumentUpdate?: (filePath: string | null, data: Uint8Array, fileName: string) => void;
+  isToolModalOpen?: boolean;
 }
 
 export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
@@ -30,6 +32,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   onBackToHome,
   onOpenTool,
   onDocumentUpdate,
+  isToolModalOpen = false,
 }) => {
   const [scale, setScale] = useState<number>(1.15);
   const [rotation, setRotation] = useState<number>(0);
@@ -43,8 +46,9 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   const [organizeData, setOrganizeData] = useState<Uint8Array | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState<number>(240);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [isOpeningInDocs, setIsOpeningInDocs] = useState<boolean>(false);
 
-  const ann = usePdfAnnotations();
+  const ann = usePdfAnnotations(isToolModalOpen || isOrganizeMode);
   const hydrateAnnotations = ann.hydrateAnnotations;
 
   const handleHydrateEditor = useCallback(
@@ -110,6 +114,13 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     pdfBytes: cleanBaseData || document.data,
     filePath,
     title,
+    prepareFlattenBytes: useCallback(
+      async (base: Uint8Array) =>
+        ann.annotations.length > 0 || rotation !== 0
+          ? await ann.exportDocumentWithAnnotations(base, rotation)
+          : base,
+      [ann, rotation]
+    ),
     onDocumentUpdated: onDocumentUpdate,
   });
 
@@ -118,6 +129,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     numPages,
     isOrganizeMode,
     isSearchOpen,
+    disabled: isToolModalOpen,
     onJumpToPage: handleJumpToPage,
     onToggleSearch: handleToggleSearch,
     onCloseSearch: () => {
@@ -158,6 +170,26 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
     const containerWidth = window.innerWidth - activeSidebarW - 64;
     setScale(Math.max(0.5, Math.min(2.5, containerWidth / (defaultPageDimensions.width || 600))));
   }, [defaultPageDimensions.width, sidebarWidth, isSidebarOpen]);
+
+  const handleOpenInDocs = useCallback(async () => {
+    if (isOpeningInDocs) return;
+    setIsOpeningInDocs(true);
+    try {
+      const baseBytes = cleanBaseData || document.data;
+      const latestBytes =
+        ann.annotations.length > 0 || rotation !== 0
+          ? await ann.exportDocumentWithAnnotations(baseBytes, rotation)
+          : baseBytes;
+      const res = await convertPdfToDocs(latestBytes, title || document.fileName);
+      if (res.success && res.filePath) {
+        await openConvertedDocInDocs(res.filePath);
+      }
+    } catch (err) {
+      console.error('Failed to open PDF in Docs:', err);
+    } finally {
+      setIsOpeningInDocs(false);
+    }
+  }, [isOpeningInDocs, cleanBaseData, document.data, document.fileName, ann, rotation, title]);
 
   if (passwordPrompt.required) {
     return (
@@ -208,6 +240,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
         statusText={statusText} filePath={filePath}
         onRevealFolder={handleRevealFolder} onExport={handleExport}
         onBackToHome={handleBackToHome} onOpenOrganize={handleOpenOrganize} onOpenTool={onOpenTool}
+        onOpenInDocs={handleOpenInDocs} isOpeningInDocs={isOpeningInDocs}
       />
 
       <div className="flex-1 relative flex overflow-hidden">
@@ -264,6 +297,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
                 onAddAnnotation={ann.addAnnotation} onUpdateAnnotation={ann.updateAnnotation}
                 onDeleteAnnotation={ann.deleteAnnotation} onSearchText={handleSearchFromSelection}
                 onZoomChange={handleZoomChange}
+                pdfBytes={cleanBaseData || document.data}
                 formFields={forms.fields}
                 onUpdateFormField={forms.updateField}
               />

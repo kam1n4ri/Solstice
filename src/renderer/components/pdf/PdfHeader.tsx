@@ -15,6 +15,8 @@ interface PdfHeaderProps {
   backTitle?: string;
   onOpenOrganize?: () => void;
   onOpenTool?: (toolId: string) => void;
+  onOpenInDocs?: () => void;
+  isOpeningInDocs?: boolean;
 }
 
 /** Calm monochrome Reader/Editor top bar with inline rename, Tools menu, and dusty-blush Export CTA. */
@@ -30,6 +32,8 @@ export const PdfHeader: React.FC<PdfHeaderProps> = ({
   backTitle = 'Return to PDF Home',
   onOpenOrganize,
   onOpenTool,
+  onOpenInDocs,
+  isOpeningInDocs = false,
 }) => {
   const isError =
     statusText.toLowerCase().includes('error') || statusText.toLowerCase().includes('failed');
@@ -94,8 +98,13 @@ export const PdfHeader: React.FC<PdfHeaderProps> = ({
           </button>
         )}
 
-        {(onOpenTool || onOpenOrganize) && (
-          <PdfToolsDropdown onOpenTool={onOpenTool} onOpenOrganize={onOpenOrganize} />
+        {(onOpenTool || onOpenOrganize || onOpenInDocs) && (
+          <PdfToolsDropdown
+            onOpenTool={onOpenTool}
+            onOpenOrganize={onOpenOrganize}
+            onOpenInDocs={onOpenInDocs}
+            isOpeningInDocs={isOpeningInDocs}
+          />
         )}
 
         <button

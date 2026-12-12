@@ -33,6 +33,10 @@ export const PdfSplitPageCard: React.FC<PdfSplitPageCardProps> = ({
   const pageNumber = pageIndex + 1;
 
   useEffect(() => {
+    setIsRendered(false);
+  }, [docProxy, pageNumber]);
+
+  useEffect(() => {
     if (!docProxy || isRendered) return;
     let isCancelled = false;
 

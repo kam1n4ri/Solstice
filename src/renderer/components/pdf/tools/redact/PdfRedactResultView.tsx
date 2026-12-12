@@ -49,7 +49,7 @@ export const PdfRedactResultView: React.FC<PdfRedactResultViewProps> = ({
         setActionError('Could not load redacted PDF.');
         return;
       }
-      onOpenDocument(downloadedPath || result.filePath, bytes, result.fileName);
+      onOpenDocument(result.filePath, bytes, result.fileName);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to open redacted PDF.');
     } finally {
@@ -99,7 +99,7 @@ export const PdfRedactResultView: React.FC<PdfRedactResultViewProps> = ({
           <PdfPageThumb
             filePath={result.filePath}
             fileName={result.fileName}
-            lastModified={Date.now()}
+            lastModified={result.fileSize || 1}
             variant="hero"
           />
         </div>

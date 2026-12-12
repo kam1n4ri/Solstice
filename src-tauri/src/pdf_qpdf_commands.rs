@@ -38,6 +38,16 @@ pub struct QpdfCompressResult {
     pub error: Option<String>,
 }
 
+fn header_decoded_raw(request: &Request<'_>, name: &str) -> Option<String> {
+    let raw = request.headers().get(name)?.to_str().ok()?;
+    let decoded = urlencoding::decode(raw).ok()?.into_owned();
+    if decoded.is_empty() {
+        None
+    } else {
+        Some(decoded)
+    }
+}
+
 fn header_decoded(request: &Request<'_>, name: &str) -> Option<String> {
     let raw = request.headers().get(name)?.to_str().ok()?;
     let decoded = urlencoding::decode(raw).ok()?.into_owned();
@@ -74,8 +84,8 @@ pub async fn pdf_qpdf_protect(
     app: AppHandle,
     request: Request<'_>,
 ) -> Result<QpdfProtectResult, String> {
-    let password = header_decoded(&request, "x-password").unwrap_or_default();
-    if password.trim().is_empty() {
+    let password = header_decoded_raw(&request, "x-password").unwrap_or_default();
+    if password.is_empty() {
         return Ok(QpdfProtectResult {
             success: false,
             file_path: None,
@@ -84,7 +94,7 @@ pub async fn pdf_qpdf_protect(
             error: Some("A password is required to encrypt this PDF.".to_string()),
         });
     }
-    let owner_password = header_decoded(&request, "x-owner-password");
+    let owner_password = header_decoded_raw(&request, "x-owner-password");
     let allow_print = header_bool(&request, "x-allow-print", true);
     let allow_copy = header_bool(&request, "x-allow-copy", true);
     let default_name =
@@ -149,7 +159,7 @@ pub async fn pdf_qpdf_unlock(
     app: AppHandle,
     request: Request<'_>,
 ) -> Result<QpdfProtectResult, String> {
-    let password = header_decoded(&request, "x-password");
+    let password = header_decoded_raw(&request, "x-password");
     let default_name =
         header_decoded(&request, "x-default-name").unwrap_or_else(|| "Unlocked.pdf".to_string());
 

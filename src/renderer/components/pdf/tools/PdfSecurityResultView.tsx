@@ -83,7 +83,7 @@ export const PdfSecurityResultView: React.FC<PdfSecurityResultViewProps> = ({
             <PdfPageThumb
               filePath={result.filePath}
               fileName={result.fileName}
-              lastModified={Date.now()}
+              lastModified={result.data?.byteLength || 1}
               variant="hero"
             />
           </div>
@@ -131,7 +131,7 @@ export const PdfSecurityResultView: React.FC<PdfSecurityResultViewProps> = ({
             {result.data && (
               <button
                 type="button"
-                onClick={() => onOpenDocument(downloadedPath || result.filePath, result.data!, result.fileName)}
+                onClick={() => onOpenDocument(result.filePath, result.data!, result.fileName)}
                 className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99]"
               >
                 <span>Open in Reader</span>

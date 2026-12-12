@@ -142,7 +142,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
                 <PdfPageThumb
                   filePath={file.filePath}
                   fileName={file.fileName}
-                  lastModified={Date.now()}
+                  lastModified={file.data?.byteLength || idx + 1}
                   variant="mini"
                 />
                 <div className="min-w-0">
@@ -174,7 +174,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      onOpenDocument(downloadedPaths[idx] || file.filePath, file.data!, file.fileName)
+                      onOpenDocument(file.filePath, file.data!, file.fileName)
                     }
                     className="h-8 px-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] text-xs font-medium text-on-surface hover:bg-white inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >

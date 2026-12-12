@@ -58,7 +58,7 @@ export const PdfConvertResultView: React.FC<PdfConvertResultViewProps> = ({
         setExportError('Could not load saved PDF.');
         return;
       }
-      onOpenDocument(downloadedPath || result.filePath, bytes, result.fileName);
+      onOpenDocument(result.filePath, bytes, result.fileName);
     } catch (err) {
       setExportError(err instanceof Error ? err.message : 'Failed to open PDF.');
     } finally {
@@ -106,7 +106,7 @@ export const PdfConvertResultView: React.FC<PdfConvertResultViewProps> = ({
           <PdfPageThumb
             filePath={result.filePath}
             fileName={result.fileName}
-            lastModified={Date.now()}
+            lastModified={result.fileSize || 1}
             variant="hero"
           />
         </div>

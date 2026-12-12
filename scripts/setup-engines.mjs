@@ -17,6 +17,19 @@ const QPDF_VERSION = '12.4.3';
 const TESSERACT_TAG = 'v5.5.3_5';
 const TESSERACT_VER = '5.5.3_5';
 const PDFIUM_BUILD = '8179';
+const DEJAVU_VER = '2.37';
+const BUNDLED_FONT_FILES = [
+  'DejaVuSans.ttf',
+  'DejaVuSans-Bold.ttf',
+  'DejaVuSans-Oblique.ttf',
+  'DejaVuSans-BoldOblique.ttf',
+  'DejaVuSerif.ttf',
+  'DejaVuSerif-Bold.ttf',
+  'DejaVuSerif-Italic.ttf',
+  'DejaVuSerif-BoldItalic.ttf',
+  'DejaVuSansMono.ttf',
+  'DejaVuSansMono-Bold.ttf',
+];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -193,11 +206,54 @@ async function setupPdfium(key) {
   }
 }
 
+async function setupFonts() {
+  const dir = path.join(ENGINES_DIR, 'fonts');
+  const marker = path.join(dir, '.fonts-version');
+  const expected = `dejavu-${DEJAVU_VER}`;
+  const allPresent = BUNDLED_FONT_FILES.every((f) => fs.existsSync(path.join(dir, f)));
+
+  if (!FORCE && fs.existsSync(marker) && allPresent && fs.readFileSync(marker, 'utf8').trim() === expected) {
+    console.log(`[engines] Unicode fonts (${expected}) already ready.`);
+    return;
+  }
+
+  const tmpDir = path.join(ENGINES_DIR, '.tmp-fonts');
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.mkdirSync(tmpDir, { recursive: true });
+  try {
+    const zipName = `dejavu-fonts-ttf-${DEJAVU_VER}.zip`;
+    const zipPath = path.join(tmpDir, zipName);
+    console.log(`[engines] Downloading Unicode PDF fonts (DejaVu ${DEJAVU_VER})...`);
+    await downloadFile(
+      `https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_${DEJAVU_VER.replace('.', '_')}/${zipName}`,
+      zipPath
+    );
+    const extractDir = path.join(tmpDir, 'extracted');
+    extractArchive(zipPath, extractDir);
+
+    const ttfDir = path.join(extractDir, `dejavu-fonts-ttf-${DEJAVU_VER}`, 'ttf');
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    for (const file of BUNDLED_FONT_FILES) {
+      const src = path.join(ttfDir, file);
+      if (!fs.existsSync(src)) throw new Error(`Missing expected font ${file} in DejaVu archive`);
+      fs.copyFileSync(src, path.join(dir, file));
+    }
+    const licenseSrc = path.join(extractDir, `dejavu-fonts-ttf-${DEJAVU_VER}`, 'LICENSE');
+    if (fs.existsSync(licenseSrc)) fs.copyFileSync(licenseSrc, path.join(dir, 'LICENSE'));
+    fs.writeFileSync(marker, `${expected}\n`, 'utf8');
+    console.log(`[engines] Installed ${BUNDLED_FONT_FILES.length} Unicode TrueType fonts (${expected})`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const key = normalizeTargetKey(parseTargetArg());
   await setupQpdf(key);
   await setupTesseract(key);
   await setupPdfium(key);
+  await setupFonts();
 }
 
 main().catch((err) => {

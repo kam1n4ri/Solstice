@@ -105,6 +105,7 @@ pub fn apply_permanent_redactions(
 
         let config = PdfRenderConfig::new()
             .set_target_width(target_w)
+            .set_maximum_height(4800)
             .render_form_data(true)
             .render_annotations(true);
         let bitmap = page

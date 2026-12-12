@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { pdfjsLib, PDFPageProxy } from './pdfjsSetup';
 import { AnnotationTool, PdfAnnotation } from './annotations/PdfAnnotationTypes';
 import { PdfAnnotationLayer } from './annotations/PdfAnnotationLayer';
+import { PdfTextEditOverlay } from './annotations/PdfTextEditOverlay';
 import { PdfFormFieldInfo } from '@shared/types';
 import { PdfFormOverlay } from './forms/PdfFormOverlay';
 import {
@@ -30,6 +31,7 @@ interface PdfPageRendererProps {
   onDeleteAnnotation?: (id: string) => void;
   onPageRendered?: (pageNumber: number) => void;
   searchHighlight?: PdfSearchHighlightState | null;
+  pdfBytes?: Uint8Array;
   formFields?: PdfFormFieldInfo[];
   onUpdateFormField?: (id: string, patch: { value?: string; checked?: boolean }) => void;
   children?: React.ReactNode;
@@ -55,6 +57,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
   onDeleteAnnotation,
   onPageRendered,
   searchHighlight,
+  pdfBytes,
   formFields,
   onUpdateFormField,
   children,
@@ -241,7 +244,23 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
         className="textLayer absolute top-0 left-0 select-text overflow-hidden rounded-xl pointer-events-auto z-[5] no-print"
       />
 
-      {/* 3. Annotation & Markup Layer */}
+      {/* 3. Annotation, Text-Edit & Markup Layer */}
+      {onAddAnnotation && onUpdateAnnotation && onDeleteAnnotation && (
+        <PdfTextEditOverlay
+          pdfBytes={pdfBytes}
+          pageNumber={pageNumber}
+          pageWidth={pageWidth}
+          pageHeight={pageHeight}
+          scale={scale}
+          totalRotation={totalRotation}
+          isVisible={isVisible}
+          activeTool={activeTool || 'select'}
+          annotations={annotations || []}
+          onAddAnnotation={onAddAnnotation}
+          onUpdateAnnotation={onUpdateAnnotation}
+          onDeleteAnnotation={onDeleteAnnotation}
+        />
+      )}
       {onAddAnnotation && onDeleteAnnotation && (
         <PdfAnnotationLayer
           pageNumber={pageNumber}
@@ -274,7 +293,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
       {children}
 
       {/* 4. Subtle Page Number Hover Pill */}
-      <div className="no-print absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-stone-900/60 backdrop-blur-sm text-white text-[10px] font-mono opacity-0 group-hover/page:opacity-100 transition-opacity pointer-events-none">
+      <div className="no-print absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-[#141416]/75 dark:bg-[#242730]/90 backdrop-blur-sm text-white text-[10px] font-mono opacity-0 group-hover/page:opacity-100 transition-opacity pointer-events-none">
         {pageNumber}
       </div>
 

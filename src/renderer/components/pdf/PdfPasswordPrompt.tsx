@@ -98,14 +98,14 @@ interface PdfErrorViewProps {
 
 export const PdfErrorView: React.FC<PdfErrorViewProps> = ({ error, onBackToHome }) => (
   <div className="min-h-screen bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col items-center justify-center p-8 text-center font-sans text-on-surface">
-    <div className="w-12 h-12 rounded-2xl bg-white dark:bg-[#242730] border border-slate-900/[0.06] flex items-center justify-center text-rose-600 dark:text-rose-400 mb-3 shadow-xs">
+    <div className="w-12 h-12 rounded-2xl bg-white dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.06] flex items-center justify-center text-slate-600 dark:text-slate-300 mb-3 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
       <AlertCircle className="w-5 h-5" />
     </div>
     <h2 className="text-sm font-semibold text-on-surface">Failed to Open PDF</h2>
     <p className="text-xs text-slate-500 mt-1 max-w-md">{error}</p>
     <button
       onClick={onBackToHome}
-      className="mt-4 h-9 px-4 rounded-xl border border-slate-900/[0.08] bg-white dark:bg-[#242730] text-xs font-medium text-on-surface hover:bg-slate-50 transition-all cursor-pointer"
+      className="mt-4 h-9 px-4 rounded-xl bg-white dark:bg-[#242730] shadow-[0_1px_3px_rgba(15,23,42,0.06)] text-xs font-medium text-on-surface hover:bg-slate-50 dark:hover:bg-[#2b2f3a] transition-all cursor-pointer"
     >
       Return to PDF Home
     </button>

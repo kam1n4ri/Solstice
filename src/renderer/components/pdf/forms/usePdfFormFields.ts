@@ -6,6 +6,7 @@ interface UsePdfFormFieldsOptions {
   pdfBytes: Uint8Array | null;
   filePath: string | null;
   title: string;
+  prepareFlattenBytes?: (base: Uint8Array) => Promise<Uint8Array>;
   onDocumentUpdated?: (filePath: string | null, data: Uint8Array, fileName: string) => void;
 }
 
@@ -13,6 +14,7 @@ export function usePdfFormFields({
   pdfBytes,
   filePath,
   title,
+  prepareFlattenBytes,
   onDocumentUpdated,
 }: UsePdfFormFieldsOptions) {
   const [fields, setFields] = useState<PdfFormFieldInfo[]>([]);
@@ -40,6 +42,7 @@ export function usePdfFormFields({
   }, [pdfBytes]);
 
   const updateField = useCallback((id: string, patch: { value?: string; checked?: boolean }) => {
+    const affectedIds: string[] = [id];
     setFields((prev) => {
       const target = prev.find((f) => f.id === id);
       if (!target) return prev;
@@ -59,12 +62,17 @@ export function usePdfFormFields({
           field.fieldType === 'radio' &&
           field.name === target.name
         ) {
+          affectedIds.push(field.id);
           return { ...field, checked: false };
         }
         return field;
       });
     });
-    setDirtyIds((prev) => new Set(prev).add(id));
+    setDirtyIds((prev) => {
+      const next = new Set(prev);
+      for (const dirtyId of affectedIds) next.add(dirtyId);
+      return next;
+    });
     setSaveMsg(null);
   }, []);
 
@@ -89,9 +97,11 @@ export function usePdfFormFields({
 
         const cleanTitle = title.replace(/\.pdf$/i, '') || 'Document';
         const defaultName = flatten ? `${cleanTitle}-flattened.pdf` : `${cleanTitle}.pdf`;
+        const sourceBytes =
+          flatten && prepareFlattenBytes ? await prepareFlattenBytes(pdfBytes) : pdfBytes;
         const res = await applyPdfFormUpdates({
           filePath,
-          sourceBytes: pdfBytes,
+          sourceBytes,
           updates,
           flatten,
           defaultName,
@@ -102,12 +112,14 @@ export function usePdfFormFields({
           setSaveMsg(flatten ? 'Flattened copy opened' : 'Form saved');
           onDocumentUpdated?.(res.filePath, res.data, res.fileName || defaultName);
           setTimeout(() => setSaveMsg(null), 2200);
+        } else if (!res.success) {
+          setSaveMsg(res.error || 'Failed to save form');
         }
       } finally {
         setIsSaving(false);
       }
     },
-    [pdfBytes, fields, dirtyIds, filePath, title, onDocumentUpdated]
+    [pdfBytes, fields, dirtyIds, filePath, title, prepareFlattenBytes, onDocumentUpdated]
   );
 
   return {

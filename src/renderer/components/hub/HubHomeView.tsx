@@ -50,7 +50,7 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
       {
         id: 'pdf',
         title: 'PDF',
-        note: 'Reader & 7 offline tools',
+        note: 'Reader & 11 offline tools',
         detail: 'pdf',
         icon: BookOpen,
         lightTones: ['#fdf0f3', '#fae0e7', '#f5ced9', '#eebcc9'],
