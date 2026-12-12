@@ -31,6 +31,22 @@ window.addEventListener('storage', (e) => {
   }
 });
 
+// Suppress the default browser/webview context menu (Back / Reload / Inspect Element)
+// while keeping custom app context menus and native text-input Copy/Paste working.
+window.addEventListener('contextmenu', (e) => {
+  if (e.defaultPrevented) return;
+  const target = e.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.isContentEditable)
+  ) {
+    return;
+  }
+  e.preventDefault();
+});
+
 const rootElement = document.getElementById('root');
 
 if (rootElement) {
