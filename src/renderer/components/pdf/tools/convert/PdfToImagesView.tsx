@@ -54,7 +54,7 @@ export const PdfToImagesView: React.FC<PdfToImagesViewProps> = ({
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#f6f8fb] dark:bg-[#1c1e24]">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#f6f8fb] dark:bg-[#141518]">
       {isActive && (
         <PdfToolHeader
           title="PDF to Images"
@@ -69,7 +69,7 @@ export const PdfToImagesView: React.FC<PdfToImagesViewProps> = ({
               type="button"
               disabled={isProcessing}
               onClick={handleSelectPdf}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50"
             >
               <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>

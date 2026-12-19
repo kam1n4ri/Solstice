@@ -156,11 +156,15 @@ export function SpinRingStats({
           cursor: pointer;
         }
         .dark .srs-btn {
-          background: rgba(255, 255, 255, 0.07);
-          color: #cbd5e1;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
+          color: #e2e8f0;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.08);
         }
         .srs-btn:hover { background: rgba(15, 23, 42, 0.09); }
-        .dark .srs-btn:hover { background: rgba(255, 255, 255, 0.13); }
+        .dark .srs-btn:hover {
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.07) 100%);
+          color: #ffffff;
+        }
         .srs-track { display: grid; width: 15px; height: 15px; overflow: hidden; }
         .srs-btn .srs-a, .srs-btn .srs-b {
           grid-area: 1 / 1;
@@ -200,25 +204,9 @@ export function SpinRingStats({
         onPointerLeave={(e) => {
           if (e.pointerType === 'mouse' && !drag.current.on) setHeld(false);
         }}
-        className="relative w-full overflow-hidden cursor-grab select-none active:cursor-grabbing outline-none"
-        style={{ height: cardH + 48, touchAction: 'pan-y', perspective: cardW * 3.5 }}
+        className="relative w-full overflow-hidden isolate cursor-grab select-none active:cursor-grabbing outline-none"
+        style={{ height: cardH + 48, touchAction: 'pan-y', perspective: cardW * 3.5, contain: 'paint' }}
       >
-        {[0, 1].map((k) => (
-          <div
-            key={k}
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 h-16 w-[min(78%,720px)] -translate-x-1/2 transition-colors duration-1000"
-            style={{
-              top: k === 0 ? -4 : undefined,
-              bottom: k === 1 ? -4 : undefined,
-              color: currentItem?.glow,
-              background:
-                'radial-gradient(closest-side, color-mix(in srgb, currentColor 55%, transparent), transparent)',
-              opacity: isDark ? 0.14 : 0.2,
-            }}
-          />
-        ))}
-
         <div
           className="absolute left-1/2 top-1/2"
           style={{ transformStyle: 'preserve-3d', width: 0, height: 0 }}
@@ -242,8 +230,13 @@ export function SpinRingStats({
       </div>
 
       {/* Quiet indicator dots on left + sliding arrows on right */}
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 px-1" role="tablist" aria-label="Select studio">
+      <div className="mt-2 flex items-center justify-between gap-4 relative z-10 isolate bg-[#f6f8fb]">
+        <div
+          className="flex items-center gap-1.5 px-1.5 py-2 bg-[#f6f8fb] rounded-lg"
+          style={{ transform: 'translateZ(0)' }}
+          role="tablist"
+          aria-label="Select studio"
+        >
           {items.map((item, idx) => {
             const active = idx === front;
             return (
@@ -254,13 +247,17 @@ export function SpinRingStats({
                 aria-selected={active}
                 aria-label={item.title}
                 onClick={() => pickOrOpen(idx)}
-                className={cn(
-                  'h-1.5 rounded-full transition-all duration-300 cursor-pointer',
-                  active
-                    ? 'w-5 bg-slate-600/75 dark:bg-slate-200/85'
-                    : 'w-1.5 bg-slate-300/80 dark:bg-white/[0.16] hover:bg-slate-400/80 dark:hover:bg-white/[0.32]'
-                )}
-              />
+                className="h-4 flex items-center justify-center px-0.5 cursor-pointer outline-none"
+              >
+                <span
+                  className={cn(
+                    'block h-[6px] rounded-full transition-[width,background-color] duration-250',
+                    active
+                      ? 'w-5 bg-[#64748b]'
+                      : 'w-[6px] bg-[#cbd5e1] hover:bg-[#94a3b8]'
+                  )}
+                />
+              </button>
             );
           })}
         </div>

@@ -18,6 +18,15 @@ export interface ActivePdfDocument {
   data: Uint8Array;
   fileName: string;
   sessionId?: string;
+  initialPage?: number;
+  pageJumpSeq?: number;
+}
+
+function parsePdfOpenTarget(raw: string): { path: string; page?: number } {
+  const match = raw.match(/^(.*)#page=(\d+)$/i);
+  if (!match) return { path: raw };
+  const page = parseInt(match[2], 10);
+  return { path: match[1], page: Number.isFinite(page) && page > 0 ? page : undefined };
 }
 
 export type ActivePdfTool =
@@ -39,11 +48,13 @@ export const PdfContainer: React.FC = () => {
   const [activeTool, setActiveTool] = useState<ActivePdfTool>(null);
 
   const handleDocumentSelected = useCallback(
-    (filePath: string | null, data: Uint8Array, fileName: string) => {
+    (filePath: string | null, data: Uint8Array, fileName: string, initialPage?: number) => {
       setCurrentDocument({
         filePath,
         data,
         fileName,
+        initialPage,
+        pageJumpSeq: initialPage ? Date.now() : undefined,
         sessionId: `pdf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       });
     },
@@ -53,35 +64,51 @@ export const PdfContainer: React.FC = () => {
   // Check URL query parameters for initial file path (?filePath=... or ?path=... or ?file=...)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const initialPath = params.get('filePath') || params.get('file') || params.get('path');
-    if (initialPath && window.solsticeAPI?.pdfOpenFile) {
-      window.solsticeAPI.pdfOpenFile(initialPath).then((res) => {
+    const rawPath = params.get('filePath') || params.get('file') || params.get('path');
+    if (rawPath && window.solsticeAPI?.pdfOpenFile) {
+      const { path: cleanPath, page } = parsePdfOpenTarget(rawPath);
+      window.solsticeAPI.pdfOpenFile(cleanPath).then((res) => {
         if (res.success && res.data && res.filePath) {
           handleDocumentSelected(
             res.filePath,
             new Uint8Array(res.data),
-            res.fileName || 'Untitled.pdf'
+            res.fileName || 'Untitled.pdf',
+            page
           );
         }
       });
     }
   }, [handleDocumentSelected]);
 
-  // Listen for file open requests from Electron Main process
+  // Listen for file open requests from Hub or Solstice AI citations
   useEffect(() => {
     if (!window.solsticeAPI?.onOpenFileRequested) return;
-    const unsubscribe = window.solsticeAPI.onOpenFileRequested((filePath: string) => {
-      if (filePath && window.solsticeAPI?.pdfOpenFile) {
-        window.solsticeAPI.pdfOpenFile(filePath).then((res) => {
-          if (res.success && res.data && res.filePath) {
-            handleDocumentSelected(
-              res.filePath,
-              new Uint8Array(res.data),
-              res.fileName || 'Untitled.pdf'
-            );
-          }
-        });
-      }
+    const unsubscribe = window.solsticeAPI.onOpenFileRequested((rawPath: string) => {
+      if (!rawPath || !window.solsticeAPI?.pdfOpenFile) return;
+      const { path: cleanPath, page } = parsePdfOpenTarget(rawPath);
+      setCurrentDocument((prev) => {
+        if (prev && prev.filePath === cleanPath && page) {
+          return { ...prev, initialPage: page, pageJumpSeq: Date.now() };
+        }
+        return prev;
+      });
+      window.solsticeAPI.pdfOpenFile(cleanPath).then((res) => {
+        if (res.success && res.data && res.filePath) {
+          setCurrentDocument((prev) => {
+            if (prev && prev.filePath === res.filePath && page) {
+              return { ...prev, initialPage: page, pageJumpSeq: Date.now() };
+            }
+            return {
+              filePath: res.filePath || cleanPath,
+              data: new Uint8Array(res.data!),
+              fileName: res.fileName || 'Untitled.pdf',
+              initialPage: page,
+              pageJumpSeq: page ? Date.now() : undefined,
+              sessionId: `pdf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            };
+          });
+        }
+      });
     });
 
     return () => {

@@ -137,7 +137,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
   };
 
   return (
-    <div className="DocsEditor-wrapper flex-1 flex flex-col h-full relative overflow-hidden bg-surface-container-low/70 dark:bg-surface print:h-auto print:overflow-visible print:p-0 print:bg-white print:static">
+    <div className="DocsEditor-wrapper flex-1 flex flex-col h-full relative overflow-hidden bg-[#f6f8fb] dark:bg-[#141518] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static">
       {/* Floating Contextual Table Toolbar pinned at top of document */}
       <DocsTableToolbar editor={editor} />
 
@@ -145,7 +145,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
         ref={scrollContainerRef}
         onClick={handleContainerClick}
         onContextMenu={handleContextMenu}
-        className="DocsEditor-scroll flex-1 flex flex-col h-full overflow-auto transition-colors select-text relative bg-surface-container-low/70 dark:bg-surface print:h-auto print:overflow-visible print:p-0 print:bg-white print:static"
+        className="DocsEditor-scroll flex-1 flex flex-col h-full overflow-auto transition-colors select-text relative bg-[#f6f8fb] dark:bg-[#141518] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static"
       >
         {/* Editor Center Container with standard A4 desktop page width (794px) */}
         <div
@@ -174,6 +174,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
 
             <div
               ref={pageContainerRef}
+              data-layout={isPrintLayout ? 'print' : 'pageless'}
               style={{
                 minHeight: isPrintLayout
                   ? `${totalPages * A4_PAGE_HEIGHT_PX + (totalPages - 1) * PAGE_GAP_PX}px`
@@ -205,9 +206,9 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
         onOpenImageModal={onOpenImageModal}
       />
 
-      {/* Floating frosted statistics pill */}
+      {/* Floating frosted statistics bar */}
       {showLiveWordCount && (
-        <div className="fixed bottom-4 left-6 z-20 flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/30 shadow-[0_2px_10px_rgba(15,23,42,0.06)] text-[11px] text-on-surface-variant font-sans select-none print:hidden">
+        <div className="fixed bottom-4 left-6 z-20 flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white/92 dark:bg-[#1c1d21]/92 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_4px_18px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.4)] text-[11px] text-on-surface-variant font-sans select-none print:hidden">
           {isPrintLayout && (
             <>
               <span className="font-medium text-on-surface">

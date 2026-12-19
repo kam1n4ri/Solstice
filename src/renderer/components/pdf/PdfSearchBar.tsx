@@ -172,7 +172,7 @@ export const PdfSearchBar: React.FC<PdfSearchBarProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 440, damping: 32 }}
-          className="no-print absolute top-16 right-5 z-30 flex items-center gap-1 p-1.5 rounded-2xl bg-white dark:bg-[#242730] border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] text-xs font-sans select-none"
+          className="no-print absolute top-16 right-5 z-30 flex items-center gap-1 p-1.5 rounded-2xl bg-white dark:bg-[#1c1d21] border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] text-xs font-sans select-none"
         >
           <div className="flex items-center gap-2 pl-2.5 pr-1">
             <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />

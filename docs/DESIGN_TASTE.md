@@ -74,3 +74,31 @@
 ### Ref #13 — Minimal Monochrome Bento Directory (Tools Reference)
 - **What resonated**: Calm, well-proportioned asymmetric bento cards (tall outer cards + stacked middle cards + balanced bottom rows) where each card showcases one bold, minimal monochrome visual mark (large typography `Aa`, clean abstract layout blocks, 3 stepped lock tiles, concentric ring icon) above a crisp icon + title + short muted description — zero clutter, zero colored icon boxes.
 - **Applied in**: **Solstice PDF Tools** (`PdfAllToolsView`, `PdfToolIllustration`) in Light Mode, with a dynamic grid span helper and gliding category tabs so adding more tools later always fills rows cleanly without orphan gaps.
+
+### Ref #14 — Solstice Photo 2.0 Direction (Picsart Presets + Pixlr Toolset + Playground Duperré Calm Layout + Layered Anime Poster Goal)
+- **What resonated**:
+  - **Calm Grouped Workspace (Playground Duperré)**: Instead of cramped 28-icon vertical Photoshop/Pixlr toolbars (explicitly disliked for visual clutter) or overly playful/gimmicky skeuomorphic dials (explicitly disliked as too expressive), group tools cleanly on a minimal left rail, keep **Layers** (with groups & clipping masks) accessible, and show a clean context-aware right inspector (`Layout`, `Text`, `Fill/Stroke`, `Effects`) that only displays controls for the active selection.
+  - **Rich Non-AI Toolset (Pixlr E / Picsart)**: Full everyday pixel & design capability first (zero AI clutter): canvas presets (Story, Thumbnail, Poster, Custom), Move/Select/Crop/Resize, Shapes/Pills/Cards/Shadows/Clipping Masks, Text with Solstice Fonts, Brushes/Pen/Eraser/Fill/Gradient/Color Replace/Eyedropper, and Retouch (Heal, Clone, Blur, Disperse, Dodge & Burn) — built on a fast, lag-free engine with binary `.solphoto` storage.
+  - **Theme & Canvas Accuracy**: Follow Solstice's global Light + Soft Graphite Dark Mode across all UI chrome, with a quick neutral light/grey/dark canvas-backdrop toggle so photo colors stay accurate.
+
+### Ref #15 — Saved Character Prompt: Sentient WebGL Particle Being (Paused — Remember for Future Return)
+- **Status**: Solstice AI has been removed for now until its purpose is redesigned, **but keep this character prompt permanently** so we can bring the character back cleanly whenever needed.
+- **Character Concept & Prompt Summary**:
+  - A living, sentient **WebGL stipple-particle bust silhouette** (head, neck, shoulders, subtle eyes) made of tens of thousands of fine white light grains outlined by soft rim lighting against deep matte obsidian (`#070709`).
+  - **Presence & Scale**: Large, commanding, and genuinely alive — rising boldly above/around the prompt area when idle, and remaining large and clearly visible behind frosted translucent message cards during active conversations so it never feels like a tiny dim ghost.
+  - **Autonomous Life**: Tracks the cursor globally across the window (even behind foreground UI), gently wanders its gaze with soft breathing and occasional shimmer ripples when resting, ripples on every keystroke, and drifts softly into `Asleep` when idle (waking with a ripple on return).
+  - **Prompt-Box Hugging (`THE HUG`)**: Particles organically pour around and hug the rounded top/sides of the floating input container with subtle perimeter flow while working.
+  - **12 Expressive Moods (Automatic — never a manual mood switcher in the final UI)**:
+    - `Idle` (at rest, cursor-tracking, particles part near pointer)
+    - `Listening` (head dips forward, face brightens, leans in while typing)
+    - `Thinking` (looks up/away, bands of light circle the head, waves climb the body)
+    - `Voice` (sound rings spread from both ears pulsing with live loudness)
+    - `Research` (slowly turning latitude/longitude grid)
+    - `Review` (scanning beam sweeps down the front leaving lines of light)
+    - `Analyse` (vertical columns rise and fall through the chest)
+    - `Reading` (two eyes open, blink, and flick across lines of text)
+    - `Speaking` (waveform mouth line opens and moves while replying)
+    - `Streaming` (particles stream off both sides of the head and fade out)
+    - `Error` (horizontal slices slip sideways and flare)
+    - `Asleep` (head dropped, dimmed, slow calm breathing)
+  - **Related Queued Idea — Glyph Voice Input**: Dark floating voice pill where spoken words materialize as glowing ASCII/pixel glyphs rising out of a shimmering ASCII waveform mound with live timer & stop button.

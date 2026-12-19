@@ -62,7 +62,7 @@ const GF_BASE_CSS = `
   overflow: hidden;
   background: linear-gradient(180deg, #f3f3f4 0%, #e3e3e6 100%);
 }
-.gf-root[data-tone="dark"] .gf-back { background: linear-gradient(180deg, #2d303a 0%, #20232b 100%); }
+.gf-root[data-tone="dark"] .gf-back { background: linear-gradient(180deg, #25272d 0%, #18191d 100%); }
 .gf-art {
   position: absolute;
   left: -12px;
@@ -131,7 +131,7 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
     translate .9s var(--gf-ease),
     opacity .9s var(--gf-ease);
 }
-.gf-root[data-tone="dark"] .gf-sheet { background: linear-gradient(180deg, #323643 0%, #242730 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 0 0 .5px rgba(255, 255, 255, .07), 0 12px 28px -8px rgba(0, 0, 0, .48); }
+.gf-root[data-tone="dark"] .gf-sheet { background: linear-gradient(180deg, #282a31 0%, #1c1d21 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 0 0 .5px rgba(255, 255, 255, .08), 0 14px 30px -8px rgba(0, 0, 0, .58); }
 .gf-sheet--art { background: #1a1a1d; }
 .gf-root[data-open] .gf-sheet:hover,
 .gf-root[data-open] .gf-sheet:focus-visible {

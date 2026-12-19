@@ -64,7 +64,7 @@ export const PdfPageNavigator: React.FC<PdfPageNavigatorProps> = ({
           onChange={(e) => setLocalInput(e.target.value)}
           onBlur={commitPage}
           onKeyDown={handleKeyDown}
-          className="w-8 h-7 text-center text-xs font-semibold text-on-surface bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08] focus:bg-[#f6f8fb] dark:focus:bg-[#2b2f3a] rounded-xl focus:outline-none transition-colors"
+          className="w-8 h-7 text-center text-xs font-semibold text-on-surface bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08] focus:bg-[#f6f8fb] dark:focus:bg-[#24262c] rounded-xl focus:outline-none transition-colors"
           title="Jump to Page (Type and press Enter)"
         />
         <span className="text-slate-300 dark:text-slate-600 font-sans">/</span>

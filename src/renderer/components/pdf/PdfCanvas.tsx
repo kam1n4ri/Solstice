@@ -247,7 +247,7 @@ export const PdfCanvas: React.FC<PdfCanvasProps> = ({
       onScroll={handleScroll}
       onContextMenu={handleContextMenu}
       className={cn(
-        'flex-1 w-full h-full overflow-y-auto overflow-x-auto px-6 pb-10 flex flex-col items-center custom-scrollbar bg-[#f6f8fb] dark:bg-[#1c1e24]',
+        'flex-1 w-full h-full overflow-y-auto overflow-x-auto px-6 pb-10 flex flex-col items-center custom-scrollbar bg-[#f6f8fb] dark:bg-[#141518]',
         formFields && formFields.length > 0 ? 'pt-24' : 'pt-16'
       )}
     >

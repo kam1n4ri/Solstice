@@ -41,7 +41,7 @@ export const HubDeleteConfirmModal: React.FC<HubDeleteConfirmModalProps> = ({
       }}
     >
       <div
-        className="bg-white dark:bg-[#242730] border border-slate-900/[0.08] dark:border-white/[0.08] rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] max-w-sm w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150 text-on-surface"
+        className="bg-white dark:bg-[#1c1d21] border border-slate-900/[0.08] dark:border-white/[0.08] rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] max-w-sm w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150 text-on-surface"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -73,7 +73,7 @@ export const HubDeleteConfirmModal: React.FC<HubDeleteConfirmModalProps> = ({
             type="button"
             disabled={isDeleting}
             onClick={onClose}
-            className="h-9 px-3.5 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-surface-container text-on-surface shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 dark:border-white/[0.09] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40"
+            className="h-9 px-3.5 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-surface-container text-on-surface shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 dark:border-white/[0.09] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40"
           >
             Cancel
           </button>

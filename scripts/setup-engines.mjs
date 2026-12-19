@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import {
   copyDirRecursive,
   downloadFile,
@@ -18,6 +19,9 @@ const TESSERACT_TAG = 'v5.5.3_5';
 const TESSERACT_VER = '5.5.3_5';
 const PDFIUM_BUILD = '8179';
 const DEJAVU_VER = '2.37';
+const FFMPEG_TAG = 'b6.1.1';
+const YTDLP_TAG = '2026.12.12';
+const GALLERYDL_TAG = 'v1.31.10';
 const BUNDLED_FONT_FILES = [
   'DejaVuSans.ttf',
   'DejaVuSans-Bold.ttf',
@@ -248,12 +252,176 @@ async function setupFonts() {
   }
 }
 
+function resolveFfmpegAsset(key) {
+  const map = {
+    'aarch64-apple-darwin': { asset: 'ffmpeg-darwin-arm64.gz', license: 'darwin-arm64.LICENSE' },
+    'darwin-arm64': { asset: 'ffmpeg-darwin-arm64.gz', license: 'darwin-arm64.LICENSE' },
+    'x86_64-apple-darwin': { asset: 'ffmpeg-darwin-x64.gz', license: 'darwin-x64.LICENSE' },
+    'darwin-x64': { asset: 'ffmpeg-darwin-x64.gz', license: 'darwin-x64.LICENSE' },
+    'x86_64-pc-windows-msvc': { asset: 'ffmpeg-win32-x64.gz', license: 'win32-x64.LICENSE' },
+    'win32-x64': { asset: 'ffmpeg-win32-x64.gz', license: 'win32-x64.LICENSE' },
+    'aarch64-pc-windows-msvc': { asset: 'ffmpeg-win32-x64.gz', license: 'win32-x64.LICENSE' },
+    'win32-arm64': { asset: 'ffmpeg-win32-x64.gz', license: 'win32-x64.LICENSE' },
+    'x86_64-unknown-linux-gnu': { asset: 'ffmpeg-linux-x64.gz', license: 'linux-x64.LICENSE' },
+    'linux-x64': { asset: 'ffmpeg-linux-x64.gz', license: 'linux-x64.LICENSE' },
+    'aarch64-unknown-linux-gnu': { asset: 'ffmpeg-linux-arm64.gz', license: 'linux-arm64.LICENSE' },
+    'linux-arm64': { asset: 'ffmpeg-linux-arm64.gz', license: 'linux-arm64.LICENSE' },
+  };
+  if (!map[key]) throw new Error(`Unsupported platform for FFmpeg: ${key}`);
+  return map[key];
+}
+
+async function setupFfmpeg(key) {
+  const dir = path.join(ENGINES_DIR, 'ffmpeg');
+  const marker = path.join(dir, '.ffmpeg-version');
+  const expected = `${FFMPEG_TAG}:${key}`;
+  const binName = isWindowsTarget(key) ? 'ffmpeg.exe' : 'ffmpeg';
+  const binPath = path.join(dir, 'bin', binName);
+
+  if (!FORCE && fs.existsSync(marker) && fs.existsSync(binPath) && fs.readFileSync(marker, 'utf8').trim() === expected) {
+    console.log(`[engines] FFmpeg ${expected} already ready.`);
+    return;
+  }
+
+  const { asset, license } = resolveFfmpegAsset(key);
+  const tmpDir = path.join(ENGINES_DIR, '.tmp-ffmpeg');
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.mkdirSync(tmpDir, { recursive: true });
+  try {
+    const gzPath = path.join(tmpDir, asset);
+    const baseUrl = `https://github.com/eugeneware/ffmpeg-static/releases/download/${FFMPEG_TAG}`;
+    console.log(`[engines] Downloading FFmpeg ${FFMPEG_TAG} (${key})...`);
+    await downloadFile(`${baseUrl}/${asset}`, gzPath);
+
+    const rawBin = gunzipSync(fs.readFileSync(gzPath));
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(path.join(dir, 'bin'), { recursive: true });
+    fs.writeFileSync(binPath, rawBin);
+    if (!isWindowsTarget(key)) finalizeUnixPermissions(path.join(dir, 'bin'));
+
+    try {
+      await downloadFile(`${baseUrl}/${license}`, path.join(dir, 'LICENSE'));
+    } catch {
+      // Optional license fetch failure should not block binary setup
+    }
+    fs.writeFileSync(marker, `${expected}\n`, 'utf8');
+    console.log(`[engines] Installed FFmpeg ${expected}`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+function resolveYtdlpAsset(key) {
+  const map = {
+    'aarch64-apple-darwin': 'yt-dlp_macos',
+    'darwin-arm64': 'yt-dlp_macos',
+    'x86_64-apple-darwin': 'yt-dlp_macos',
+    'darwin-x64': 'yt-dlp_macos',
+    'x86_64-pc-windows-msvc': 'yt-dlp.exe',
+    'win32-x64': 'yt-dlp.exe',
+    'aarch64-pc-windows-msvc': 'yt-dlp.exe',
+    'win32-arm64': 'yt-dlp.exe',
+    'x86_64-unknown-linux-gnu': 'yt-dlp_linux',
+    'linux-x64': 'yt-dlp_linux',
+    'aarch64-unknown-linux-gnu': 'yt-dlp_linux_aarch64',
+    'linux-arm64': 'yt-dlp_linux_aarch64',
+  };
+  if (!map[key]) throw new Error(`Unsupported platform for yt-dlp: ${key}`);
+  return map[key];
+}
+
+async function setupYtdlp(key) {
+  const dir = path.join(ENGINES_DIR, 'yt-dlp');
+  const marker = path.join(dir, '.ytdlp-version');
+  const expected = `${YTDLP_TAG}:${key}`;
+  const binName = isWindowsTarget(key) ? 'yt-dlp.exe' : 'yt-dlp';
+  const binPath = path.join(dir, 'bin', binName);
+
+  if (!FORCE && fs.existsSync(marker) && fs.existsSync(binPath) && fs.readFileSync(marker, 'utf8').trim() === expected) {
+    console.log(`[engines] yt-dlp ${expected} already ready.`);
+    return;
+  }
+
+  const asset = resolveYtdlpAsset(key);
+  const tmpDir = path.join(ENGINES_DIR, '.tmp-ytdlp');
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.mkdirSync(tmpDir, { recursive: true });
+  try {
+    const dlPath = path.join(tmpDir, asset);
+    const url = `https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_TAG}/${asset}`;
+    console.log(`[engines] Downloading yt-dlp ${YTDLP_TAG} (${key})...`);
+    await downloadFile(url, dlPath);
+
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(path.join(dir, 'bin'), { recursive: true });
+    fs.copyFileSync(dlPath, binPath);
+    if (!isWindowsTarget(key)) finalizeUnixPermissions(path.join(dir, 'bin'));
+    fs.writeFileSync(marker, `${expected}\n`, 'utf8');
+    console.log(`[engines] Installed yt-dlp ${expected}`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+function resolveGalleryDlAsset(key) {
+  const map = {
+    'x86_64-pc-windows-msvc': 'gallery-dl.exe',
+    'win32-x64': 'gallery-dl.exe',
+    'aarch64-pc-windows-msvc': 'gallery-dl.exe',
+    'win32-arm64': 'gallery-dl.exe',
+    'x86_64-unknown-linux-gnu': 'gallery-dl.bin',
+    'linux-x64': 'gallery-dl.bin',
+  };
+  return map[key] || null;
+}
+
+async function setupGalleryDl(key) {
+  const asset = resolveGalleryDlAsset(key);
+  if (!asset) {
+    console.log(`[engines] No standalone gallery-dl binary for ${key}; falling back to system gallery-dl if installed.`);
+    return;
+  }
+
+  const dir = path.join(ENGINES_DIR, 'gallery-dl');
+  const marker = path.join(dir, '.gallerydl-version');
+  const expected = `${GALLERYDL_TAG}:${key}`;
+  const binName = isWindowsTarget(key) ? 'gallery-dl.exe' : 'gallery-dl';
+  const binPath = path.join(dir, 'bin', binName);
+
+  if (!FORCE && fs.existsSync(marker) && fs.existsSync(binPath) && fs.readFileSync(marker, 'utf8').trim() === expected) {
+    console.log(`[engines] gallery-dl ${expected} already ready.`);
+    return;
+  }
+
+  const tmpDir = path.join(ENGINES_DIR, '.tmp-gallerydl');
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.mkdirSync(tmpDir, { recursive: true });
+  try {
+    const dlPath = path.join(tmpDir, asset);
+    const url = `https://github.com/mikf/gallery-dl/releases/download/${GALLERYDL_TAG}/${asset}`;
+    console.log(`[engines] Downloading gallery-dl ${GALLERYDL_TAG} (${key})...`);
+    await downloadFile(url, dlPath);
+
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(path.join(dir, 'bin'), { recursive: true });
+    fs.copyFileSync(dlPath, binPath);
+    if (!isWindowsTarget(key)) finalizeUnixPermissions(path.join(dir, 'bin'));
+    fs.writeFileSync(marker, `${expected}\n`, 'utf8');
+    console.log(`[engines] Installed gallery-dl ${expected}`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const key = normalizeTargetKey(parseTargetArg());
   await setupQpdf(key);
   await setupTesseract(key);
   await setupPdfium(key);
   await setupFonts();
+  await setupFfmpeg(key);
+  await setupYtdlp(key);
+  await setupGalleryDl(key);
 }
 
 main().catch((err) => {

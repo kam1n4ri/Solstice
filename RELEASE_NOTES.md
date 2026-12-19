@@ -1,9 +1,9 @@
-Solstice v0.2.0 brings Solstice Photo, a redesigned Hub with Soft Graphite Dark Mode, and a major Solstice PDF upgrade powered by QPDF, Tesseract OCR, and PDFium.
+Solstice v0.3.0 introduces Solstice Toolbox and Solstice Recipes, brings in-place PDF text editing and offline PDF-to-Docs conversion, and refreshes Docs and Whiteboard in a cohesive Light Mode.
 
-- **New:** **Solstice Photo** studio with multi-layer editing, Assets & Layers panels, live Navigator, Tone Curve, Auto/B&W/Film adjustments, Crop, Brush/Eraser, Text with Solstice Fonts, Shapes, Eyedropper, Rounded Frame, and `.solphoto` working copies.
-- **New:** **Compress PDF** (`Light`, `Balanced`, `Maximum`) with before-and-after file size comparison powered by native QPDF.
-- **New:** **Recognize Text (OCR)** powered by Tesseract & PDFium — makes scanned PDFs searchable offline (English built in, 11 extra languages downloadable on demand) with 1-click **Open in Docs**.
-- **New:** **Interactive PDF Form Filling & Flattening** directly inside the Reader, plus **Redact PDF** to permanently erase sensitive text and areas from pages.
-- **Updated** **Solstice Hub**: Redesigned Home 3D studio stage, interactive workspace folders with live page/image/board previews, Library font specimen catalog, timeline Updates view, Settings storage breakdown, and Soft Graphite Dark Mode.
-- **Updated** **Solstice PDF**: Calm monochrome redesign across Home, All Tools, Reader, Sidebar, and all 12 offline tools, plus QPDF-upgraded **Protect & Unlock** with printing/copying permissions.
-- **Fixed** multi-window close isolation, heavy PDF/Photo background processing without UI freezes, and automatic QPDF repair when opening damaged PDFs.
+- **New:** **Solstice Toolbox** — a dedicated utilities app featuring **Video Downloader** (bundled `yt-dlp` + `FFmpeg` for video, audio, subtitles, playlists, and clip trimming), **Photo Downloader** (bundled `gallery-dl` for public full-res photos & albums with optional JPG/PNG/WebP conversion), **Lecture Capture** (turns lecture videos into slide PDFs), and a clean **History** tab.
+- **New:** **Solstice Recipes** — visual node automation right inside the Hub for repeatable offline PDF, OCR, image, and PDF-to-Docs workflows with sequential auto-naming and drag-and-drop runs.
+- **New:** **In-Place PDF Text Editing & Offline PDF to Docs** — edit existing PDF paragraphs directly with bundled Unicode/math font support, or convert PDFs into editable Docs preserving headings, lists, styling, and figures.
+- **Updated** **Solstice Docs**: Rebuilt Home and Editor to match Hub's calm Light Mode with 6 illustrated starter templates, live document previews, sliding Outline drawer, `Hold to Delete`, and upgraded Word (`.docx`) export fidelity.
+- **Updated** **Solstice Whiteboard**: Rebuilt Home and Canvas with 7 starter templates (including Kanban Board & Project Roadmap), live vector previews, drag-and-drop opening, and `.excalidraw` export.
+- **Updated** **Focused Suite & Light Mode**: Streamlined the Hub around **Docs**, **PDF**, **Whiteboard**, **Recipes**, and **Toolbox** in a polished Light Mode (pausing Solstice Photo and Dark Mode for a clean future return), plus Recipes tracking in Settings storage.
+- **Fixed** crash-safe atomic saves and working-copy isolation across Docs, PDF, and Whiteboard, PDF forms/redaction/search edge cases, and default browser right-click popups across Solstice windows.

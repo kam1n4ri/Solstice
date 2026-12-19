@@ -6,9 +6,10 @@ import { ToolId, WindowOpenResult, WindowStateInfo } from '@shared/types';
 import { toByteArray } from './byteUtils';
 import { tauriPdfBridge } from './pdf/tauriPdfBridge';
 import { tauriWhiteboardBridge } from './whiteboard/tauriWhiteboardBridge';
-import { tauriPhotoBridge } from './photo/tauriPhotoBridge';
 import { tauriFontBridge } from './hub/tauriFontBridge';
 import { tauriHubBridge } from './hub/tauriHubBridge';
+import { tauriRecipesBridge } from './hub/tauriRecipesBridge';
+import { tauriToolboxBridge } from './toolbox/tauriToolboxBridge';
 
 /**
  * Native Tauri v2 bridge for Solstice.
@@ -164,7 +165,7 @@ export function initTauriBridge(): void {
     docsExportFile: async (payload) => {
       if (payload.format === 'pdf') {
         window.print();
-        return { success: true };
+        return { success: true, viaPrintDialog: true };
       }
       const data = payload.data ? toByteArray(payload.data) : undefined;
       return await invoke('docs_export_file', {
@@ -197,8 +198,11 @@ export function initTauriBridge(): void {
     // Native Whiteboard File & Engine IPC
     ...tauriWhiteboardBridge,
 
-    // Native Photo Studio IPC
-    ...tauriPhotoBridge,
+    // Solstice Recipes IPC
+    ...tauriRecipesBridge,
+
+    // Solstice Toolbox IPC
+    ...tauriToolboxBridge,
 
     revealInFolder: async (filePath: string) => {
       try {

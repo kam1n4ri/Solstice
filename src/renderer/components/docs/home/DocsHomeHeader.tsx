@@ -1,57 +1,62 @@
 import React from 'react';
-import { FolderOpen, Loader2, Plus } from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import { DocsHomeTab } from './DocsHomeSidebar';
 
 interface DocsHomeHeaderProps {
-  onNewDocument: () => void;
-  onOpenFile: () => void;
-  isPreparing?: boolean;
-  preparingBlank?: boolean;
+  activeTab: DocsHomeTab;
+  searchInputRef?: React.RefObject<HTMLInputElement>;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
 }
 
+/** Header for Docs Home & Templates views matching Hub and PDF's title + search bar rhythm. */
 export const DocsHomeHeader: React.FC<DocsHomeHeaderProps> = ({
-  onNewDocument,
-  onOpenFile,
-  isPreparing = false,
-  preparingBlank = false,
+  activeTab,
+  searchInputRef,
+  searchQuery,
+  onSearchChange,
 }) => {
   return (
-    <header className="h-14 shrink-0 px-6 flex items-center justify-between gap-4 border-b border-outline-variant/15 select-none">
-      {/* Signature Solstice Docs Logo */}
-      <div className="flex items-baseline select-none shrink-0">
-        <span className="text-[19px] font-bold tracking-tight text-on-surface">
-          Solstice
-        </span>
-        <span className="font-caveat text-2xl font-bold text-blue-600/90 dark:text-blue-400 ml-1.5 lowercase tracking-wide leading-none">
-          docs
-        </span>
+    <header className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 select-none font-sans shrink-0">
+      <div>
+        <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
+          {activeTab === 'home' ? 'Home' : 'Templates'}
+        </h1>
+        <p className="text-xs text-on-surface-variant mt-0.5">
+          {activeTab === 'home'
+            ? 'Start writing, open a local document, or pick up where you left off.'
+            : 'Ready-made starting pages saved privately on your device.'}
+        </p>
       </div>
 
-      {/* Primary Actions */}
-      <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={onOpenFile}
-          disabled={isPreparing}
-          title="Open file from computer (Ctrl+O)"
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/25 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
-        >
-          <FolderOpen className="h-3.5 w-3.5" />
-          <span>Open File</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onNewDocument}
-          disabled={isPreparing}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
-        >
-          {preparingBlank ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Plus className="h-3.5 w-3.5" />
-          )}
-          <span>{preparingBlank ? 'Creating...' : 'New Document'}</span>
-        </button>
+      <div className="solstice-glass-elevated group/search w-full sm:w-80 lg:w-96 relative flex items-center h-10 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.05)] focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:ring-white/[0.12] transition-all overflow-hidden">
+        <Search className="ml-3.5 text-slate-400 dark:text-slate-500 group-focus-within/search:text-on-surface transition-colors pointer-events-none h-3.5 w-3.5 shrink-0" />
+        <input
+          ref={searchInputRef}
+          type="text"
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder={
+            activeTab === 'templates'
+              ? 'Filter templates...'
+              : 'Search documents or templates...'
+          }
+          className="flex-1 h-full px-3 bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs outline-none"
+        />
+        {searchQuery ? (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            aria-label="Clear search"
+            className="mr-2.5 p-1 rounded-lg text-outline hover:text-on-surface transition-colors cursor-pointer outline-none"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        ) : (
+          <kbd className="pointer-events-none mr-3 px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-900/[0.045] dark:bg-white/[0.07]">
+            /
+          </kbd>
+        )}
       </div>
     </header>
   );

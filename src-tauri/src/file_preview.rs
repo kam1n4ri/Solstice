@@ -1,5 +1,4 @@
 use serde::Serialize;
-use serde_json::Value;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -52,7 +51,6 @@ fn is_allowed_workspace_path(app: &AppHandle, path: &Path) -> Option<PathBuf> {
         crate::pdf_engine::get_solstice_pdf_dir(app),
         crate::docs_engine::get_solstice_docs_dir(app),
         crate::whiteboard_engine::get_solstice_whiteboards_dir(app),
-        crate::photo_engine::get_solstice_photos_dir(app),
     ];
     let allowed = allowed_dirs.iter().any(|dir| {
         let canon_dir = dir.canonicalize().unwrap_or_else(|_| dir.clone());
@@ -154,22 +152,6 @@ fn extract_plain_preview_lines(raw: &str) -> (Option<String>, Vec<String>) {
     }
 }
 
-fn extract_solphoto_thumb(raw: &str) -> Option<String> {
-    let parsed: Value = serde_json::from_str(raw).ok()?;
-    parsed
-        .get("thumbnailDataUrl")
-        .and_then(|t| t.as_str())
-        .map(|s| s.to_string())
-        .or_else(|| {
-            parsed.get("layers")?.as_array()?.iter().find_map(|layer| {
-                layer
-                    .get("dataUrl")
-                    .and_then(|d| d.as_str())
-                    .map(|s| s.to_string())
-            })
-        })
-}
-
 #[tauri::command]
 pub fn get_file_preview(app: AppHandle, file_path: String) -> FilePreviewResponse {
     let path = PathBuf::from(&file_path);
@@ -212,8 +194,8 @@ pub fn get_file_preview(app: AppHandle, file_path: String) -> FilePreviewRespons
         };
     }
 
-    if ["excalidraw", "tldr", "solstice"].contains(&ext.as_str()) {
-        if fs::metadata(&canon_path).map(|m| m.len()).unwrap_or(0) > 1_048_576 {
+    if ["excalidraw", "tldr", "solstice", "json"].contains(&ext.as_str()) {
+        if fs::metadata(&canon_path).map(|m| m.len()).unwrap_or(0) > 4_194_304 {
             return FilePreviewResponse::err("Whiteboard file too large for quick preview");
         }
         return match fs::read_to_string(&canon_path) {
@@ -223,31 +205,6 @@ pub fn get_file_preview(app: AppHandle, file_path: String) -> FilePreviewRespons
                 res
             }
             Err(e) => FilePreviewResponse::err(e.to_string()),
-        };
-    }
-
-    if ext == "solphoto" || ext == "json" {
-        return match fs::read_to_string(&canon_path) {
-            Ok(raw) => {
-                let mut res = FilePreviewResponse::ok("photo", "PHOTO".to_string());
-                res.image_data_url = extract_solphoto_thumb(&raw);
-                res
-            }
-            Err(e) => FilePreviewResponse::err(e.to_string()),
-        };
-    }
-
-    if ["png", "jpg", "jpeg", "webp", "svg"].contains(&ext.as_str()) {
-        if fs::metadata(&canon_path).map(|m| m.len()).unwrap_or(0) > 8_388_608 {
-            return FilePreviewResponse::err("Image too large for quick preview");
-        }
-        return match crate::photo_engine::read_image_as_data_url(&canon_path) {
-            Ok(data_url) => {
-                let mut res = FilePreviewResponse::ok("photo", ext.to_uppercase());
-                res.image_data_url = Some(data_url);
-                res
-            }
-            Err(e) => FilePreviewResponse::err(e),
         };
     }
 

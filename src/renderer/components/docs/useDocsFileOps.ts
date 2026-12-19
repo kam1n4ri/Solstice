@@ -1,7 +1,9 @@
 import { useRef, useCallback, useEffect } from 'react';
 import { Editor } from '@tiptap/react';
+import { EditorState } from '@tiptap/pm/state';
 import { exportDocument } from './DocsExportHelper';
-import { recordRecentDocFromEditor } from './home/DocsRecentStorage';
+import { recordRecentDocFromEditor, saveRecentDoc } from './home/DocsRecentStorage';
+import { DocsOpenPayload } from './home/DocsHomeView';
 import {
   readFallbackFileInput,
   performAutoSave,
@@ -16,6 +18,18 @@ interface UseDocsFileOpsProps {
   setCurrentFilePath: (p: string | null) => void;
   setIsDirty: (d: boolean) => void;
   flashStatus: (msg: string) => void;
+  onReplaceDocument?: (payload: DocsOpenPayload) => void;
+}
+
+/** Replaces editor content and resets ProseMirror Undo history when staying in the same instance. */
+function resetEditorContentWithoutHistory(editor: Editor, htmlContent: string): void {
+  editor.commands.setContent(htmlContent, { emitUpdate: false });
+  const freshState = EditorState.create({
+    doc: editor.state.doc,
+    schema: editor.state.schema,
+    plugins: editor.state.plugins,
+  });
+  editor.view.updateState(freshState);
 }
 
 export function useDocsFileOps({
@@ -26,13 +40,13 @@ export function useDocsFileOps({
   setCurrentFilePath,
   setIsDirty,
   flashStatus,
+  onReplaceDocument,
 }: UseDocsFileOpsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const draftIdRef = useRef<string>(`draft-${Date.now()}`);
   const titleRef = useRef(title);
   const currentFilePathRef = useRef<string | null>(currentFilePath);
-  const isDraftRef = useRef<boolean>(!currentFilePath);
   const isDirtyRef = useRef(false);
   const isSavingRef = useRef(false);
   const editVersionRef = useRef(0);
@@ -44,9 +58,6 @@ export function useDocsFileOps({
 
   useEffect(() => {
     currentFilePathRef.current = currentFilePath;
-    if (currentFilePath) {
-      isDraftRef.current = false;
-    }
   }, [currentFilePath]);
 
   const flushAutoSave = useCallback(
@@ -76,12 +87,9 @@ export function useDocsFileOps({
           });
 
           if (res.success) {
-            if (res.filePath) {
-              isDraftRef.current = false;
-              if (res.filePath !== currentFilePathRef.current) {
-                currentFilePathRef.current = res.filePath;
-                setCurrentFilePath(res.filePath);
-              }
+            if (res.filePath && res.filePath !== currentFilePathRef.current) {
+              currentFilePathRef.current = res.filePath;
+              setCurrentFilePath(res.filePath);
             }
             if (editVersionRef.current === versionAtStart) {
               isDirtyRef.current = false;
@@ -107,8 +115,15 @@ export function useDocsFileOps({
       inFlightSaveRef.current = savePromise;
       const result = await savePromise;
 
-      if (shouldRetry && force) {
-        return await flushAutoSave(false);
+      // Never leave edits made during an in-flight save stranded unsaved.
+      if (shouldRetry) {
+        if (force) {
+          return await flushAutoSave(true);
+        }
+        if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = setTimeout(() => {
+          void flushAutoSave(false);
+        }, 1000);
       }
       return result;
     },
@@ -121,34 +136,55 @@ export function useDocsFileOps({
     setIsDirty(true);
     flashStatus('Saving...');
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    autoSaveTimerRef.current = setTimeout(() => flushAutoSave(), 1000);
+    autoSaveTimerRef.current = setTimeout(() => {
+      void flushAutoSave(false);
+    }, 1000);
   }, [flushAutoSave, setIsDirty, flashStatus]);
 
-  useEffect(() => () => {
-    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    },
+    []
+  );
 
   const handleSaveDocument = useCallback(
     async (forceSaveAs: boolean | unknown = false): Promise<boolean> => {
       if (!editor) return false;
-      flashStatus('Saving...');
       const saveAsRequested = forceSaveAs === true;
-      const isSaveAs = saveAsRequested || isDraftRef.current || !currentFilePathRef.current;
+
+      // Plain Save (Ctrl+S) always saves cleanly into the isolated Solstice working copy.
+      if (!saveAsRequested) {
+        const ok = await flushAutoSave(true);
+        if (ok) flashStatus('Saved to disk');
+        return ok;
+      }
+
+      flashStatus('Saving...');
       const res = await performSaveDocument({
         editor,
         title: titleRef.current || 'Untitled document',
         activePath: currentFilePathRef.current,
-        isSaveAs,
+        isSaveAs: true,
       });
 
       if (res.canceled) {
         flashStatus(isDirtyRef.current ? 'Unsaved changes' : 'All changes saved');
         return false;
       }
-      if (res.success && res.filePath) {
-        currentFilePathRef.current = res.filePath;
-        setCurrentFilePath(res.filePath);
-        isDraftRef.current = false;
+      if (res.success) {
+        if (res.isExternal) {
+          // External Save As writes a standalone copy without switching the active working copy.
+          if (isDirtyRef.current) {
+            await flushAutoSave(true);
+          }
+          flashStatus('Saved copy to disk');
+          return true;
+        }
+        if (res.filePath) {
+          currentFilePathRef.current = res.filePath;
+          setCurrentFilePath(res.filePath);
+        }
         if (res.title) {
           titleRef.current = res.title;
           setTitle(res.title);
@@ -158,10 +194,10 @@ export function useDocsFileOps({
         flashStatus('Saved to disk');
         return true;
       }
-      flashStatus(res.success ? 'Saved to disk' : 'Save error');
-      return res.success;
+      flashStatus('Save error');
+      return false;
     },
-    [editor, setTitle, setCurrentFilePath, setIsDirty, flashStatus]
+    [editor, flushAutoSave, setTitle, setCurrentFilePath, setIsDirty, flashStatus]
   );
 
   const handleSaveAsDocument = useCallback(async (): Promise<boolean> => {
@@ -193,17 +229,32 @@ export function useDocsFileOps({
     const canProceed = await promptUnsavedGuard();
     if (!canProceed) return;
 
-    editor.commands.setContent('<p></p>');
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+
+    if (onReplaceDocument) {
+      onReplaceDocument({
+        title: 'Untitled document',
+        content: '<p></p>',
+        filePath: null,
+        format: 'html',
+        documentId: `blank-${Date.now()}`,
+      });
+      return;
+    }
+
+    resetEditorContentWithoutHistory(editor, '<p></p>');
     titleRef.current = 'Untitled document';
     setTitle('Untitled document');
     currentFilePathRef.current = null;
     setCurrentFilePath(null);
-    isDraftRef.current = true;
     draftIdRef.current = `draft-${Date.now()}`;
     isDirtyRef.current = false;
     setIsDirty(false);
     flashStatus('New document created');
-  }, [editor, promptUnsavedGuard, setTitle, setCurrentFilePath, setIsDirty, flashStatus]);
+  }, [editor, promptUnsavedGuard, onReplaceDocument, setTitle, setCurrentFilePath, setIsDirty, flashStatus]);
 
   const handleOpenFile = useCallback(
     async (targetPath?: string) => {
@@ -219,13 +270,37 @@ export function useDocsFileOps({
       const res = await window.solsticeAPI.docsOpenFile(targetPath);
       if (res.canceled) return;
       if (res.success && res.content !== undefined) {
-        editor.commands.setContent(res.content);
         const loadedTitle = res.title || 'Untitled document';
+        if (autoSaveTimerRef.current) {
+          clearTimeout(autoSaveTimerRef.current);
+          autoSaveTimerRef.current = null;
+        }
+
+        if (onReplaceDocument) {
+          if (res.filePath) {
+            saveRecentDoc({
+              title: loadedTitle,
+              filePath: res.filePath,
+              format: res.format,
+              snippet: res.content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 220),
+              previewHtml: res.content.slice(0, 1000),
+            });
+          }
+          onReplaceDocument({
+            title: loadedTitle,
+            content: res.content,
+            filePath: res.filePath || null,
+            format: res.format,
+            documentId: `${res.filePath || loadedTitle}-${Date.now()}`,
+          });
+          return;
+        }
+
+        resetEditorContentWithoutHistory(editor, res.content);
         titleRef.current = loadedTitle;
         setTitle(loadedTitle);
         currentFilePathRef.current = res.filePath || null;
         setCurrentFilePath(res.filePath || null);
-        isDraftRef.current = !res.filePath;
         draftIdRef.current = `draft-${Date.now()}`;
         isDirtyRef.current = false;
         setIsDirty(false);
@@ -237,7 +312,7 @@ export function useDocsFileOps({
         flashStatus(`Error: ${res.error}`);
       }
     },
-    [editor, promptUnsavedGuard, setTitle, setCurrentFilePath, setIsDirty, flashStatus]
+    [editor, promptUnsavedGuard, onReplaceDocument, setTitle, setCurrentFilePath, setIsDirty, flashStatus]
   );
 
   const handleExport = useCallback(
@@ -245,6 +320,10 @@ export function useDocsFileOps({
       const activeTitle = titleRef.current || 'Untitled document';
       const res = await exportDocument(editor, activeTitle, fmt);
       if (res.canceled) return;
+      if (res.viaPrintDialog) {
+        flashStatus('Opened print dialog');
+        return;
+      }
       flashStatus(res.success ? 'Exported successfully' : 'Export error');
     },
     [editor, flashStatus]
@@ -254,12 +333,22 @@ export function useDocsFileOps({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file && editor) {
-        readFallbackFileInput(file, editor, ({ title }) => {
-          titleRef.current = title;
-          setTitle(title);
+        readFallbackFileInput(file, editor, ({ title: loadedTitle, content }) => {
+          if (onReplaceDocument) {
+            onReplaceDocument({
+              title: loadedTitle,
+              content,
+              filePath: null,
+              format: 'html',
+              documentId: `upload-${Date.now()}`,
+            });
+            return;
+          }
+          resetEditorContentWithoutHistory(editor, content);
+          titleRef.current = loadedTitle;
+          setTitle(loadedTitle);
           currentFilePathRef.current = null;
           setCurrentFilePath(null);
-          isDraftRef.current = true;
           draftIdRef.current = `draft-${Date.now()}`;
           isDirtyRef.current = false;
           setIsDirty(false);
@@ -267,7 +356,7 @@ export function useDocsFileOps({
         });
       }
     },
-    [editor, setTitle, setCurrentFilePath, setIsDirty, flashStatus]
+    [editor, onReplaceDocument, setTitle, setCurrentFilePath, setIsDirty, flashStatus]
   );
 
   return {

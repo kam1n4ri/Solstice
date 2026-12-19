@@ -3,15 +3,33 @@ import { ToolId } from '@shared/types';
 import { cn } from '@/lib/utils';
 
 const STAGE_SURFACE: Partial<Record<ToolId, string>> = {
-  docs: 'bg-[#f4f7fc] dark:bg-[#212632]',
-  pdf: 'bg-[#fcf7f9] dark:bg-[#2a2126]',
-  whiteboard: 'bg-[#fdfaf5] dark:bg-[#28241d]',
-  photo: 'bg-[#f6f3fc] dark:bg-[#262130]',
+  docs: 'bg-[#f4f7fc]',
+  pdf: 'bg-[#fcf7f9]',
+  whiteboard: 'bg-[#fdfaf5]',
+  toolbox: 'bg-[#f2faf6]',
 };
 
 /** Subtle, pale studio-specific miniature artwork for each active Solstice studio card. */
 export const StudioPreviewArt: React.FC<{ toolId: ToolId }> = ({ toolId }) => {
   const bg = STAGE_SURFACE[toolId] || 'bg-slate-100/70 dark:bg-white/[0.04]';
+
+  if (toolId === 'toolbox') {
+    return (
+      <div className={cn('relative h-28 w-full overflow-hidden flex items-center justify-center p-4', bg)}>
+        <div className="grid grid-cols-2 gap-1.5 w-28 transition-transform duration-300 group-hover:scale-[1.04]">
+          <div className="h-7 rounded-lg bg-white shadow-[0_2px_8px_rgba(15,23,42,0.06)] border border-slate-900/[0.05] flex items-center px-2">
+            <div className="h-1.5 w-8 rounded-full bg-emerald-500/45" />
+          </div>
+          <div className="h-7 rounded-lg bg-white shadow-[0_2px_8px_rgba(15,23,42,0.06)] border border-slate-900/[0.05] flex items-center px-2">
+            <div className="h-1.5 w-6 rounded-full bg-slate-300" />
+          </div>
+          <div className="col-span-2 h-7 rounded-lg bg-white shadow-[0_2px_8px_rgba(15,23,42,0.06)] border border-slate-900/[0.05] flex items-center px-2">
+            <div className="h-1.5 w-14 rounded-full bg-slate-300/90" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (toolId === 'docs') {
     return (
@@ -92,26 +110,10 @@ export const StudioPreviewArt: React.FC<{ toolId: ToolId }> = ({ toolId }) => {
     );
   }
 
-  // Photo studio preview
+  // Default fallback preview
   return (
     <div className={cn('relative h-28 w-full overflow-hidden flex items-center justify-center p-4', bg)}>
-      <div className="relative w-36 h-[74px] rounded-xl bg-white dark:bg-[#231d32] border border-slate-900/[0.06] dark:border-white/[0.09] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] p-2 flex flex-col justify-between transition-transform duration-300 group-hover:scale-[1.03]">
-        <div className="flex-1 rounded-lg bg-gradient-to-br from-violet-100/80 via-fuchsia-50/70 to-slate-100/80 dark:from-violet-400/20 dark:via-fuchsia-400/10 dark:to-white/[0.04] overflow-hidden relative flex items-end">
-          <svg viewBox="0 0 120 42" className="w-full h-9" preserveAspectRatio="none" aria-hidden="true">
-            <path
-              d="M0 42 L26 20 L48 32 L78 12 L120 34 L120 42 Z"
-              className="fill-violet-300/45 dark:fill-violet-400/25"
-            />
-            <path
-              d="M12 36 C42 36, 68 8, 108 8"
-              fill="none"
-              className="stroke-violet-500/55 dark:stroke-violet-300/60"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-      </div>
+      <div className="h-12 w-20 rounded-xl bg-white border border-slate-900/[0.06] shadow-[0_4px_14px_rgba(15,23,42,0.06)]" />
     </div>
   );
 };

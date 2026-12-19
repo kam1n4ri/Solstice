@@ -74,7 +74,7 @@ export const HubFontCard: React.FC<HubFontCardProps> = memo(
       <article
         className={cn(
           'group flex flex-col gap-3.5 p-5 rounded-2xl transition-shadow duration-150 text-on-surface',
-          'bg-surface-container-lowest dark:bg-[#242730]',
+          'bg-surface-container-lowest dark:bg-[#1c1d21]',
           'border border-outline-variant/20 dark:border-white/[0.06]',
           'shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.28)]',
           'hover:shadow-[0_12px_26px_-8px_rgba(15,23,42,0.10)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.38)]'
@@ -134,7 +134,7 @@ export const HubFontCard: React.FC<HubFontCardProps> = memo(
                       className={cn(
                         'px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer',
                         active
-                          ? 'bg-surface-container-lowest dark:bg-[#2b2f3a] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.07)]'
+                          ? 'bg-surface-container-lowest dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.07)]'
                           : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
                       )}
                     >
@@ -175,7 +175,7 @@ export const HubFontCard: React.FC<HubFontCardProps> = memo(
                 type="button"
                 onClick={() => onDownload(font.name, font.category)}
                 title={`Download ${font.name}`}
-                className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-surface-container text-on-surface shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer"
+                className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-surface-container text-on-surface shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" />
                 <span>Add</span>
@@ -185,7 +185,7 @@ export const HubFontCard: React.FC<HubFontCardProps> = memo(
         </div>
 
         {/* Soft Recessed Specimen Stage matching Files & Workspaces card aesthetic */}
-        <div className="rounded-xl bg-[#f6f8fb]/75 dark:bg-[#1c1e24] border border-outline-variant/15 dark:border-white/[0.06] px-4 py-3 focus-within:bg-white dark:focus-within:bg-[#20232b] focus-within:border-outline-variant/30 transition-colors">
+        <div className="rounded-xl bg-[#f6f8fb]/75 dark:bg-[#141518] border border-outline-variant/15 dark:border-white/[0.06] px-4 py-3 focus-within:bg-white dark:focus-within:bg-[#20232b] focus-within:border-outline-variant/30 transition-colors">
           <textarea
             rows={1}
             value={activeText}

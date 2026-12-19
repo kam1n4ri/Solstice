@@ -50,7 +50,7 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
 
   return (
     <div
-      className="flex-1 flex flex-col bg-[#f6f8fb] dark:bg-[#1c1e24] overflow-hidden"
+      className="flex-1 flex flex-col bg-[#f6f8fb] dark:bg-[#141518] overflow-hidden"
       onDragOver={(e) => {
         if (draggedIdx !== null) return;
         e.preventDefault();
@@ -73,7 +73,7 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
             <button
               type="button"
               onClick={handleSelectImages}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
               <Plus className="w-3.5 h-3.5 text-slate-500" />
               <span>Add Images</span>
@@ -218,7 +218,7 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
             <button
               type="button"
               onClick={handleSelectImages}
-              className="h-48 rounded-2xl border border-dashed border-slate-900/[0.12] dark:border-white/[0.14] hover:border-slate-900/[0.24] bg-white/55 dark:bg-[#242730]/60 hover:bg-white dark:hover:bg-[#242730] flex flex-col items-center justify-center text-slate-500 hover:text-on-surface transition-all cursor-pointer group"
+              className="h-48 rounded-2xl border border-dashed border-slate-900/[0.12] dark:border-white/[0.14] hover:border-slate-900/[0.24] bg-white/55 dark:bg-[#1c1d21]/60 hover:bg-white dark:hover:bg-[#1c1d21] flex flex-col items-center justify-center text-slate-500 hover:text-on-surface transition-all cursor-pointer group"
             >
               <div className="w-10 h-10 rounded-xl bg-[#f6f8fb] dark:bg-white/[0.06] flex items-center justify-center mb-2 transition-transform group-hover:scale-105">
                 <Plus className="w-4 h-4" />

@@ -54,10 +54,33 @@ import {
   PdfRedactResult,
 } from './pdf';
 import { InstalledFont } from './fonts';
+import {
+  RecipeDefinition,
+  RecipeProgressEvent,
+  RecipeRunResult,
+} from './recipes';
+import {
+  BuildLecturePdfPayload,
+  BuildLecturePdfResult,
+  DownloadGalleryPayload,
+  DownloadGalleryResult,
+  DownloadMediaPayload,
+  DownloadMediaResult,
+  DownloadProgressEvent,
+  ExtractLecturePayload,
+  ExtractLectureResult,
+  GalleryProgressEvent,
+  GalleryUrlInfo,
+  LectureProgressEvent,
+  MediaUrlInfo,
+  NudgeSlideResult,
+  ToolboxHistoryItem,
+  VideoMetaInfo,
+} from './toolbox';
 
 export interface FilePreviewResult {
   success: boolean;
-  kind: 'docs' | 'pdf' | 'whiteboard' | 'photo' | 'unknown';
+  kind: 'docs' | 'pdf' | 'whiteboard' | 'unknown';
   format?: string;
   textTitle?: string;
   textLines?: string[];
@@ -65,14 +88,6 @@ export interface FilePreviewResult {
   whiteboardJson?: string;
   error?: string;
 }
-import {
-  PhotoOpenResult,
-  PhotoPickImageResult,
-  PhotoAutoSavePayload,
-  PhotoSaveResult,
-  PhotoExportPayload,
-  PhotoExportResult,
-} from './photo';
 
 export interface SolsticeAPI {
   openToolWindow: (toolId: ToolId, initialPath?: string) => Promise<WindowOpenResult>;
@@ -98,12 +113,6 @@ export interface SolsticeAPI {
   whiteboardAutoSave?: (payload: WhiteboardAutoSavePayload) => Promise<WhiteboardAutoSaveResult>;
   whiteboardExportFile?: (payload: WhiteboardExportPayload) => Promise<WhiteboardExportResult>;
   getWhiteboardDraftsPath?: () => Promise<string>;
-
-  // Native Photo File & Export IPC
-  photoOpenFile?: (filePath?: string) => Promise<PhotoOpenResult>;
-  photoPickImageLayer?: () => Promise<PhotoPickImageResult>;
-  photoAutoSave?: (payload: PhotoAutoSavePayload) => Promise<PhotoSaveResult>;
-  photoExportFile?: (payload: PhotoExportPayload) => Promise<PhotoExportResult>;
 
   // Native PDF File & Offline Tools IPC
   pdfOpenFile?: (filePath?: string) => Promise<PdfOpenResult>;
@@ -181,6 +190,48 @@ export interface SolsticeAPI {
   }>;
   deleteInstalledFont?: (fontId: string) => Promise<{ success: boolean; error?: string }>;
   onFontsUpdated?: (callback: (fonts: InstalledFont[]) => void) => () => void;
+
+  // Solstice Recipes IPC
+  recipesList?: () => Promise<RecipeDefinition[]>;
+  recipesSave?: (recipe: RecipeDefinition) => Promise<RecipeDefinition[]>;
+  recipesDelete?: (recipeId: string) => Promise<RecipeDefinition[]>;
+  recipesPickInputFiles?: () => Promise<string[]>;
+  recipesPickExportFolder?: () => Promise<string | null>;
+  recipesRun?: (
+    recipe: RecipeDefinition,
+    inputPaths: string[],
+    runId: string
+  ) => Promise<RecipeRunResult>;
+  onRecipeProgress?: (callback: (payload: RecipeProgressEvent) => void) => () => void;
+
+  // Solstice Toolbox IPC
+  toolboxPickVideo?: () => Promise<string | null>;
+  toolboxProbeVideo?: (videoPath: string) => Promise<VideoMetaInfo>;
+  toolboxExtractLectureSlides?: (payload: ExtractLecturePayload) => Promise<ExtractLectureResult>;
+  toolboxCancelLectureScan?: () => Promise<boolean>;
+  toolboxPreviewVideoFrame?: (videoPath: string, timestampSec: number) => Promise<string>;
+  toolboxNudgeSlideFrame?: (
+    videoPath: string,
+    sessionDir: string | null,
+    timestampSec: number
+  ) => Promise<NudgeSlideResult>;
+  toolboxReadSlideFull?: (imagePath: string) => Promise<string>;
+  toolboxBuildLecturePdf?: (payload: BuildLecturePdfPayload) => Promise<BuildLecturePdfResult>;
+  onLectureCaptureProgress?: (callback: (payload: LectureProgressEvent) => void) => () => void;
+  toolboxDefaultDownloadDir?: () => Promise<string>;
+  toolboxPickDownloadFolder?: (currentDir?: string | null) => Promise<string | null>;
+  toolboxProbeMediaUrl?: (url: string) => Promise<MediaUrlInfo>;
+  toolboxDownloadMedia?: (payload: DownloadMediaPayload) => Promise<DownloadMediaResult>;
+  toolboxCancelMediaDownload?: () => Promise<boolean>;
+  onYtdlpDownloadProgress?: (callback: (payload: DownloadProgressEvent) => void) => () => void;
+  toolboxHistoryList?: () => Promise<ToolboxHistoryItem[]>;
+  toolboxHistoryRemove?: (id: string) => Promise<ToolboxHistoryItem[]>;
+  toolboxHistoryClear?: () => Promise<boolean>;
+  toolboxOpenOutputFile?: (filePath: string) => Promise<void>;
+  toolboxProbeGalleryUrl?: (url: string) => Promise<GalleryUrlInfo>;
+  toolboxDownloadGallery?: (payload: DownloadGalleryPayload) => Promise<DownloadGalleryResult>;
+  toolboxCancelGalleryDownload?: () => Promise<boolean>;
+  onGalleryDownloadProgress?: (callback: (payload: GalleryProgressEvent) => void) => () => void;
 }
 
 declare global {

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpDown, Check, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type ToolFilterId = 'all' | 'docs' | 'pdf' | 'whiteboard' | 'photo';
+export type ToolFilterId = 'all' | 'docs' | 'pdf' | 'whiteboard';
 export type FileSortId = 'recent' | 'name' | 'size';
 
 interface HubFilesToolbarProps {
@@ -20,7 +20,6 @@ const TOOL_LABELS: Record<ToolFilterId, string> = {
   docs: 'Documents',
   pdf: 'PDFs',
   whiteboard: 'Whiteboards',
-  photo: 'Photos',
 };
 
 const SORT_OPTIONS: Array<{ id: FileSortId; label: string }> = [
@@ -30,7 +29,7 @@ const SORT_OPTIONS: Array<{ id: FileSortId; label: string }> = [
 ];
 
 const TOOLBAR_PILL_CLS =
-  'h-9 inline-flex items-center gap-2 px-3 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer';
+  'h-9 inline-flex items-center gap-2 px-3 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer';
 
 /** Section header + search and sort menu for the files library below Workspaces. */
 export const HubFilesToolbar: React.FC<HubFilesToolbarProps> = ({
@@ -124,7 +123,7 @@ export const HubFilesToolbar: React.FC<HubFilesToolbarProps> = ({
           {sortOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-1.5 w-40 p-1.5 rounded-2xl bg-white/95 dark:bg-[#242730]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.46)] z-40 animate-in fade-in zoom-in-95 duration-100"
+              className="absolute right-0 mt-1.5 w-40 p-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.46)] z-40 animate-in fade-in zoom-in-95 duration-100"
             >
               {SORT_OPTIONS.map((opt) => (
                 <button

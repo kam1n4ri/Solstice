@@ -66,7 +66,7 @@ export const PdfCompressTool: React.FC<PdfCompressToolProps> = ({
   } = usePdfCompressState(currentDocument);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       <PdfToolHeader
         title="Compress PDF"
         fileName={fileData && !result ? fileName : undefined}
@@ -76,7 +76,7 @@ export const PdfCompressTool: React.FC<PdfCompressToolProps> = ({
             <button
               type="button"
               onClick={handleSelectFile}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
               <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
@@ -104,8 +104,8 @@ export const PdfCompressTool: React.FC<PdfCompressToolProps> = ({
           onPickRecent={handlePickRecent}
         />
       ) : (
-        <div className="flex-1 flex flex-col items-center bg-[#f6f8fb] dark:bg-[#1c1e24] px-6 sm:px-10 pt-8 pb-12 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
+        <div className="flex-1 flex flex-col items-center bg-[#f6f8fb] dark:bg-[#141518] px-6 sm:px-10 pt-8 pb-12 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
             {/* Document Strip with Page 1 Preview */}
             <div className="flex items-center gap-4 p-5 border-b border-slate-900/[0.05] dark:border-white/[0.06] bg-[#fcf7f9]/55 dark:bg-[#2a2126]/60">
               <div className="w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-900/[0.06]">
@@ -148,8 +148,8 @@ export const PdfCompressTool: React.FC<PdfCompressToolProps> = ({
                         className={cn(
                           'w-full text-left px-3.5 py-3 rounded-xl transition-all cursor-pointer flex items-start justify-between gap-3',
                           active
-                            ? 'bg-[#f6f8fb] dark:bg-[#2b2f3a] shadow-[inset_0_0_0_1px_rgba(20,20,22,0.14)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]'
-                            : 'bg-[#f6f8fb]/50 dark:bg-[#1c1e24]/60 hover:bg-[#f6f8fb] dark:hover:bg-[#2b2f3a]/60'
+                            ? 'bg-[#f6f8fb] dark:bg-[#24262c] shadow-[inset_0_0_0_1px_rgba(20,20,22,0.14)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]'
+                            : 'bg-[#f6f8fb]/50 dark:bg-[#141518]/60 hover:bg-[#f6f8fb] dark:hover:bg-[#24262c]/60'
                         )}
                       >
                         <div className="min-w-0">
@@ -162,7 +162,7 @@ export const PdfCompressTool: React.FC<PdfCompressToolProps> = ({
                           className={cn(
                             'w-3.5 h-3.5 rounded-full mt-0.5 shrink-0 border transition-all',
                             active
-                              ? 'border-[4px] border-[#141416] dark:border-white bg-white dark:bg-[#1c1e24]'
+                              ? 'border-[4px] border-[#141416] dark:border-white bg-white dark:bg-[#141518]'
                               : 'border-slate-300 dark:border-slate-600'
                           )}
                         />
@@ -181,7 +181,7 @@ export const PdfCompressTool: React.FC<PdfCompressToolProps> = ({
                   value={outputName}
                   onChange={(e) => setOutputName(e.target.value)}
                   placeholder="Document-compressed.pdf"
-                  className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs text-on-surface placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
+                  className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs text-on-surface placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
                 />
               </div>
 

@@ -28,16 +28,16 @@ export const PdfConvertTool: React.FC<PdfConvertToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       {!isWorkspaceActive && (
         <>
           <PdfToolHeader title="Images & PDF" onClose={onClose} />
 
-          <div className="shrink-0 flex justify-center px-6 pt-6 pb-2 bg-[#f6f8fb] dark:bg-[#1c1e24]">
+          <div className="shrink-0 flex justify-center px-6 pt-6 pb-2 bg-[#f6f8fb] dark:bg-[#141518]">
             <div
               role="tablist"
               aria-label="Conversion mode"
-              className="inline-flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#242730] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]"
+              className="inline-flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#1c1d21] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]"
             >
               {[
                 { id: 'images-to-pdf' as const, label: 'Images to PDF' },

@@ -27,7 +27,7 @@ const KNOWN_WORKSPACE_FOLDERS: [(&str, &str, &str); 5] = [
     ("docs", "Documents", "Documents"),
     ("pdf", "PDFs", "PDFs"),
     ("whiteboard", "Whiteboards", "Whiteboards"),
-    ("photo", "Photos", "Photos"),
+    ("recipes", "Recipes", "Recipes"),
     ("fonts", "Fonts", "Fonts"),
 ];
 

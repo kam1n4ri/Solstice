@@ -52,16 +52,16 @@ export const ToolbarModes: React.FC<ToolbarModesProps> = ({
           type="button"
           onClick={() => setShowModesMenu((prev) => !prev)}
           title="Document Mode"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
         >
           {isEditable ? (
             <>
-              <Pencil className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              <Pencil className="h-3.5 w-3.5 text-on-surface" />
               <span className="hidden md:inline">Editing</span>
             </>
           ) : (
             <>
-              <Eye className="h-3.5 w-3.5 text-outline" />
+              <Eye className="h-3.5 w-3.5 text-slate-400" />
               <span className="hidden md:inline">Viewing</span>
             </>
           )}
@@ -69,7 +69,7 @@ export const ToolbarModes: React.FC<ToolbarModesProps> = ({
         </button>
 
         {showModesMenu && (
-          <div className="absolute right-0 top-full mt-1.5 p-1 w-48 bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 rounded-xl shadow-lg z-50 text-xs flex flex-col gap-0.5 animate-in fade-in duration-100">
+          <div className="absolute right-0 top-full mt-1.5 p-1.5 w-48 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] rounded-2xl shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] z-50 text-xs flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
             <button
               type="button"
               onClick={() => {
@@ -78,14 +78,14 @@ export const ToolbarModes: React.FC<ToolbarModesProps> = ({
                 setShowModesMenu(false);
               }}
               className={cn(
-                'w-full flex items-start gap-2.5 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer',
-                isEditable ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300 font-medium' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                'w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer',
+                isEditable ? 'bg-slate-900/[0.07] dark:bg-white/[0.10] text-on-surface font-medium' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100/80 dark:hover:bg-white/[0.07]'
               )}
             >
-              <Pencil className="h-3.5 w-3.5 mt-0.5 text-blue-600 dark:text-blue-400 shrink-0" />
+              <Pencil className="h-3.5 w-3.5 mt-0.5 text-slate-500 dark:text-slate-400 shrink-0" />
               <div>
                 <div className="font-medium">Editing</div>
-                <div className="text-[10px] text-outline">Edit document directly</div>
+                <div className="text-[10px] text-slate-400 dark:text-slate-500">Edit document directly</div>
               </div>
             </button>
 
@@ -97,14 +97,14 @@ export const ToolbarModes: React.FC<ToolbarModesProps> = ({
                 setShowModesMenu(false);
               }}
               className={cn(
-                'w-full flex items-start gap-2.5 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer',
-                !isEditable ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300 font-medium' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                'w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer',
+                !isEditable ? 'bg-slate-900/[0.07] dark:bg-white/[0.10] text-on-surface font-medium' : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-100/80 dark:hover:bg-white/[0.07]'
               )}
             >
-              <Eye className="h-3.5 w-3.5 mt-0.5 text-outline shrink-0" />
+              <Eye className="h-3.5 w-3.5 mt-0.5 text-slate-500 dark:text-slate-400 shrink-0" />
               <div>
                 <div className="font-medium">Viewing</div>
-                <div className="text-[10px] text-outline">Read or print only</div>
+                <div className="text-[10px] text-slate-400 dark:text-slate-500">Read or print only</div>
               </div>
             </button>
           </div>
@@ -116,7 +116,7 @@ export const ToolbarModes: React.FC<ToolbarModesProps> = ({
         type="button"
         onClick={onToggleHeader}
         title={isHeaderHidden ? 'Show menus' : 'Hide menus (full screen)'}
-        className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+        className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
       >
         {isHeaderHidden ? (
           <ChevronDown className="h-3.5 w-3.5" />

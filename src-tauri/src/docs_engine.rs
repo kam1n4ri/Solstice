@@ -1,3 +1,4 @@
+use crate::docs_save::atomic_write_bytes;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -37,7 +38,7 @@ fn load_working_copy_map(app: &AppHandle) -> HashMap<String, String> {
 fn save_working_copy_map(app: &AppHandle, map: &HashMap<String, String>) {
     let map_path = get_working_copy_map_path(app);
     if let Ok(content) = serde_json::to_string_pretty(map) {
-        let _ = fs::write(map_path, content);
+        let _ = atomic_write_bytes(&map_path, content.as_bytes());
     }
 }
 
@@ -45,7 +46,7 @@ fn normalize_path(p: &Path) -> PathBuf {
     p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
 }
 
-fn is_inside_dir(path: &Path, dir: &Path) -> bool {
+pub fn is_inside_dir(path: &Path, dir: &Path) -> bool {
     normalize_path(path).starts_with(normalize_path(dir))
 }
 
@@ -217,8 +218,24 @@ pub fn save_working_doc(
             let working_str = working_path.to_string_lossy().to_string();
             let unique = get_unique_doc_path(&docs_dir, &base_title, ext, Some(&working_str));
             if working_path.exists() && unique != working_path {
-                if fs::rename(&working_path, &unique).is_ok() {
-                    let norm_old = normalize_path(&working_path).to_string_lossy().to_string();
+                // Capture canonical path BEFORE renaming while the source file still exists on disk.
+                let norm_old = normalize_path(&working_path).to_string_lossy().to_string();
+                let is_case_only_rename = working_path
+                    .to_string_lossy()
+                    .eq_ignore_ascii_case(&unique.to_string_lossy());
+                let renamed = if is_case_only_rename {
+                    let temp = working_path.with_file_name(format!(
+                        ".{}.case_tmp.{}",
+                        base_title,
+                        std::process::id()
+                    ));
+                    fs::rename(&working_path, &temp)
+                        .and_then(|_| fs::rename(&temp, &unique))
+                        .is_ok()
+                } else {
+                    fs::rename(&working_path, &unique).is_ok()
+                };
+                if renamed {
                     let norm_new = normalize_path(&unique).to_string_lossy().to_string();
                     let mut map = load_working_copy_map(app);
                     let mut updated = false;
@@ -248,11 +265,11 @@ pub fn save_working_doc(
         .unwrap_or(false);
 
     if let Some(bytes) = data {
-        fs::write(&target_path, bytes).map_err(|e| format!("Failed to save document: {}", e))?;
+        atomic_write_bytes(&target_path, bytes)?;
     } else if is_docx {
         return Err("Refusing to overwrite binary .docx file with plain text content".to_string());
     } else {
-        fs::write(&target_path, content).map_err(|e| format!("Failed to save document: {}", e))?;
+        atomic_write_bytes(&target_path, content.as_bytes())?;
     }
 
     Ok(target_path)

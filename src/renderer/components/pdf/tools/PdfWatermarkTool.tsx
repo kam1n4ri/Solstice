@@ -195,7 +195,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       <PdfToolHeader
         title="Watermark PDF"
         fileName={
@@ -209,7 +209,7 @@ export const PdfWatermarkTool: React.FC<PdfWatermarkToolProps> = ({
             <button
               type="button"
               onClick={handleSelectFile}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
               <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>

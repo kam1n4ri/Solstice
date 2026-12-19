@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useMemo, useEffect, useState } from 'react';
+import React, { useCallback, useRef, useMemo, useEffect } from 'react';
 import {
   Excalidraw,
   MainMenu,
@@ -16,7 +16,6 @@ import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/ty
 import '@excalidraw/excalidraw/index.css';
 import './whiteboard.css';
 import './whiteboardLibrary.css';
-import './whiteboardDark.css';
 import { getWhiteboardTemplateElements } from './WhiteboardTemplatesData';
 import { useWhiteboardRebrand } from './useWhiteboardRebrand';
 import { parseWhiteboardSnapshot } from './whiteboardSnapshotParser';
@@ -34,9 +33,6 @@ interface WhiteboardCanvasProps {
   ) => void;
 }
 
-const getIsDarkMode = (): boolean =>
-  typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
-
 export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = React.memo(({
   title,
   initialSnapshot,
@@ -46,34 +42,13 @@ export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = React.memo(({
   onChange,
 }) => {
   useWhiteboardRebrand();
-  const [isDark, setIsDark] = useState<boolean>(getIsDarkMode);
-  const initialThemeRef = useRef(isDark ? THEME.DARK : THEME.LIGHT);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  // Keep canvas synced if the user switches Solstice Light/Dark theme live
-  useEffect(() => {
-    const syncTheme = () => setIsDark(getIsDarkMode());
-    syncTheme();
-
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    apiRef.current?.updateScene({
-      appState: { theme: isDark ? THEME.DARK : THEME.LIGHT },
-    });
-  }, [isDark]);
-
   // Memoize initial restored data state for synchronous Excalidraw initialization
   const initialData = useMemo<ExcalidrawInitialDataState | null>(() => {
-    const baseTheme = initialThemeRef.current;
+    const baseTheme = THEME.LIGHT;
 
     if (initialParsedData) {
       return {
@@ -159,12 +134,12 @@ export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = React.memo(({
   );
 
   return (
-    <div className="flex-1 w-full h-full min-h-0 relative overflow-hidden select-none bg-surface-container-low solstice-whiteboard-canvas">
+    <div className="flex-1 w-full h-full min-h-0 relative overflow-hidden select-none bg-[#f6f8fb] dark:bg-[#141518] solstice-whiteboard-canvas">
       <Excalidraw
         excalidrawAPI={handleApi}
         initialData={initialData}
         onChange={handleChange}
-        theme={isDark ? THEME.DARK : THEME.LIGHT}
+        theme={THEME.LIGHT}
         gridModeEnabled={true}
         aiEnabled={false}
         name={title}
@@ -194,7 +169,7 @@ export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = React.memo(({
                 <span className="text-3xl font-bold tracking-tight text-on-surface">
                   Solstice
                 </span>
-                <span className="font-caveat text-4xl font-bold text-amber-600/90 dark:text-amber-400 lowercase leading-none">
+                <span className="font-caveat text-4xl font-bold text-[#b87d2e] dark:text-[#e6b96c] lowercase leading-none">
                   whiteboard
                 </span>
               </div>

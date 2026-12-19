@@ -45,21 +45,27 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        style={{
-          backgroundImage: isDragOver
-            ? 'linear-gradient(155deg, #fae8ee 0%, #f7d6e0 55%, #f0c2d0 100%)'
-            : 'linear-gradient(155deg, #fdf0f3 0%, #fae0e7 48%, #f5ced9 82%, #eebcc9 100%)',
-        }}
         className={cn(
           'group relative w-full rounded-2xl overflow-hidden transition-all duration-200',
-          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)]',
-          isDragOver && 'scale-[0.996]'
+          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_-12px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.12)] dark:border dark:border-white/[0.09]',
+          isDragOver
+            ? 'scale-[0.996] bg-[linear-gradient(155deg,#fae8ee_0%,#f7d6e0_55%,#f0c2d0_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,113,133,0.28),transparent_62%),linear-gradient(165deg,#1b1d24_0%,#121318_100%)]'
+            : 'bg-[linear-gradient(155deg,#fdf0f3_0%,#fae0e7_48%,#f5ced9_82%,#eebcc9_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,113,133,0.20),transparent_62%),radial-gradient(70%_60%_at_92%_105%,rgba(251,113,133,0.10),transparent_62%),linear-gradient(165deg,#181a21_0%,#111217_100%)]'
         )}
       >
+        {/* Top luminous hairline rim in Dark Mode */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden dark:block absolute inset-x-8 top-0 h-px"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent 0%, rgba(253,164,175,0.65) 50%, transparent 100%)',
+          }}
+        />
         {/* Subtle diagonal matte highlight matching Hub's studio cards */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 dark:opacity-15"
           style={{
             background:
               'linear-gradient(20deg, rgba(255,255,255,0.42) 0%, transparent 48%)',
@@ -69,11 +75,11 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
         <div className="relative z-10 flex flex-col md:flex-row items-stretch justify-between gap-6 px-7 py-6 sm:px-8 sm:py-7">
           {/* Left Copy & Borderless Actions */}
           <div className="flex-1 flex flex-col justify-center items-start text-left max-w-md">
-            <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#141416] tracking-[-0.02em] leading-snug">
+            <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#141416] dark:text-[#f5f5f7] tracking-[-0.02em] leading-snug">
               {isDragOver ? 'Release to open PDF' : 'Read & shape PDFs offline'}
             </h2>
 
-            <p className="text-xs text-[#141416]/65 mt-1.5 leading-relaxed">
+            <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/68 mt-1.5 leading-relaxed">
               Drop any PDF here or pick a file from disk. Everything opens as a safe working copy so your originals stay untouched.
             </p>
 
@@ -82,12 +88,12 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
                 type="button"
                 onClick={onOpenFile}
                 disabled={isOpening}
-                className="h-9 px-4 rounded-xl bg-white/92 hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                className="h-9 px-4 rounded-xl bg-white/92 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
               >
                 {isOpening ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-600" />
                 ) : (
-                  <FolderOpen className="w-3.5 h-3.5 text-slate-600" />
+                  <FolderOpen className="w-3.5 h-3.5 text-slate-700" />
                 )}
                 <span>Open PDF</span>
               </button>
@@ -95,9 +101,9 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
               <button
                 type="button"
                 onClick={onCreateBlank}
-                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 text-[#141416] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#141416] dark:text-[#f5f5f7] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
               >
-                <FileText className="w-3.5 h-3.5 text-slate-600" />
+                <FileText className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
                 <span>New Blank Note</span>
               </button>
             </div>
@@ -106,29 +112,29 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
           {/* Right Layered Document Stage */}
           <div className="hidden md:flex items-center justify-center shrink-0 w-52 lg:w-60 relative">
             {isDragOver ? (
-              <div className="w-full h-36 rounded-2xl bg-white/45 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-[#141416]/75 animate-in fade-in duration-150">
+              <div className="w-full h-36 rounded-2xl bg-white/45 dark:bg-white/[0.08] backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-[#141416]/75 dark:text-[#f5f5f7]/85 animate-in fade-in duration-150">
                 <UploadCloud className="w-6 h-6 stroke-[1.75]" />
                 <span className="text-xs font-medium">Drop PDF to open</span>
               </div>
             ) : (
               <div className="relative w-40 h-36 flex items-center justify-center">
                 {/* Back sheet */}
-                <div className="absolute -rotate-6 -translate-x-4 h-28 w-[84px] rounded-xl bg-white/75 shadow-[0_4px_14px_-6px_rgba(15,23,42,0.10)] transition-transform duration-300 group-hover:-rotate-10 group-hover:-translate-x-5" />
+                <div className="absolute -rotate-6 -translate-x-4 h-28 w-[84px] rounded-xl bg-white/75 dark:bg-[#d5d8e0]/80 shadow-[0_4px_14px_-6px_rgba(15,23,42,0.10)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:-rotate-10 group-hover:-translate-x-5" />
 
                 {/* Front primary sheet */}
-                <div className="relative z-10 h-[120px] w-[92px] rounded-xl bg-white shadow-[0_12px_28px_-10px_rgba(15,23,42,0.16)] p-3 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5">
+                <div className="relative z-10 h-[120px] w-[92px] rounded-xl bg-white dark:bg-[#e8eaef] shadow-[0_12px_28px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.75)] p-3 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5">
                   <div className="space-y-2">
-                    <div className="h-1.5 w-8 rounded-full bg-[#e6a4b7]" />
+                    <div className="h-1.5 w-8 rounded-full bg-[#e6a4b7] dark:bg-[#d87290]" />
                     <div className="space-y-1.5">
-                      <div className="h-1.5 w-full rounded-full bg-slate-200/85" />
-                      <div className="h-1.5 w-5/6 rounded-full bg-slate-200/65" />
-                      <div className="h-3 w-full rounded-md bg-[#fae6ec]" />
-                      <div className="h-1.5 w-3/4 rounded-full bg-slate-200/60" />
+                      <div className="h-1.5 w-full rounded-full bg-slate-200/85 dark:bg-slate-400/45" />
+                      <div className="h-1.5 w-5/6 rounded-full bg-slate-200/65 dark:bg-slate-400/35" />
+                      <div className="h-3 w-full rounded-md bg-[#fae6ec] dark:bg-[#f0c7d4]" />
+                      <div className="h-1.5 w-3/4 rounded-full bg-slate-200/60 dark:bg-slate-400/30" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between pt-1">
-                    <div className="h-1.5 w-6 rounded-full bg-slate-200/70" />
-                    <span className="text-[9px] font-mono text-slate-300">01</span>
+                    <div className="h-1.5 w-6 rounded-full bg-slate-200/70 dark:bg-slate-400/35" />
+                    <span className="text-[9px] font-mono text-slate-300 dark:text-slate-500">01</span>
                   </div>
                 </div>
               </div>

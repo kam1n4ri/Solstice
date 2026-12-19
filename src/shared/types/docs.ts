@@ -24,6 +24,7 @@ export interface DocsSaveResult {
   canceled?: boolean;
   filePath?: string;
   title?: string;
+  isExternal?: boolean;
   error?: string;
 }
 
@@ -53,6 +54,7 @@ export interface DocsExportPayload {
 export interface DocsExportResult {
   success: boolean;
   canceled?: boolean;
+  viaPrintDialog?: boolean;
   filePath?: string;
   error?: string;
 }

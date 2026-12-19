@@ -61,7 +61,7 @@ export const PdfImageCard: React.FC<PdfImageCardProps> = ({
       {/* Elevated Image Sheet */}
       <div
         className={cn(
-          'relative h-48 w-full rounded-2xl bg-white dark:bg-[#242730] overflow-hidden flex items-center justify-center p-3 transition-all duration-200 cursor-grab active:cursor-grabbing',
+          'relative h-48 w-full rounded-2xl bg-white dark:bg-[#1c1d21] overflow-hidden flex items-center justify-center p-3 transition-all duration-200 cursor-grab active:cursor-grabbing',
           isDragging
             ? 'ring-2 ring-[#141416] dark:ring-white shadow-[0_14px_30px_-10px_rgba(15,23,42,0.18)] scale-[0.98]'
             : isDropTarget
@@ -84,7 +84,7 @@ export const PdfImageCard: React.FC<PdfImageCardProps> = ({
         )}
 
         {/* Order Index Pill */}
-        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-[11px] font-mono font-semibold text-on-surface">
+        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/95 dark:bg-[#1c1d21]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-[11px] font-mono font-semibold text-on-surface">
           <GripVertical className="w-3 h-3 text-slate-400" />
           <span>{index + 1}</span>
         </div>
@@ -97,7 +97,7 @@ export const PdfImageCard: React.FC<PdfImageCardProps> = ({
             onRemove(index);
           }}
           title="Remove image"
-          className="absolute top-2.5 right-2.5 h-7 w-7 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer"
+          className="absolute top-2.5 right-2.5 h-7 w-7 rounded-lg bg-white/95 dark:bg-[#1c1d21]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -112,7 +112,7 @@ export const PdfImageCard: React.FC<PdfImageCardProps> = ({
               onMove(index, 'left');
             }}
             title="Move earlier"
-            className="h-7 w-7 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-600 dark:text-slate-300 hover:text-on-surface disabled:opacity-25 flex items-center justify-center cursor-pointer"
+            className="h-7 w-7 rounded-lg bg-white/95 dark:bg-[#1c1d21]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-600 dark:text-slate-300 hover:text-on-surface disabled:opacity-25 flex items-center justify-center cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
@@ -124,7 +124,7 @@ export const PdfImageCard: React.FC<PdfImageCardProps> = ({
               onMove(index, 'right');
             }}
             title="Move later"
-            className="h-7 w-7 rounded-lg bg-white/95 dark:bg-[#242730]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-600 dark:text-slate-300 hover:text-on-surface disabled:opacity-25 flex items-center justify-center cursor-pointer"
+            className="h-7 w-7 rounded-lg bg-white/95 dark:bg-[#1c1d21]/95 shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-600 dark:text-slate-300 hover:text-on-surface disabled:opacity-25 flex items-center justify-center cursor-pointer"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>

@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { getCurrentWindow } from '@tauri-apps/api/window';
-import { DeskSheet, buildDeskSheets, WhiteboardTemplateMeta } from './WhiteboardDeskData';
+import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
 import {
+  RecentWhiteboardItem,
   fetchMergedRecentWhiteboards,
-  formatWhiteboardDate,
   removeRecentWhiteboardAsync,
+  saveRecentWhiteboard,
+  toggleStarredWhiteboard,
 } from './WhiteboardRecentStorage';
+import { WhiteboardTemplateItem, WHITEBOARD_TEMPLATES } from './WhiteboardTemplatesCatalog';
+import { WhiteboardHomeTab } from './WhiteboardHomeSidebar';
 import { parseWhiteboardSnapshot } from '../whiteboardSnapshotParser';
 import type { WhiteboardInitialData } from '../WhiteboardConstants';
-import type { WhiteboardHomeTab } from './WhiteboardHomeHeader';
 
 interface UseWhiteboardHomeOptions {
   onOpenBoard: (payload: WhiteboardInitialData) => void;
@@ -16,155 +18,200 @@ interface UseWhiteboardHomeOptions {
   disableFileDrop?: boolean;
 }
 
+const DROP_ALLOWED_EXTS = new Set(['excalidraw', 'tldr', 'solstice', 'json']);
+
 export function useWhiteboardHome({
   onOpenBoard,
   initialErrorMessage,
   disableFileDrop = false,
 }: UseWhiteboardHomeOptions) {
-  const [activeTab, setActiveTab] = useState<WhiteboardHomeTab>('boards');
+  const [activeTab, setActiveTab] = useState<WhiteboardHomeTab>('home');
   const [searchQuery, setSearchQuery] = useState('');
-  const [recentSheets, setRecentSheets] = useState<DeskSheet[]>([]);
-  const [errorToast, setErrorToast] = useState<string | null>(initialErrorMessage || null);
-  const [pendingDeleteSheet, setPendingDeleteSheet] = useState<DeskSheet | null>(null);
+  const [boards, setBoards] = useState<RecentWhiteboardItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPreparing, setIsPreparing] = useState(false);
+  const [preparingId, setPreparingId] = useState<string | null>(null);
+  const [isNativeDragOver, setIsNativeDragOver] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(initialErrorMessage || null);
+  const [deletingBoard, setDeletingBoard] = useState<RecentWhiteboardItem | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (initialErrorMessage) {
-      setErrorToast(initialErrorMessage);
+      setErrorMessage(initialErrorMessage);
     }
   }, [initialErrorMessage]);
 
-  const loadRecents = useCallback(async () => {
-    setIsLoading(true);
+  useEffect(() => {
+    if (!errorMessage) return;
+    const timer = setTimeout(() => setErrorMessage(null), 5000);
+    return () => clearTimeout(timer);
+  }, [errorMessage]);
+
+  const loadBoards = useCallback(async () => {
     try {
       const items = await fetchMergedRecentWhiteboards();
-      setRecentSheets(
-        buildDeskSheets(
-          items.map((item) => ({
-            id: item.id,
-            title: item.title,
-            filePath: item.filePath,
-            relativeTime: formatWhiteboardDate(item.lastModified),
-          }))
-        )
-      );
+      setBoards(items);
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadRecents();
-  }, [loadRecents]);
+    loadBoards();
+    window.addEventListener('focus', loadBoards);
+    return () => window.removeEventListener('focus', loadBoards);
+  }, [loadBoards]);
 
-  const showError = useCallback((msg: string) => {
-    setErrorToast(msg);
-    setTimeout(() => {
-      setErrorToast((prev) => (prev === msg ? null : prev));
-    }, 4500);
-  }, []);
+  const openFromNativePath = useCallback(
+    async (nativePath: string, itemId = 'drop') => {
+      if (isPreparing || !window.solsticeAPI?.whiteboardOpenFile) return;
+      const ext = nativePath.split('.').pop()?.toLowerCase() || '';
+      if (!DROP_ALLOWED_EXTS.has(ext)) {
+        setErrorMessage('Please drop an Excalidraw (.excalidraw), tldraw (.tldr), or JSON board file.');
+        return;
+      }
 
-  const handleOpenExternalPath = useCallback(
-    async (filePath: string) => {
+      setIsPreparing(true);
+      setPreparingId(itemId);
       try {
-        const res = await window.solsticeAPI?.whiteboardOpenFile?.(filePath);
-        if (!res || !res.success || !res.content) {
-          showError(res?.error || 'Could not read whiteboard file.');
+        const res = await window.solsticeAPI.whiteboardOpenFile(nativePath);
+        if (!res || !res.success || res.content === undefined) {
+          setErrorMessage(res?.error || 'Could not read whiteboard file.');
           return;
         }
         const initialData = parseWhiteboardSnapshot(res.content);
         if (!initialData) {
-          showError('Could not read file — invalid whiteboard format.');
+          setErrorMessage('Could not read file — invalid whiteboard format.');
           return;
         }
+        const title = res.title || 'Untitled whiteboard';
+        const resolvedPath = res.filePath || nativePath;
+        saveRecentWhiteboard({
+          id: resolvedPath,
+          title,
+          filePath: resolvedPath,
+          lastModified: Date.now(),
+        });
+        loadBoards();
+
         onOpenBoard({
-          boardId: res.filePath || filePath,
-          filePath: res.filePath || filePath,
-          title: res.title || 'Untitled whiteboard',
+          boardId: resolvedPath,
+          filePath: resolvedPath,
+          title,
           content: res.content,
           initialData,
         });
-      } catch (err: any) {
-        showError(err?.message || 'Failed to load whiteboard.');
+      } catch (err) {
+        setErrorMessage(
+          `Failed to load whiteboard: ${err instanceof Error ? err.message : String(err)}`
+        );
+      } finally {
+        setIsPreparing(false);
+        setPreparingId(null);
       }
     },
-    [onOpenBoard, showError]
+    [isPreparing, loadBoards, onOpenBoard]
   );
 
-  useEffect(() => {
-    if (disableFileDrop) return;
-    let unlisten: (() => void) | undefined;
-    try {
-      getCurrentWindow()
-        .onDragDropEvent((event) => {
-          if (event.payload.type === 'drop' && event.payload.paths?.length > 0) {
-            const path = event.payload.paths[0];
-            if (path) {
-              handleOpenExternalPath(path);
-            }
-          }
-        })
-        .then((fn) => {
-          unlisten = fn;
-        })
-        .catch(() => {});
-    } catch {}
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, [handleOpenExternalPath, disableFileDrop]);
-
-  const handleCreateBlank = useCallback(() => {
-    onOpenBoard({ title: 'Untitled whiteboard' });
-  }, [onOpenBoard]);
+  useTauriFileDrop({
+    enabled: !disableFileDrop && activeTab === 'home',
+    onDragChange: setIsNativeDragOver,
+    onDropPaths: (paths) => {
+      const supported = paths.find((p) => {
+        const ext = p.split('.').pop()?.toLowerCase() || '';
+        return DROP_ALLOWED_EXTS.has(ext);
+      });
+      if (supported) {
+        void openFromNativePath(supported, 'drop');
+      } else if (paths.length > 0) {
+        setErrorMessage('Please drop an Excalidraw (.excalidraw), tldraw (.tldr), or JSON board file.');
+      }
+    },
+  });
 
   const handleSelectTemplate = useCallback(
-    (template: WhiteboardTemplateMeta) => {
+    (template: WhiteboardTemplateItem) => {
+      if (isPreparing) return;
       onOpenBoard({
         title: template.title,
-        templateId: template.id,
+        templateId: template.templateId,
+        boardId: `template-${template.id}-${Date.now()}`,
       });
     },
-    [onOpenBoard]
+    [isPreparing, onOpenBoard]
   );
 
-  const handleBrowseNative = useCallback(async () => {
+  const handleOpenFilePicker = useCallback(async () => {
+    if (isPreparing) return;
     if (window.solsticeAPI?.whiteboardOpenFile) {
-      const res = await window.solsticeAPI.whiteboardOpenFile();
-      if (!res || res.canceled) return;
-      if (!res.success || !res.content) {
-        showError(res?.error || 'Could not read whiteboard file.');
-        return;
+      setIsPreparing(true);
+      setPreparingId('picker');
+      try {
+        const res = await window.solsticeAPI.whiteboardOpenFile();
+        if (!res || res.canceled) return;
+        if (!res.success || res.content === undefined) {
+          setErrorMessage(res?.error || 'Could not read whiteboard file.');
+          return;
+        }
+        const initialData = parseWhiteboardSnapshot(res.content);
+        if (!initialData) {
+          setErrorMessage('Could not read file — invalid whiteboard format.');
+          return;
+        }
+        const title = res.title || 'Untitled whiteboard';
+        if (res.filePath) {
+          saveRecentWhiteboard({
+            id: res.filePath,
+            title,
+            filePath: res.filePath,
+            lastModified: Date.now(),
+          });
+          loadBoards();
+        }
+        onOpenBoard({
+          boardId: res.filePath || undefined,
+          filePath: res.filePath || null,
+          title,
+          content: res.content,
+          initialData,
+        });
+      } catch (err) {
+        setErrorMessage(
+          `Failed to open whiteboard: ${err instanceof Error ? err.message : String(err)}`
+        );
+      } finally {
+        setIsPreparing(false);
+        setPreparingId(null);
       }
-      const initialData = parseWhiteboardSnapshot(res.content);
-      if (!initialData) {
-        showError('Could not read file — invalid whiteboard format.');
-        return;
-      }
-      onOpenBoard({
-        boardId: res.filePath || undefined,
-        filePath: res.filePath || null,
-        title: res.title || 'Untitled whiteboard',
-        content: res.content,
-        initialData,
-      });
     } else {
       fileInputRef.current?.click();
     }
-  }, [onOpenBoard, showError]);
+  }, [isPreparing, loadBoards, onOpenBoard]);
 
-  const handleOpenFromFile = useCallback(
-    async (file?: File) => {
-      if (!file) {
-        fileInputRef.current?.click();
+  const handleDropFiles = useCallback(
+    async (files: FileList) => {
+      if (isPreparing || !files.length) return;
+      const file = files[0];
+      const ext = file.name.split('.').pop()?.toLowerCase() || '';
+      if (!DROP_ALLOWED_EXTS.has(ext)) {
+        setErrorMessage('Please drop an Excalidraw (.excalidraw), tldraw (.tldr), or JSON board file.');
         return;
       }
+
+      const nativePath = (file as File & { path?: string }).path;
+      if (nativePath && window.solsticeAPI?.whiteboardOpenFile) {
+        await openFromNativePath(nativePath, 'drop');
+        return;
+      }
+
+      setIsPreparing(true);
+      setPreparingId('drop');
       try {
         const text = await file.text();
         const initialData = parseWhiteboardSnapshot(text);
         if (!initialData) {
-          showError('Could not read file — invalid whiteboard format.');
+          setErrorMessage('Could not read file — invalid whiteboard format.');
           return;
         }
         const cleanTitle = file.name.replace(/\.(excalidraw|tldr|json|solstice)$/i, '');
@@ -173,57 +220,99 @@ export function useWhiteboardHome({
           content: text,
           initialData,
         });
-      } catch (err: any) {
-        showError(err?.message || 'Failed to read file.');
+      } catch (err) {
+        setErrorMessage(
+          `Failed to read "${file.name}": ${err instanceof Error ? err.message : String(err)}`
+        );
+      } finally {
+        setIsPreparing(false);
+        setPreparingId(null);
       }
     },
-    [onOpenBoard, showError]
+    [isPreparing, onOpenBoard, openFromNativePath]
   );
 
-  const handleOpenSheet = useCallback(
-    async (sheet: DeskSheet) => {
-      if (sheet.filePath) {
-        await handleOpenExternalPath(sheet.filePath);
+  const handleOpenRecent = useCallback(
+    async (board: RecentWhiteboardItem) => {
+      if (isPreparing) return;
+      if (board.filePath && window.solsticeAPI?.whiteboardOpenFile) {
+        await openFromNativePath(board.filePath, board.id);
       } else {
         onOpenBoard({
-          boardId: sheet.id,
-          title: sheet.title,
-          templateId: sheet.templateId,
+          boardId: board.id,
+          title: board.title,
         });
       }
     },
-    [handleOpenExternalPath, onOpenBoard]
+    [isPreparing, onOpenBoard, openFromNativePath]
   );
 
-  const handleConfirmRemoveFromRecents = useCallback(async (sheet: DeskSheet) => {
-    setPendingDeleteSheet(null);
-    await removeRecentWhiteboardAsync(sheet.id, sheet.filePath, false);
-    setRecentSheets((prev) => prev.filter((s) => s.id !== sheet.id));
+  const handleToggleStar = useCallback((id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const updated = toggleStarredWhiteboard(id);
+    setBoards(updated);
   }, []);
 
-  const handleConfirmDeleteFromDisk = useCallback(async (sheet: DeskSheet) => {
-    setPendingDeleteSheet(null);
-    await removeRecentWhiteboardAsync(sheet.id, sheet.filePath, true);
-    setRecentSheets((prev) => prev.filter((s) => s.id !== sheet.id));
+  const handleRevealFolder = useCallback((filePath: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    window.solsticeAPI?.revealInFolder?.(filePath);
   }, []);
+
+  const handlePromptRemove = useCallback((board: RecentWhiteboardItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDeletingBoard(board);
+  }, []);
+
+  const handleConfirmRemoveFromRecents = useCallback(async (board: RecentWhiteboardItem) => {
+    setDeletingBoard(null);
+    await removeRecentWhiteboardAsync(board.id, board.filePath, false);
+    setBoards((prev) => prev.filter((item) => item.id !== board.id));
+  }, []);
+
+  const handleConfirmDeleteFromDisk = useCallback(async (board: RecentWhiteboardItem) => {
+    setDeletingBoard(null);
+    await removeRecentWhiteboardAsync(board.id, board.filePath, true);
+    setBoards((prev) => prev.filter((item) => item.id !== board.id));
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isCtrl = e.ctrlKey || e.metaKey;
+      if (isCtrl && !e.shiftKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        handleSelectTemplate(WHITEBOARD_TEMPLATES[0]);
+      } else if (isCtrl && !e.shiftKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        void handleOpenFilePicker();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleOpenFilePicker, handleSelectTemplate]);
 
   return {
     activeTab,
     setActiveTab,
     searchQuery,
     setSearchQuery,
-    recentSheets,
-    errorToast,
-    setErrorToast,
-    pendingDeleteSheet,
-    setPendingDeleteSheet,
+    boards,
     isLoading,
+    isPreparing,
+    preparingId,
+    isNativeDragOver,
+    errorMessage,
+    setErrorMessage,
+    deletingBoard,
+    setDeletingBoard,
     fileInputRef,
-    handleCreateBlank,
     handleSelectTemplate,
-    handleBrowseNative,
-    handleOpenFromFile,
-    handleOpenSheet,
+    handleOpenFilePicker,
+    handleDropFiles,
+    handleOpenRecent,
+    handleToggleStar,
+    handleRevealFolder,
+    handlePromptRemove,
     handleConfirmRemoveFromRecents,
     handleConfirmDeleteFromDisk,
   };

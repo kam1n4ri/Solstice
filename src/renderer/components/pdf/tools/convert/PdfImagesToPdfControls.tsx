@@ -79,7 +79,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
       : ' · Landscape';
 
   return (
-    <div className="sticky top-4 z-30 w-full max-w-6xl mx-auto px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#242730]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] flex flex-wrap items-center justify-between gap-3 select-none">
+    <div className="sticky top-4 z-30 w-full max-w-6xl mx-auto px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] flex flex-wrap items-center justify-between gap-3 select-none">
       {/* Left: Queue Summary & Quick Sort */}
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="px-2 text-xs font-semibold text-on-surface">
@@ -129,7 +129,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
               'h-8 px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer',
               setupOpen
                 ? 'bg-[#141416] text-white dark:bg-white dark:text-[#141416]'
-                : 'bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-on-surface hover:bg-slate-200/60 dark:hover:bg-[#2b2f3a]'
+                : 'bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-on-surface hover:bg-slate-200/60 dark:hover:bg-[#24262c]'
             )}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -137,12 +137,12 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
           </button>
 
           {setupOpen && (
-            <div className="absolute right-0 top-10 z-40 w-72 p-4 rounded-2xl bg-white dark:bg-[#242730] border border-slate-900/[0.08] dark:border-white/[0.1] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] space-y-4">
+            <div className="absolute right-0 top-10 z-40 w-72 p-4 rounded-2xl bg-white dark:bg-[#1c1d21] border border-slate-900/[0.08] dark:border-white/[0.1] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] space-y-4">
               <div className="space-y-1.5">
                 <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   Page Size
                 </p>
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
                   {[
                     { id: 'a4-contain' as FitMode, label: 'Fit A4' },
                     { id: 'original' as FitMode, label: 'Original Size' },
@@ -154,7 +154,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
                       className={cn(
                         'py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer',
                         fitMode === opt.id
-                          ? 'bg-white dark:bg-[#2b2f3a] text-on-surface shadow-2xs font-semibold'
+                          ? 'bg-white dark:bg-[#24262c] text-on-surface shadow-2xs font-semibold'
                           : 'text-slate-500 hover:text-on-surface'
                       )}
                     >
@@ -169,7 +169,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
                   <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Orientation
                   </p>
-                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
                     {[
                       { id: 'auto' as Orientation, label: 'Auto' },
                       { id: 'portrait' as Orientation, label: 'Portrait' },
@@ -182,7 +182,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
                         className={cn(
                           'py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer',
                           orientation === opt.id
-                            ? 'bg-white dark:bg-[#2b2f3a] text-on-surface shadow-2xs font-semibold'
+                            ? 'bg-white dark:bg-[#24262c] text-on-surface shadow-2xs font-semibold'
                             : 'text-slate-500 hover:text-on-surface'
                         )}
                       >
@@ -197,7 +197,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
                 <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   Margins
                 </p>
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
                   {[
                     { value: 0, label: 'None' },
                     { value: 18, label: 'Normal' },
@@ -210,7 +210,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
                       className={cn(
                         'py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer',
                         margin === opt.value
-                          ? 'bg-white dark:bg-[#2b2f3a] text-on-surface shadow-2xs font-semibold'
+                          ? 'bg-white dark:bg-[#24262c] text-on-surface shadow-2xs font-semibold'
                           : 'text-slate-500 hover:text-on-surface'
                       )}
                     >
@@ -228,7 +228,7 @@ export const PdfImagesToPdfControls: React.FC<PdfImagesToPdfControlsProps> = ({
           value={outputName}
           onChange={(e) => setOutputName(e.target.value)}
           placeholder="Images_Document.pdf"
-          className="h-8 w-40 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a]"
+          className="h-8 w-40 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#24262c]"
         />
 
         <button

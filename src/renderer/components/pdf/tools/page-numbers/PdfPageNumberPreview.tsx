@@ -123,7 +123,7 @@ export const PdfPageNumberPreview: React.FC<PdfPageNumberPreviewProps> = ({
   return (
     <div
       ref={deskRef}
-      className="flex-1 flex flex-col items-center justify-between px-6 py-5 overflow-hidden select-none bg-[#f6f8fb] dark:bg-[#1c1e24]"
+      className="flex-1 flex flex-col items-center justify-between px-6 py-5 overflow-hidden select-none bg-[#f6f8fb] dark:bg-[#141518]"
     >
       {/* Centered Live Paper Sheet */}
       <div className="flex-1 flex items-center justify-center w-full min-h-0">
@@ -171,7 +171,7 @@ export const PdfPageNumberPreview: React.FC<PdfPageNumberPreviewProps> = ({
       {/* Bottom Floating Page Stepper */}
       <div className="pt-3 shrink-0 flex items-center gap-3">
         {totalPages > 1 ? (
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-[#242730]/95 border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] text-xs text-slate-600 dark:text-slate-300">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-[#1c1d21]/95 border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] text-xs text-slate-600 dark:text-slate-300">
             <button
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}

@@ -47,7 +47,7 @@ export const PdfProtectForm: React.FC<PdfProtectFormProps> = ({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Minimum 4 characters"
-            className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
+            className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
           />
           <button
             type="button"
@@ -72,7 +72,7 @@ export const PdfProtectForm: React.FC<PdfProtectFormProps> = ({
             if (e.key === 'Enter' && canSubmit) onProtect();
           }}
           placeholder="Re-enter password"
-          className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
+          className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
         />
       </div>
 
@@ -149,7 +149,7 @@ export const PdfUnlockForm: React.FC<PdfUnlockFormProps> = ({
             if (e.key === 'Enter' && hasFile && !isProcessing) onUnlock();
           }}
           placeholder="Enter PDF password"
-          className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#2b2f3a] transition-colors"
+          className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
         />
         <button
           type="button"

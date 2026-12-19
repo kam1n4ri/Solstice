@@ -222,7 +222,7 @@ export const PdfTextOverlay: React.FC<PdfTextOverlayProps> = ({
                     e.currentTarget.blur();
                   }
                 }}
-                className="w-full min-w-[140px] bg-white/95 dark:bg-[#242730]/95 backdrop-blur-sm px-2 py-1 rounded-xl border border-slate-900/[0.15] dark:border-white/[0.18] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] focus:outline-none resize-none overflow-hidden leading-snug"
+                className="w-full min-w-[140px] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-sm px-2 py-1 rounded-xl border border-slate-900/[0.15] dark:border-white/[0.18] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] focus:outline-none resize-none overflow-hidden leading-snug"
                 style={{ fontSize: `${ann.fontSize * scale}px`, color: ann.color }}
               />
             ) : (
@@ -282,7 +282,7 @@ export const PdfTextOverlay: React.FC<PdfTextOverlayProps> = ({
               }
             }}
             style={{ fontSize: `${textSize * scale}px`, color: textColor }}
-            className="min-w-[160px] max-w-[320px] bg-white/95 dark:bg-[#242730]/95 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-slate-900/[0.15] dark:border-white/[0.18] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.16)] focus:outline-none resize-none overflow-hidden leading-snug placeholder:text-slate-400"
+            className="min-w-[160px] max-w-[320px] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-slate-900/[0.15] dark:border-white/[0.18] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.16)] focus:outline-none resize-none overflow-hidden leading-snug placeholder:text-slate-400"
           />
         </div>
       )}

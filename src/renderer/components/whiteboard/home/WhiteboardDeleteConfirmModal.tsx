@@ -1,22 +1,26 @@
 import React, { useEffect } from 'react';
 import { FolderX, Trash2, X } from 'lucide-react';
-import { DeskSheet } from './WhiteboardDeskData';
+import { HoldButton } from '@/components/ui/hold-button';
+import { RecentWhiteboardItem } from './WhiteboardRecentStorage';
 
 interface WhiteboardDeleteConfirmModalProps {
-  sheet: DeskSheet | null;
+  isOpen: boolean;
+  board: RecentWhiteboardItem | null;
   onClose: () => void;
-  onRemoveFromRecents: (sheet: DeskSheet) => void;
-  onDeleteFromDisk: (sheet: DeskSheet) => void;
+  onRemoveFromRecents: (board: RecentWhiteboardItem) => void;
+  onDeleteFromDisk: (board: RecentWhiteboardItem) => void;
 }
 
+/** Hub-matched delete confirmation dialog with Hold-to-Delete safety for Whiteboard working copies. */
 export const WhiteboardDeleteConfirmModal: React.FC<WhiteboardDeleteConfirmModalProps> = ({
-  sheet,
+  isOpen,
+  board,
   onClose,
   onRemoveFromRecents,
   onDeleteFromDisk,
 }) => {
   useEffect(() => {
-    if (!sheet) return;
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -25,11 +29,11 @@ export const WhiteboardDeleteConfirmModal: React.FC<WhiteboardDeleteConfirmModal
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [sheet, onClose]);
+  }, [isOpen, onClose]);
 
-  if (!sheet) return null;
+  if (!isOpen || !board) return null;
 
-  const hasFilePath = Boolean(sheet.filePath);
+  const hasFilePath = Boolean(board.filePath);
 
   return (
     <div
@@ -40,37 +44,37 @@ export const WhiteboardDeleteConfirmModal: React.FC<WhiteboardDeleteConfirmModal
       onClick={onClose}
     >
       <div
-        className="bg-surface-container-lowest text-on-surface rounded-2xl border border-outline-variant/35 shadow-xl max-w-md w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150"
+        className="bg-white dark:bg-[#1c1d21] border border-slate-900/[0.08] dark:border-white/[0.08] rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] max-w-md w-full p-5 space-y-4 relative animate-in zoom-in-95 duration-150 text-on-surface"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-1.5 rounded-xl text-outline hover:text-on-surface hover:bg-surface-container/70 transition-colors cursor-pointer"
           title="Close dialog"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-rose-50/80 dark:bg-rose-950/40 text-rose-600/90 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/40 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
             <Trash2 className="h-4 w-4" />
           </div>
           <div className="flex-1 pr-5">
             <h3 id="whiteboard-delete-dialog-title" className="text-sm font-semibold text-on-surface">
-              Remove &ldquo;{sheet.title}&rdquo;
+              Remove &ldquo;{board.title}&rdquo;
             </h3>
             <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
-              Deleting removes only your Solstice working copy. Your original external board and exported files stay safe.
+              Deleting removes only your Solstice working copy. Any original external boards and exported files stay safe.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant/15">
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-outline-variant/15 dark:border-white/[0.07]">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer whitespace-nowrap"
+            className="h-9 px-3.5 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-surface-container text-on-surface shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 dark:border-white/[0.09] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
           >
             Cancel
           </button>
@@ -78,22 +82,22 @@ export const WhiteboardDeleteConfirmModal: React.FC<WhiteboardDeleteConfirmModal
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => onRemoveFromRecents(sheet)}
-              className="px-3 py-1.5 rounded-full text-xs font-medium text-on-surface bg-surface-container-low hover:bg-surface-container border border-outline-variant/25 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              onClick={() => onRemoveFromRecents(board)}
+              className="h-9 px-3 rounded-xl text-xs font-medium text-on-surface bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-[#24262c] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <FolderX className="h-3.5 w-3.5 text-outline shrink-0" />
+              <FolderX className="h-3.5 w-3.5 text-slate-400 shrink-0" />
               <span>Remove from Recents</span>
             </button>
 
             {hasFilePath && (
-              <button
-                type="button"
-                onClick={() => onDeleteFromDisk(sheet)}
-                className="px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-rose-700/90 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/50 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
-                <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                <span>Delete File</span>
-              </button>
+              <HoldButton
+                label="Hold to Delete"
+                completedLabel="Deleting..."
+                holdDuration={800}
+                variant="rose"
+                size="md"
+                onComplete={() => onDeleteFromDisk(board)}
+              />
             )}
           </div>
         </div>

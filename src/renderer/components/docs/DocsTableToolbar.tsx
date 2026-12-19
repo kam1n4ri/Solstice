@@ -101,10 +101,10 @@ export const DocsTableToolbar: React.FC<DocsTableToolbarProps> = ({ editor }) =>
           : 'opacity-0 scale-95 pointer-events-none'
       )}
     >
-      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/30 shadow-md text-xs text-on-surface-variant max-w-[calc(100vw-32px)] overflow-x-auto">
-        {/* Table Badge */}
-        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-800/40 text-blue-700/85 dark:text-blue-300 text-[11px] font-medium mr-0.5 shrink-0 select-none">
-          <TableIcon className="h-3 w-3 text-blue-600/80 dark:text-blue-400" />
+      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.48)] text-xs text-on-surface-variant max-w-[calc(100vw-32px)] overflow-x-auto">
+        {/* Table Label */}
+        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.08] text-on-surface text-[11px] font-medium mr-0.5 shrink-0 select-none">
+          <TableIcon className="h-3 w-3 text-slate-500 dark:text-slate-400" />
           <span>Table</span>
         </div>
 

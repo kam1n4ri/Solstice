@@ -21,9 +21,14 @@ export interface DocsInitialDocument {
 interface DocsViewProps {
   initialDocument?: DocsInitialDocument | null;
   onBackToHome?: () => void;
+  onReplaceDocument?: (payload: DocsInitialDocument) => void;
 }
 
-export const DocsView: React.FC<DocsViewProps> = ({ initialDocument, onBackToHome }) => {
+export const DocsView: React.FC<DocsViewProps> = ({
+  initialDocument,
+  onBackToHome,
+  onReplaceDocument,
+}) => {
   const [title, setTitle] = useState(initialDocument?.title || 'Untitled document');
   const [statusText, setStatusText] = useState('All changes saved');
   const [, setIsDirtyState] = useState(false);
@@ -67,8 +72,10 @@ export const DocsView: React.FC<DocsViewProps> = ({ initialDocument, onBackToHom
     setStatusText(msg);
     const isTransientSuccess =
       msg === 'Saved to disk' ||
+      msg === 'Saved copy to disk' ||
       msg === 'New document created' ||
       msg === 'Opened file' ||
+      msg === 'Opened print dialog' ||
       msg === 'Exported successfully';
     if (isTransientSuccess) {
       statusTimerRef.current = setTimeout(() => {
@@ -105,6 +112,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ initialDocument, onBackToHom
     setCurrentFilePath,
     setIsDirty,
     flashStatus,
+    onReplaceDocument,
   });
 
   useEffect(() => {
@@ -174,7 +182,9 @@ export const DocsView: React.FC<DocsViewProps> = ({ initialDocument, onBackToHom
     onToggleFindReplace: () => setShowFindReplace((prev) => !prev),
     onOpenFindReplace: handleOpenFindReplace,
     onToggleWordCount: () => setShowWordCountModal((prev) => !prev),
-    onOpenLinkModal: () => setShowLinkModal(true),
+    onOpenLinkModal: () => {
+      if (editor?.isEditable) setShowLinkModal(true);
+    },
     onZoomIn: handleZoomIn,
     onZoomOut: handleZoomOut,
     onZoomReset: handleZoomReset,
@@ -186,7 +196,7 @@ export const DocsView: React.FC<DocsViewProps> = ({ initialDocument, onBackToHom
   });
 
   return (
-    <div className="DocsView-container flex flex-col h-screen w-screen overflow-hidden bg-surface-container-low/70 dark:bg-surface text-on-surface animate-in fade-in duration-150 ease-out print:h-auto print:w-auto print:overflow-visible print:bg-white print:static">
+    <div className="DocsView-container flex flex-col h-screen w-screen overflow-hidden bg-[#f6f8fb] dark:bg-[#0e0f12] text-on-surface animate-in fade-in duration-150 ease-out print:h-auto print:w-auto print:overflow-visible print:bg-white print:static">
       <input
         ref={fileInputRef}
         type="file"

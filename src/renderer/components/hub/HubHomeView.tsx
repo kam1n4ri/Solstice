@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { BookOpen, FileText, Image, PenTool, Search, X } from 'lucide-react';
+import { BookOpen, FileText, PenTool, Search, Wrench, X } from 'lucide-react';
 import { RecentFileRecord, ToolDefinition, ToolId } from '@shared/types';
 import { SpinRingStats, RingStudioItem } from '@/components/ui/spin-ring-stats';
 import { AppGrid } from './AppGrid';
@@ -39,27 +39,27 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
         detail: 'docs',
         icon: FileText,
         lightTones: ['#edf4fd', '#dfebfb', '#cedff8', '#bfd4f5'],
-        darkTones: ['#273040', '#232b39', '#1f2633', '#1c212c'],
+        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
         light: {
           angle: 168,
           glow: 'linear-gradient(64deg, transparent 30%, rgba(255,255,255,0.28) 48%, transparent 64%)',
         },
-        glow: '#93c5fd',
+        glow: '#60a5fa',
         isOpen: activeTools.includes('docs'),
       },
       {
         id: 'pdf',
         title: 'PDF',
-        note: 'Reader & 11 offline tools',
+        note: 'Reader & 12 offline tools',
         detail: 'pdf',
         icon: BookOpen,
         lightTones: ['#fdf0f3', '#fae0e7', '#f5ced9', '#eebcc9'],
-        darkTones: ['#33262c', '#2d2227', '#271d22', '#22191d'],
+        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
         light: {
           angle: 205,
           glow: 'linear-gradient(20deg, rgba(255,255,255,0.32) 0%, transparent 40%)',
         },
-        glow: '#fda4af',
+        glow: '#fb7185',
         isOpen: activeTools.includes('pdf'),
       },
       {
@@ -69,28 +69,28 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
         detail: 'whiteboard',
         icon: PenTool,
         lightTones: ['#fdf6e8', '#f8ebd0', '#f3deb7', '#ecd09e'],
-        darkTones: ['#302b22', '#2a261e', '#24201a', '#1f1c17'],
+        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
         light: {
           angle: 180,
           glow: 'linear-gradient(180deg, transparent 52%, rgba(255,255,255,0.25) 78%, transparent 100%)',
         },
-        glow: '#fcd34d',
+        glow: '#fbbf24',
         isOpen: activeTools.includes('whiteboard'),
       },
       {
-        id: 'photo',
-        title: 'Photo',
-        note: 'Layers & tone curve',
-        detail: 'photo',
-        icon: Image,
-        lightTones: ['#f5effd', '#eadffb', '#ddd0f8', '#cfbef4'],
-        darkTones: ['#2b2537', '#262131', '#211c2b', '#1c1825'],
+        id: 'toolbox',
+        title: 'Toolbox',
+        note: 'Everyday offline utilities',
+        detail: 'toolbox',
+        icon: Wrench,
+        lightTones: ['#edf8f4', '#dcf2ea', '#c7e8dc', '#b1dccd'],
+        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
         light: {
-          angle: 145,
-          glow: 'linear-gradient(325deg, rgba(255,255,255,0.3) 0%, transparent 44%)',
+          angle: 196,
+          glow: 'linear-gradient(24deg, rgba(255,255,255,0.34) 0%, transparent 44%)',
         },
-        glow: '#c4b5fd',
-        isOpen: activeTools.includes('photo'),
+        glow: '#34d399',
+        isOpen: activeTools.includes('toolbox'),
       },
     ],
     [activeTools]
@@ -112,7 +112,7 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
           </p>
         </div>
 
-        <div className="group/search w-full sm:w-80 lg:w-96 relative flex items-center h-10 rounded-xl bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.04)] focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:ring-white/[0.07] transition-all overflow-hidden">
+        <div className="solstice-glass-elevated group/search w-full sm:w-80 lg:w-96 relative flex items-center h-10 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.05)] focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:ring-white/[0.12] transition-all overflow-hidden">
           <Search className="ml-3.5 text-slate-400 dark:text-slate-500 group-focus-within/search:text-on-surface transition-colors pointer-events-none h-3.5 w-3.5 shrink-0" />
           <input
             ref={searchInputRef}

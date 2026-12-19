@@ -16,7 +16,7 @@ export const PdfToolHeader: React.FC<PdfToolHeaderProps> = ({
   rightAction,
 }) => {
   return (
-    <header className="h-14 px-6 border-b border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#242730] flex items-center justify-between gap-4 shrink-0 select-none">
+    <header className="h-14 px-6 border-b border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#1c1d21] flex items-center justify-between gap-4 shrink-0 select-none">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"

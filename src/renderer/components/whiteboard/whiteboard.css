@@ -1,5 +1,6 @@
 /* =========================================================================
    Solstice Whiteboard — Custom Overrides & External Link Suppression
+   Aligned to Solstice Design System (monochrome chrome, whisper hairlines)
    ========================================================================= */
 
 /* Strip external documentation, blog, issue, and YouTube buttons in Help Dialog */
@@ -27,7 +28,7 @@
   display: none !important;
 }
 
-/* Universal rule: Suppress any external Excalidraw marketing/repo links across all portals */
+/* Universal rule: Suppress external Excalidraw marketing/repo links across all portals */
 a[href*="github.com/excalidraw"],
 a[href*="plus.excalidraw.com"],
 a[href*="youtube.com/@excalidraw"],
@@ -38,21 +39,26 @@ a[href*="discord.gg"] {
   display: none !important;
 }
 
-/* Soft, pale aesthetic adjustments (AGENTS.md discipline) */
+/* Clean elevated monochrome toolbar & islands */
 .excalidraw .App-toolbar {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04) !important;
-  border: 1px solid #e8e4dc !important;
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(8px) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08),
+              0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(12px) !important;
 }
 
 .excalidraw .island {
-  border: 1px solid #e8e4dc !important;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04) !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.07),
+              0 1px 3px rgba(15, 23, 42, 0.04) !important;
 }
 
 /* =========================================================================
-   Solstice Right-Click Context Menu (Tactile Drafting Desk Style)
+   Solstice Right-Click Context Menu (Frosted Monochrome Style)
    ========================================================================= */
 
 .excalidraw .popover {
@@ -62,16 +68,16 @@ a[href*="discord.gg"] {
 
 .excalidraw .context-menu {
   position: relative !important;
-  min-width: 200px !important;
-  max-width: 260px !important;
-  background-color: rgba(255, 255, 255, 0.98) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid #e8e4dc !important;
-  border-radius: 14px !important;
-  box-shadow: 0 10px 25px -5px rgba(44, 38, 30, 0.1),
-              0 8px 10px -6px rgba(44, 38, 30, 0.04) !important;
-  padding: 5px !important;
+  min-width: 204px !important;
+  max-width: 264px !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.18),
+              0 6px 12px -6px rgba(15, 23, 42, 0.06) !important;
+  padding: 6px !important;
   margin: 0 !important;
   list-style: none !important;
   user-select: none !important;
@@ -105,7 +111,7 @@ a[href*="discord.gg"] {
   align-items: center !important;
   padding: 6px 10px 6px 12px !important;
   margin: 1px 0 !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   background-color: transparent !important;
   border: none !important;
   white-space: nowrap !important;
@@ -113,7 +119,7 @@ a[href*="discord.gg"] {
   font-size: 12px !important;
   font-weight: 500 !important;
   line-height: 1.4 !important;
-  color: #334155 !important; /* slate-700 */
+  color: #141416 !important;
   cursor: pointer !important;
   transition: background-color 0.12s ease, color 0.12s ease !important;
   outline: none !important;
@@ -135,7 +141,7 @@ a[href*="discord.gg"] {
   font-family: inherit !important;
   font-size: 10.5px !important;
   font-weight: 500 !important;
-  color: #94a3b8 !important; /* slate-400 */
+  color: #94a3b8 !important;
   opacity: 1 !important;
   letter-spacing: 0.02em !important;
   background: transparent !important;
@@ -144,109 +150,105 @@ a[href*="discord.gg"] {
   transition: color 0.12s ease !important;
 }
 
-/* Hover & Focus: Soft, pale warm desk tone adhering strictly to AGENTS.md */
 .excalidraw .context-menu button.context-menu-item:hover,
 .excalidraw .context-menu button.context-menu-item:focus {
-  background-color: rgba(237, 232, 223, 0.75) !important; /* #ede8df warm desk hover */
-  color: #0f172a !important; /* slate-900 */
+  background-color: rgba(15, 23, 42, 0.055) !important;
+  color: #141416 !important;
 }
 
 .excalidraw .context-menu button.context-menu-item:hover .context-menu-item__shortcut,
 .excalidraw .context-menu button.context-menu-item:focus .context-menu-item__shortcut {
-  color: #64748b !important; /* slate-500 */
+  color: #64748b !important;
 }
 
-/* Active Checkmark */
 .excalidraw .context-menu button.context-menu-item.checkmark {
   padding-left: 24px !important;
 }
 
 .excalidraw .context-menu button.context-menu-item.checkmark::before {
   left: 8px !important;
-  color: #d97706 !important; /* amber-600 */
+  color: #141416 !important;
   font-size: 11px !important;
   font-weight: bold !important;
 }
 
 /* Dangerous Actions (Delete) */
 .excalidraw .context-menu button.context-menu-item.dangerous .context-menu-item__label {
-  color: #e11d48 !important; /* rose-600 */
+  color: #e11d48 !important;
 }
 
 .excalidraw .context-menu button.context-menu-item.dangerous .context-menu-item__shortcut {
-  color: #fb7185 !important; /* rose-400 */
+  color: #fb7185 !important;
 }
 
 .excalidraw .context-menu button.context-menu-item:hover.dangerous,
 .excalidraw .context-menu button.context-menu-item:focus.dangerous {
-  background-color: rgba(255, 241, 242, 0.9) !important; /* rose-50 */
-  color: #be123c !important; /* rose-700 */
+  background-color: rgba(255, 241, 242, 0.9) !important;
+  color: #be123c !important;
 }
 
 .excalidraw .context-menu button.context-menu-item:hover.dangerous .context-menu-item__label,
 .excalidraw .context-menu button.context-menu-item:focus.dangerous .context-menu-item__label {
-  color: #be123c !important; /* rose-700 */
+  color: #be123c !important;
 }
 
 .excalidraw .context-menu button.context-menu-item:hover.dangerous .context-menu-item__shortcut,
 .excalidraw .context-menu button.context-menu-item:focus.dangerous .context-menu-item__shortcut {
-  color: #e11d48 !important; /* rose-600 */
+  color: #e11d48 !important;
 }
 
 /* Context Menu Separator */
 .excalidraw .context-menu hr.context-menu-item-separator {
   height: 1px !important;
-  background-color: #ede8df !important;
+  background-color: rgba(15, 23, 42, 0.06) !important;
   border: none !important;
   margin: 4px 6px !important;
   padding: 0 !important;
 }
 
 /* =========================================================================
-   Extra Tools Dropdown (More Tools on Toolbar)
-   Adheres to AGENTS.md pale, soft, light-valued palette & tactile desk aesthetic
+   Extra Tools & Main Dropdown Menus
    ========================================================================= */
 
 .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-container {
-  background-color: rgba(255, 255, 255, 0.98) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid #e8e4dc !important;
-  border-radius: 12px !important;
-  box-shadow: 0 10px 25px -5px rgba(44, 38, 30, 0.1),
-              0 8px 10px -6px rgba(44, 38, 30, 0.04) !important;
-  padding: 4px !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.18),
+              0 6px 12px -6px rgba(15, 23, 42, 0.06) !important;
+  padding: 6px !important;
 }
 
 .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item {
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   font-size: 12px !important;
   font-weight: 500 !important;
-  color: #334155 !important;
+  color: #141416 !important;
   padding: 6px 10px !important;
   transition: all 0.12s ease !important;
 }
 
 .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item:hover {
-  background-color: rgba(237, 232, 223, 0.75) !important;
-  color: #0f172a !important;
+  background-color: rgba(15, 23, 42, 0.055) !important;
+  color: #141416 !important;
 }
 
 .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item--selected,
 .excalidraw .App-toolbar__extra-tools-dropdown .dropdown-menu-item[aria-selected="true"] {
-  background-color: rgba(254, 243, 199, 0.5) !important;
-  color: #92400e !important;
+  background-color: rgba(15, 23, 42, 0.08) !important;
+  color: #141416 !important;
 }
 
 .excalidraw .App-toolbar__extra-tools-trigger--selected {
-  background-color: rgba(254, 243, 199, 0.9) !important;
-  border-color: rgba(245, 158, 11, 0.5) !important;
-  color: #92400e !important;
+  background-color: rgba(15, 23, 42, 0.08) !important;
+  border-color: transparent !important;
+  color: #141416 !important;
 }
 
-/* Keep centered Welcome Screen aligned without Excalidraw's extra top offset */
+/* Keep centered Welcome Screen aligned cleanly */
 .excalidraw .welcome-screen-center {
   margin-top: 0 !important;
   gap: 0.75rem !important;
 }
-

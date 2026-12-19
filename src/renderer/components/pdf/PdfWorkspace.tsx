@@ -110,6 +110,14 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   const { doc, numPages, outline, defaultPageDimensions, isLoading, error, passwordPrompt, submitPassword, getPage } =
     usePdfDocument(cleanBaseData);
 
+  // Jump automatically to a cited page (e.g. opened from Solstice AI) once pages are ready
+  useEffect(() => {
+    if (!document.initialPage || numPages <= 0) return;
+    const clamped = Math.max(1, Math.min(numPages, document.initialPage));
+    const timer = window.setTimeout(() => handleJumpToPage(clamped), 120);
+    return () => window.clearTimeout(timer);
+  }, [document.initialPage, document.pageJumpSeq, numPages, handleJumpToPage]);
+
   const forms = usePdfFormFields({
     pdfBytes: cleanBaseData || document.data,
     filePath,
@@ -234,7 +242,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   }
 
   return (
-    <div className="h-screen w-screen bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans overflow-hidden">
+    <div className="h-screen w-screen bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans overflow-hidden">
       <PdfHeader
         title={title} onTitleChange={setTitle} onTitleCommit={commitTitleRename}
         statusText={statusText} filePath={filePath}

@@ -6,3 +6,6 @@ members = [
 
 [workspace.lints.cargo]
 unused_workspace_dependencies = "allow"
+
+[profile.dev.package.image]
+opt-level = 3

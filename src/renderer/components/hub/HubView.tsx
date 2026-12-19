@@ -7,6 +7,7 @@ import { HubSidebar, HubViewId } from './HubSidebar';
 import { HubSettingsView } from './settings/HubSettingsView';
 import { HubFontView } from './fonts/HubFontView';
 import { HubFilesView } from './files/HubFilesView';
+import { HubRecipesView } from './recipes/HubRecipesView';
 import { HubUpdatesView } from './updates/HubUpdatesView';
 import { AbstractCubeIsometricLoader } from '@/components/ui/abstract-cube-isometric-loader';
 import { fetchGitHubReleases, checkHasUnseenUpdate } from '@/lib/hub/updatesService';
@@ -195,7 +196,7 @@ export const HubView: React.FC = () => {
       {/* Inset Rounded Workspace Canvas */}
       <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
         <div
-          className="flex-1 flex flex-col min-w-0 rounded-2xl border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_14px_48px_rgba(0,0,0,0.36),inset_0_1px_0_rgba(255,255,255,0.03)] overflow-hidden bg-[#f6f8fb] dark:bg-[#1c1e24]"
+          className="solstice-inset-canvas flex-1 flex flex-col min-w-0 rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden bg-[#f6f8fb] dark:bg-[#141518]"
         >
           <HubHeader
             searchQuery={searchQuery}
@@ -206,7 +207,7 @@ export const HubView: React.FC = () => {
 
           <div className="relative flex-1 min-h-0 flex flex-col">
             <div
-              className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#f6f8fb] dark:bg-[#1c1e24] ${
+              className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#f6f8fb] dark:bg-[#141518] ${
                 viewLoading
                   ? 'opacity-100 transition-none'
                   : 'opacity-0 transition-opacity duration-200 ease-out'
@@ -225,15 +226,17 @@ export const HubView: React.FC = () => {
             <main
               ref={mainScrollRef}
               className={
-                activeView === 'fonts'
-                  ? 'flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] flex flex-col'
-                  : 'flex-1 overflow-y-auto [scrollbar-gutter:stable] flex flex-col'
+                activeView === 'recipes'
+                  ? 'flex-1 min-h-0 overflow-hidden flex flex-col'
+                  : activeView === 'fonts'
+                    ? 'flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable] flex flex-col'
+                    : 'flex-1 overflow-y-auto [scrollbar-gutter:stable] flex flex-col'
               }
             >
               <div
                 key={activeView}
                 className={
-                  activeView === 'fonts'
+                  activeView === 'fonts' || activeView === 'recipes'
                     ? 'flex-1 min-h-0 flex flex-col'
                     : 'flex-1 flex flex-col'
                 }
@@ -242,6 +245,8 @@ export const HubView: React.FC = () => {
                 <HubSettingsView onOpenUpdates={() => handleSelectView('updates')} />
               ) : activeView === 'updates' ? (
                 <HubUpdatesView onUpdateSeen={handleUpdateSeen} />
+              ) : activeView === 'recipes' ? (
+                <HubRecipesView onLaunchTool={handleLaunchTool} />
               ) : activeView === 'fonts' ? (
                 <HubFontView />
               ) : activeView === 'files' ? (

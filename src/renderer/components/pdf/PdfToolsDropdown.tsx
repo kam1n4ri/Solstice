@@ -172,7 +172,7 @@ export const PdfToolsDropdown: React.FC<PdfToolsDropdownProps> = ({
           'h-8 px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer active:scale-[0.97]',
           isOpen
             ? 'bg-slate-900/[0.09] text-on-surface dark:bg-white/[0.14] dark:text-white'
-            : 'bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-900/[0.06] dark:hover:bg-[#2b2f3a] text-on-surface'
+            : 'bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-900/[0.06] dark:hover:bg-[#24262c] text-on-surface'
         )}
         title="Open PDF tools"
       >
@@ -188,7 +188,7 @@ export const PdfToolsDropdown: React.FC<PdfToolsDropdownProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-            className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#242730] rounded-2xl shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18)] border border-slate-900/[0.07] dark:border-white/[0.08] p-1.5 z-50"
+            className="absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#1c1d21] rounded-2xl shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18)] border border-slate-900/[0.07] dark:border-white/[0.08] p-1.5 z-50"
           >
             {toolItems.map((item, idx) => {
               const Icon = item.icon;

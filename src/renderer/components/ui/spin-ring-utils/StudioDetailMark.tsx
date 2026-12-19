@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 
-export type RingDetailKind = 'docs' | 'pdf' | 'whiteboard' | 'photo';
+export type RingDetailKind = 'docs' | 'pdf' | 'whiteboard' | 'toolbox';
 
 /**
  * Animated vector studio artwork drawn when a studio card reaches the front.
@@ -11,11 +11,13 @@ export function StudioDetailMark({
   play,
   isOpen = false,
   isDark,
+  accent = '#93c5fd',
 }: {
   kind: RingDetailKind;
   play: boolean;
   isOpen?: boolean;
   isDark: boolean;
+  accent?: string;
 }) {
   const reduce = !!useReducedMotion();
   const on = play || reduce;
@@ -25,12 +27,15 @@ export function StudioDetailMark({
   const t = (delay: number, duration = 0.5) =>
     reduce ? { duration: 0 } : { duration, ease, delay: on ? delay : 0 };
 
-  const faint = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
-  const ink = isDark ? 'rgba(241,245,249,0.88)' : 'rgba(20,25,35,0.75)';
+  const faint = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.10)';
+  const ink = isDark ? `color-mix(in srgb, ${accent} 32%, #f8fafc)` : 'rgba(20,25,35,0.75)';
   const common = {
     className: 'h-20 w-[76%] overflow-visible',
     viewBox: '0 0 160 64',
     'aria-hidden': true,
+    style: isDark
+      ? { filter: `drop-shadow(0 0 10px color-mix(in srgb, ${accent} 32%, transparent))` }
+      : undefined,
   } as const;
 
   if (kind === 'docs') {
@@ -152,38 +157,40 @@ export function StudioDetailMark({
     );
   }
 
-  // Photo tone curve
+  // Toolbox grid mark
+  const tiles: [number, number, number, number][] = [
+    [26, 10, 48, 20],
+    [84, 10, 50, 20],
+    [26, 36, 30, 18],
+    [64, 36, 70, 18],
+  ];
   return (
     <svg {...common}>
-      <path d="M12 52 C52 50, 74 14, 148 12" fill="none" stroke={faint} strokeWidth={2.5} />
-      <motion.path
-        d="M12 52 C52 50, 74 14, 148 12"
-        fill="none"
-        stroke={ink}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        initial={false}
-        animate={{ pathLength: on || live ? 1 : 0, opacity: on || live ? 1 : 0 }}
-        transition={t(0.26, 0.95)}
-      />
-      <motion.circle
-        cx={104}
-        cy={23}
-        r={3.5}
-        fill={ink}
-        initial={false}
-        animate={
-          live
-            ? { cy: [23, 19, 23], scale: [1, 1.3, 1], opacity: [0.7, 1, 0.7] }
-            : { scale: on ? 1 : 0 }
-        }
-        style={{ transformOrigin: '104px 23px' }}
-        transition={
-          live
-            ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
-            : t(0.95, 0.3)
-        }
-      />
+      {tiles.map(([x, y, w, h], i) => (
+        <g key={i}>
+          <rect x={x} y={y} width={w} height={h} rx={5} fill={faint} />
+          <motion.rect
+            x={x + 6}
+            y={y + h / 2 - 2.5}
+            width={Math.max(12, w - 18)}
+            height={5}
+            rx={2.5}
+            fill={ink}
+            initial={false}
+            animate={
+              live
+                ? { scaleX: [0.65, 1, 0.65], opacity: [0.4, 0.85, 0.4] }
+                : { scaleX: on ? 1 : 0, opacity: on ? 0.75 : 0 }
+            }
+            style={{ transformOrigin: `${x + 6}px ${y + h / 2}px` }}
+            transition={
+              live
+                ? { duration: 2.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.2 }
+                : t(0.18 + i * 0.08, 0.42)
+            }
+          />
+        </g>
+      ))}
     </svg>
   );
 }

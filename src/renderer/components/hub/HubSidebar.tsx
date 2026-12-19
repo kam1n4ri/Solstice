@@ -5,10 +5,11 @@ import {
   RefreshCw,
   Layers,
   Settings,
+  Workflow,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type HubViewId = 'apps' | 'files' | 'fonts' | 'updates' | 'settings';
+export type HubViewId = 'apps' | 'files' | 'recipes' | 'fonts' | 'updates' | 'settings';
 
 interface HubSidebarProps {
   activeView: HubViewId;
@@ -23,6 +24,7 @@ const PRIMARY_ITEMS: Array<{
 }> = [
   { id: 'apps', label: 'Home', icon: Home },
   { id: 'files', label: 'Files & Workspaces', icon: FolderOpen },
+  { id: 'recipes', label: 'Recipes', icon: Workflow },
   { id: 'fonts', label: 'Library', icon: Layers },
 ];
 
@@ -49,9 +51,9 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
   }, [activeView]);
 
   const utilityActiveCls =
-    'bg-surface-container-lowest dark:bg-[#242730] text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] active:scale-[0.98]';
+    'solstice-sidebar-pill bg-surface-container-lowest dark:bg-[#1c1d21] text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 dark:border-white/[0.09] active:scale-[0.98]';
   const utilityInactiveCls =
-    'text-on-surface-variant hover:bg-surface-container/60 dark:hover:bg-white/[0.04] hover:text-on-surface border border-transparent active:scale-[0.98]';
+    'text-on-surface-variant hover:bg-surface-container/60 dark:hover:bg-white/[0.05] hover:text-on-surface border border-transparent active:scale-[0.98]';
 
   return (
     <aside className="w-60 shrink-0 h-screen flex flex-col justify-between px-3 py-4 select-none">
@@ -68,7 +70,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
             <span
               aria-hidden="true"
               style={{ top: indicator.top, height: indicator.height }}
-              className="pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              className="solstice-sidebar-pill pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
             />
           )}
 

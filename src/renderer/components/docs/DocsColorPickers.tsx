@@ -92,7 +92,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
             setShowHighlightPicker(false);
           }}
           title="Text Color"
-          className="flex items-center gap-0.5 p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+          className="flex items-center gap-0.5 p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
         >
           <div className="flex flex-col items-center">
             <Palette className="h-3.5 w-3.5" />
@@ -105,7 +105,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
         </button>
 
         {showColorPicker && (
-          <div className="absolute top-full left-0 mt-1.5 p-2 bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-lg z-50 flex items-center gap-1.5 animate-in fade-in duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-2 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)] z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center gap-1">
               {TEXT_COLORS.map((c) => {
                 const isSelected =
@@ -125,8 +125,8 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
                     className={cn(
                       'h-5 w-5 rounded-full border transition-transform hover:scale-110 flex items-center justify-center shadow-2xs',
                       isSelected
-                        ? 'ring-2 ring-blue-500/80 ring-offset-1 border-transparent'
-                        : 'border-slate-300 hover:border-slate-500'
+                        ? 'ring-2 ring-slate-900/70 dark:ring-white/80 ring-offset-1 border-transparent'
+                        : 'border-slate-300 dark:border-white/20 hover:border-slate-500'
                     )}
                     style={{ backgroundColor: c.value === 'inherit' ? '#0f172a' : c.value }}
                   >
@@ -143,7 +143,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
             {/* Custom Color Input */}
             <label
               title="Custom color"
-              className="h-5 w-5 rounded-full border border-dashed border-slate-400 hover:border-blue-500 flex items-center justify-center cursor-pointer hover:bg-slate-100 transition-colors shadow-2xs relative shrink-0"
+              className="h-5 w-5 rounded-full border border-dashed border-slate-400 hover:border-slate-600 dark:hover:border-slate-200 flex items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-white/10 transition-colors shadow-2xs relative shrink-0"
             >
               <Plus className="h-3 w-3 text-slate-600" />
               <input
@@ -170,10 +170,10 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
           }}
           title="Highlight Color"
           className={cn(
-            'flex items-center gap-0.5 p-1.5 rounded-full transition-colors cursor-pointer',
+            'flex items-center gap-0.5 p-1.5 rounded-lg transition-colors cursor-pointer',
             editor.isActive('highlight')
-              ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300'
-              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              ? 'bg-slate-900/[0.09] dark:bg-white/[0.13] text-on-surface'
+              : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07]'
           )}
         >
           <div className="flex flex-col items-center">
@@ -190,7 +190,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
         </button>
 
         {showHighlightPicker && (
-          <div className="absolute top-full left-0 mt-1.5 p-2 bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-lg z-50 flex items-center gap-1.5 animate-in fade-in duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-2 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)] z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center gap-1">
               {HIGHLIGHT_COLORS.map((h) => {
                 const isSelected =
@@ -210,8 +210,8 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
                     className={cn(
                       'h-5 w-5 rounded-full border transition-transform hover:scale-110 flex items-center justify-center text-[10px] text-slate-500 shadow-2xs',
                       isSelected
-                        ? 'ring-2 ring-blue-500/80 ring-offset-1 border-transparent'
-                        : 'border-slate-300 hover:border-slate-500'
+                        ? 'ring-2 ring-slate-900/70 dark:ring-white/80 ring-offset-1 border-transparent'
+                        : 'border-slate-300 dark:border-white/20 hover:border-slate-500'
                     )}
                     style={{ backgroundColor: h.value || '#f1f5f9' }}
                   >
@@ -226,7 +226,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
             {/* Custom Highlight Color Input */}
             <label
               title="Custom highlight color"
-              className="h-5 w-5 rounded-full border border-dashed border-slate-400 hover:border-blue-500 flex items-center justify-center cursor-pointer hover:bg-slate-100 transition-colors shadow-2xs relative shrink-0"
+              className="h-5 w-5 rounded-full border border-dashed border-slate-400 hover:border-slate-600 dark:hover:border-slate-200 flex items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-white/10 transition-colors shadow-2xs relative shrink-0"
             >
               <Plus className="h-3 w-3 text-slate-600" />
               <input

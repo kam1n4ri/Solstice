@@ -117,7 +117,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
       <div
         className={cn(
           'relative w-full aspect-[3/4] rounded-xl transition-all duration-200 flex items-center justify-center overflow-hidden cursor-pointer active:scale-[0.988]',
-          'bg-white dark:bg-[#242730]',
+          'bg-white dark:bg-[#1c1d21]',
           isSelected
             ? 'ring-2 ring-[#141416] dark:ring-white shadow-[0_12px_28px_-10px_rgba(15,23,42,0.20)]'
             : isDropTarget
@@ -131,7 +131,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
             'absolute top-2.5 left-2.5 z-20 w-5 h-5 rounded-full flex items-center justify-center transition-all shadow-xs',
             isSelected
               ? 'bg-[#141416] dark:bg-white text-white dark:text-[#141416] opacity-100 scale-100'
-              : 'bg-white/95 dark:bg-[#2b2f3a]/95 border border-slate-900/[0.14] dark:border-white/[0.2] text-transparent opacity-0 group-hover:opacity-100'
+              : 'bg-white/95 dark:bg-[#24262c]/95 border border-slate-900/[0.14] dark:border-white/[0.2] text-transparent opacity-0 group-hover:opacity-100'
           )}
         >
           <Check className="w-3 h-3 stroke-[2.4]" />
@@ -173,7 +173,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
 
         {/* Floating Monochrome Action Dock */}
         <div
-          className="absolute inset-x-2.5 bottom-2.5 p-1 rounded-xl bg-white/95 dark:bg-[#242730]/95 backdrop-blur-md border border-slate-900/[0.08] dark:border-white/[0.09] shadow-[0_8px_20px_-4px_rgba(15,23,42,0.16)] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-around z-20"
+          className="absolute inset-x-2.5 bottom-2.5 p-1 rounded-xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-md border border-slate-900/[0.08] dark:border-white/[0.09] shadow-[0_8px_20px_-4px_rgba(15,23,42,0.16)] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-around z-20"
           onClick={(e) => e.stopPropagation()}
         >
           <button

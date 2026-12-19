@@ -75,13 +75,13 @@ export const DocsContainer: React.FC = () => {
 
   if (isColdLoading) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen w-screen bg-surface text-on-surface select-none">
+      <div className="flex flex-col items-center justify-center h-screen w-screen bg-[#f6f8fb] dark:bg-[#141518] text-on-surface select-none">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-blue-50/80 text-blue-700/90 flex items-center justify-center border border-blue-200/60 shadow-xs">
+          <div className="h-10 w-10 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] text-slate-600 dark:text-slate-300 flex items-center justify-center border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
             <FileText className="h-5 w-5 animate-pulse" />
           </div>
           <div className="flex items-center gap-2 text-xs text-on-surface-variant font-medium">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600/80" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-500 dark:text-slate-400" />
             <span>Opening document...</span>
           </div>
         </div>
@@ -110,6 +110,12 @@ export const DocsContainer: React.FC = () => {
       key={docKey}
       initialDocument={activeDoc}
       onBackToHome={() => setActiveDoc(null)}
+      onReplaceDocument={(payload) =>
+        setActiveDoc({
+          ...payload,
+          documentId: payload.documentId || `${payload.filePath || payload.title}-${Date.now()}`,
+        })
+      }
     />
   );
 };

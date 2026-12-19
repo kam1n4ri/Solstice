@@ -42,7 +42,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
   } = usePdfSecurityState(currentDocument);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       <PdfToolHeader
         title="Protect & Unlock"
         fileName={fileData && !result ? fileName : undefined}
@@ -52,7 +52,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
             <button
               type="button"
               onClick={handleSelectFile}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
               <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
@@ -80,8 +80,8 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
           onPickRecent={handlePickRecent}
         />
       ) : (
-        <div className="flex-1 flex flex-col items-center bg-[#f6f8fb] dark:bg-[#1c1e24] px-6 sm:px-10 pt-8 pb-12 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
+        <div className="flex-1 flex flex-col items-center bg-[#f6f8fb] dark:bg-[#141518] px-6 sm:px-10 pt-8 pb-12 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
             {/* Document Strip with Page 1 Preview */}
             <div className="flex items-center gap-4 p-5 border-b border-slate-900/[0.05] dark:border-white/[0.06] bg-[#fcf7f9]/55 dark:bg-[#2a2126]/60">
               <div className="w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-900/[0.06]">
@@ -106,7 +106,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
 
             <div className="p-6 space-y-5">
               {/* Monochrome Protect / Unlock Switcher */}
-              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
                 {[
                   { id: 'protect' as const, label: 'Protect', icon: Lock },
                   { id: 'unlock' as const, label: 'Unlock', icon: Unlock },
@@ -124,7 +124,7 @@ export const PdfSecurityTool: React.FC<PdfSecurityToolProps> = ({
                       className={cn(
                         'py-1.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer',
                         active
-                          ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                          ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
                           : 'text-slate-500 hover:text-on-surface font-medium'
                       )}
                     >

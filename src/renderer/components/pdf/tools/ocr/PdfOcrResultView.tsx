@@ -127,8 +127,8 @@ export const PdfOcrResultView: React.FC<PdfOcrResultViewProps> = ({
   ].filter(Boolean);
 
   return (
-    <div className="flex-1 flex flex-col items-center bg-[#f6f8fb] dark:bg-[#1c1e24] p-6 sm:p-10 animate-in fade-in duration-200 overflow-y-auto">
-      <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
+    <div className="flex-1 flex flex-col items-center bg-[#f6f8fb] dark:bg-[#141518] p-6 sm:p-10 animate-in fade-in duration-200 overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
         <div className="h-40 w-full overflow-hidden border-b border-slate-900/[0.05] dark:border-white/[0.06]">
           <PdfPageThumb
             filePath={result.filePath}
@@ -158,7 +158,7 @@ export const PdfOcrResultView: React.FC<PdfOcrResultViewProps> = ({
           )}
 
           {downloadedPath && (
-            <div className="mt-4 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] text-xs text-slate-600 dark:text-slate-300">
+            <div className="mt-4 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] text-xs text-slate-600 dark:text-slate-300">
               <span className="truncate text-[11px]">Exported to {downloadedPath}</span>
               <button
                 type="button"
@@ -187,7 +187,7 @@ export const PdfOcrResultView: React.FC<PdfOcrResultViewProps> = ({
                 type="button"
                 onClick={handleExportCopy}
                 disabled={isExporting}
-                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isExporting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -200,7 +200,7 @@ export const PdfOcrResultView: React.FC<PdfOcrResultViewProps> = ({
               <button
                 type="button"
                 onClick={handleReveal}
-                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
                 <span>Show in Folder</span>
@@ -216,7 +216,7 @@ export const PdfOcrResultView: React.FC<PdfOcrResultViewProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyText}
-                    className="h-7 px-2.5 rounded-lg bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-200/70 dark:hover:bg-[#2b2f3a] text-[11px] font-medium text-on-surface inline-flex items-center gap-1 cursor-pointer"
+                    className="h-7 px-2.5 rounded-lg bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-[#24262c] text-[11px] font-medium text-on-surface inline-flex items-center gap-1 cursor-pointer"
                   >
                     {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-slate-500" />}
                     <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -225,14 +225,14 @@ export const PdfOcrResultView: React.FC<PdfOcrResultViewProps> = ({
                     type="button"
                     onClick={handleOpenInDocs}
                     disabled={isOpeningDocs}
-                    className="h-7 px-2.5 rounded-lg bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-200/70 dark:hover:bg-[#2b2f3a] text-[11px] font-medium text-on-surface inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    className="h-7 px-2.5 rounded-lg bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-[#24262c] text-[11px] font-medium text-on-surface inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     {isOpeningDocs ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3 text-slate-500" />}
                     <span>Open in Docs</span>
                   </button>
                 </div>
               </div>
-              <pre className="max-h-36 overflow-y-auto p-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] text-[11px] text-slate-600 dark:text-slate-300 font-sans whitespace-pre-wrap leading-relaxed">
+              <pre className="max-h-36 overflow-y-auto p-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] text-[11px] text-slate-600 dark:text-slate-300 font-sans whitespace-pre-wrap leading-relaxed">
                 {result.extractedText}
               </pre>
             </div>

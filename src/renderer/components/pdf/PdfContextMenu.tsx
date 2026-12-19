@@ -34,7 +34,7 @@ export const PdfContextMenu: React.FC<PdfContextMenuProps> = ({ position, onClos
     <div
       style={{ left: `${left}px`, top: `${top}px` }}
       onMouseDown={(e) => e.stopPropagation()}
-      className="fixed z-50 min-w-[144px] bg-white/95 dark:bg-[#242730]/95 backdrop-blur-xl rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] p-1.5 text-xs font-sans animate-in fade-in zoom-in-95 duration-100 select-none"
+      className="fixed z-50 min-w-[144px] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] p-1.5 text-xs font-sans animate-in fade-in zoom-in-95 duration-100 select-none"
     >
       <button
         type="button"

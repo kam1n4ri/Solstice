@@ -45,10 +45,10 @@ export const PdfWatermarkRotationSection: React.FC<PdfWatermarkRotationSectionPr
         step={1}
         value={rotation}
         onChange={handleSliderChange}
-        className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1e24] rounded-lg"
+        className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-lg"
       />
 
-      <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+      <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
         {[
           { label: '-45°', value: -45 },
           { label: '0°', value: 0 },
@@ -64,7 +64,7 @@ export const PdfWatermarkRotationSection: React.FC<PdfWatermarkRotationSectionPr
               className={cn(
                 'py-1 text-[11px] font-medium rounded-lg transition-all cursor-pointer text-center',
                 isSelected
-                  ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                  ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
                   : 'text-slate-500 hover:text-on-surface'
               )}
             >

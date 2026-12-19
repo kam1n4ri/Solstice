@@ -48,7 +48,7 @@ fn zlib_compress(raw: &[u8]) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("Failed to finalize compressed stream: {}", e))
 }
 
-fn load_image_for_pdf(path: &Path) -> Result<PreparedImage, String> {
+pub fn load_image_for_pdf(path: &Path) -> Result<PreparedImage, String> {
     let raw = fs::read(path).map_err(|e| format!("Failed to read {}: {}", path.display(), e))?;
     let reader = ImageReader::new(std::io::Cursor::new(&raw))
         .with_guessed_format()

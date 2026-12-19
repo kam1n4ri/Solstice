@@ -46,7 +46,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
   } = usePdfRedactState(currentDocument);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       <PdfToolHeader
         title="Redact PDF"
         fileName={fileData && !result ? fileName : undefined}
@@ -57,7 +57,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
               type="button"
               onClick={handleSelectFile}
               disabled={isProcessing}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45 active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-45 active:scale-[0.98]"
             >
               <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
@@ -88,13 +88,13 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
         <div className="flex-1 flex flex-col overflow-hidden relative">
           {/* Floating monochrome action dock */}
           <div className="px-6 pt-4 pb-2 flex justify-center shrink-0">
-            <div className="w-full max-w-4xl rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.08] shadow-[0_6px_24px_-8px_rgba(15,23,42,0.10)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="w-full max-w-4xl rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.08] shadow-[0_6px_24px_-8px_rgba(15,23,42,0.10)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-xs">
                 <span className="font-medium text-on-surface tabular-nums">
                   {marks.length} {marks.length === 1 ? 'area' : 'areas'} marked
                 </span>
 
-                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#f6f8fb] dark:bg-[#1c1e24]">
+                <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#f6f8fb] dark:bg-[#141518]">
                   {[
                     { hex: '#141416' as const, label: 'Blackout' },
                     { hex: '#ffffff' as const, label: 'Whiteout' },
@@ -106,7 +106,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                       className={cn(
                         'px-2.5 py-1 rounded-md text-[11px] transition-all cursor-pointer',
                         colorHex === opt.hex
-                          ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                          ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
                           : 'text-slate-500 hover:text-on-surface'
                       )}
                     >
@@ -133,7 +133,7 @@ export const PdfRedactTool: React.FC<PdfRedactToolProps> = ({
                   value={outputName}
                   onChange={(e) => setOutputName(e.target.value)}
                   placeholder="Document-redacted.pdf"
-                  className="w-44 sm:w-52 h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs text-on-surface focus:outline-none"
+                  className="w-44 sm:w-52 h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs text-on-surface focus:outline-none"
                 />
 
                 <button

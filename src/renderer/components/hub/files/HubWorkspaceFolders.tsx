@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import GlassFolder, { ArtRecipe, FolderFile } from '@/components/ui/glass-folder-cards';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { ToolFilterId } from './HubFilesToolbar';
@@ -18,7 +18,6 @@ interface WorkspaceDef {
   openCta: string;
   seed: number;
   lightArt: ArtRecipe;
-  darkArt: ArtRecipe;
 }
 
 const WORKSPACES: WorkspaceDef[] = [
@@ -36,15 +35,6 @@ const WORKSPACES: WorkspaceDef[] = [
       gloss: 0.22,
       veins: 0,
     },
-    darkArt: {
-      style: 'streak',
-      colors: ['#232a38', '#2d3b54', '#384b6b', '#202632'],
-      scale: 0.7,
-      warp: 1.5,
-      angle: -0.45,
-      gloss: 0.14,
-      veins: 0,
-    },
   },
   {
     id: 'pdf',
@@ -60,15 +50,6 @@ const WORKSPACES: WorkspaceDef[] = [
       gloss: 0.22,
       veins: 0,
     },
-    darkArt: {
-      style: 'streak',
-      colors: ['#2d2328', '#462f39', '#563946', '#251e22'],
-      scale: 0.7,
-      warp: 1.4,
-      angle: 0.35,
-      gloss: 0.14,
-      veins: 0,
-    },
   },
   {
     id: 'whiteboard',
@@ -82,39 +63,6 @@ const WORKSPACES: WorkspaceDef[] = [
       warp: 1.4,
       angle: -0.3,
       gloss: 0.2,
-      veins: 0,
-    },
-    darkArt: {
-      style: 'streak',
-      colors: ['#2a261f', '#423929', '#524632', '#24211b'],
-      scale: 0.7,
-      warp: 1.4,
-      angle: -0.3,
-      gloss: 0.14,
-      veins: 0,
-    },
-  },
-  {
-    id: 'photo',
-    label: 'Photos',
-    openCta: 'Open Photo Studio',
-    seed: 17,
-    lightArt: {
-      style: 'streak',
-      colors: ['#f9f7fd', '#e6def8', '#d2c4f0', '#f3effb'],
-      scale: 0.7,
-      warp: 1.5,
-      angle: 0.4,
-      gloss: 0.22,
-      veins: 0,
-    },
-    darkArt: {
-      style: 'streak',
-      colors: ['#262233', '#383050', '#483d66', '#211d2b'],
-      scale: 0.7,
-      warp: 1.5,
-      angle: 0.4,
-      gloss: 0.14,
       veins: 0,
     },
   },
@@ -135,31 +83,18 @@ export const HubWorkspaceFolders: React.FC<HubWorkspaceFoldersProps> = ({
   onFilterTool,
   onOpenFolder,
 }) => {
-  const [isDark, setIsDark] = useState(() =>
-    document.documentElement.classList.contains('dark')
-  );
-
-  useEffect(() => {
-    const obs = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    });
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
 
   const grouped = useMemo(() => {
     const map: Record<Exclude<ToolFilterId, 'all'>, RecentFileRecord[]> = {
       docs: [],
       pdf: [],
       whiteboard: [],
-      photo: [],
     };
     for (const file of files) {
       if (
         file.tool === 'docs' ||
         file.tool === 'pdf' ||
-        file.tool === 'whiteboard' ||
-        file.tool === 'photo'
+        file.tool === 'whiteboard'
       ) {
         map[file.tool].push(file);
       }
@@ -181,7 +116,7 @@ export const HubWorkspaceFolders: React.FC<HubWorkspaceFoldersProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 justify-items-center pt-2 pb-1">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 justify-items-center pt-2 pb-1">
         {WORKSPACES.map((ws, idx) => {
           const allForTool = grouped[ws.id];
           const topFourNewestFirst = allForTool.slice(0, 4);
@@ -198,8 +133,8 @@ export const HubWorkspaceFolders: React.FC<HubWorkspaceFoldersProps> = ({
               <GlassFolder
                 label={ws.label}
                   meta={`${allForTool.length} ${allForTool.length === 1 ? 'file' : 'files'}`}
-                  tone={isDark ? 'dark' : 'light'}
-                  art={isDark ? ws.darkArt : ws.lightArt}
+                  tone="light"
+                  art={ws.lightArt}
                   seed={ws.seed}
                   width={220}
                   action="more"

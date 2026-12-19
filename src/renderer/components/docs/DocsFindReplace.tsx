@@ -37,7 +37,7 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-3 right-6 z-40 w-80 rounded-2xl border border-outline-variant/30 bg-surface-container-lowest/95 backdrop-blur-md p-3 shadow-xl text-xs text-on-surface animate-in fade-in slide-in-from-top-2 duration-150 print:hidden">
+    <div className="absolute top-3 right-6 z-40 w-80 rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl p-3 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] text-xs text-on-surface animate-in fade-in slide-in-from-top-2 duration-150 print:hidden">
       {/* Top Header & Search Input */}
       <div className="flex items-center gap-2 mb-2">
         <div className="relative flex-1 flex items-center">
@@ -59,7 +59,7 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
               }
             }}
             placeholder="Find in document..."
-            className="w-full pl-8 pr-16 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/25 text-on-surface text-xs placeholder:text-outline focus:outline-none focus:border-blue-300/70 focus:bg-surface-container-lowest transition-colors"
+            className="w-full pl-8 pr-16 py-1.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-outline-variant/25 dark:border-white/[0.07] text-on-surface text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/[0.08] transition-all"
           />
           {searchTerm && (
             <span className="absolute right-2 text-[10px] font-mono text-outline">
@@ -92,10 +92,10 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
             onClick={() => setCaseSensitive((prev) => !prev)}
             title="Match case"
             className={cn(
-              'px-1.5 py-0.5 rounded text-[11px] font-mono transition-colors font-semibold border cursor-pointer',
+              'px-1.5 py-1 rounded-lg text-[11px] font-mono transition-colors font-semibold cursor-pointer',
               caseSensitive
-                ? 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200/70 dark:border-blue-800/50'
-                : 'text-outline hover:bg-surface-container border-transparent'
+                ? 'bg-slate-900/[0.09] dark:bg-white/[0.13] text-on-surface'
+                : 'text-slate-400 hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] hover:text-on-surface'
             )}
           >
             Aa
@@ -111,47 +111,49 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
         </div>
       </div>
 
-      {/* Replace Input Row */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 flex items-center">
-          <Replace className="absolute left-2.5 h-3.5 w-3.5 text-outline" />
-          <input
-            type="text"
-            value={replaceTerm}
-            onChange={(e) => setReplaceTerm(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                handleReplaceCurrent();
-              } else if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                handleClose();
-              }
-            }}
-            placeholder="Replace with..."
-            className="w-full pl-8 pr-2 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/25 text-on-surface text-xs placeholder:text-outline focus:outline-none focus:border-blue-300/70 focus:bg-surface-container-lowest transition-colors"
-          />
+      {/* Replace Input Row (hidden in read-only Viewing mode) */}
+      {(editor?.isEditable ?? true) && (
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 flex items-center">
+            <Replace className="absolute left-2.5 h-3.5 w-3.5 text-outline" />
+            <input
+              type="text"
+              value={replaceTerm}
+              onChange={(e) => setReplaceTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleReplaceCurrent();
+                } else if (e.key === 'Escape') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleClose();
+                }
+              }}
+              placeholder="Replace with..."
+              className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-outline-variant/25 dark:border-white/[0.07] text-on-surface text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/[0.08] transition-all"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReplaceCurrent}
+            disabled={matches.length === 0}
+            className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-[#24262c] text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            Replace
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReplaceAll}
+            disabled={matches.length === 0}
+            className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#141416] dark:bg-[#f1f3f7] hover:opacity-90 text-white dark:text-[#141416] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+          >
+            All
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={handleReplaceCurrent}
-          disabled={matches.length === 0}
-          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low hover:bg-surface-container border border-outline-variant/25 text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-        >
-          Replace
-        </button>
-
-        <button
-          type="button"
-          onClick={handleReplaceAll}
-          disabled={matches.length === 0}
-          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-        >
-          All
-        </button>
-      </div>
+      )}
     </div>
   );
 };

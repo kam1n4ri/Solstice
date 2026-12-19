@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Folder,
   Info,
+  PanelLeft,
 } from 'lucide-react';
 import { DocsMenuBar } from './DocsMenuBar';
 import { DocsMenuBarProps, MenuItem } from './DocsMenuTypes';
@@ -27,6 +28,8 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
   filePath,
   isPrintLayout,
   onToggleLayout,
+  showOutlineSidebar,
+  onToggleOutlineSidebar,
   ...menuProps
 }) => {
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -41,10 +44,13 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
     setLocalTitle(title);
   }, [title]);
 
-  useEffect(() => () => {
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    },
+    []
+  );
 
   const commitTitle = (val?: string) => {
     if (debounceTimerRef.current) {
@@ -79,7 +85,6 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
     titleInputRef.current?.select();
   };
 
-  // Close export dropdown on click outside or Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (exportContainerRef.current && !exportContainerRef.current.contains(e.target as Node)) {
@@ -111,10 +116,10 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
   ];
 
   return (
-    <header className="bg-surface-container-low/70 dark:bg-surface text-on-surface select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
+    <header className="bg-[#f6f8fb] dark:bg-[#0e0f12] text-on-surface select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
       <div className="px-4 flex items-center justify-between gap-4">
-        {/* Left: Back Arrow, Brand Text Logo, Title, Status, and Menu Bar */}
-        <div className="flex items-center gap-3">
+        {/* Left: Back Arrow, Brand Wordmark, Title, Status, and Menu Bar */}
+        <div className="flex items-center gap-2.5 min-w-0">
           {onBackToHome && (
             <button
               type="button"
@@ -123,27 +128,27 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
                 onBackToHome();
               }}
               title="Return to Docs Home"
-              className="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer shrink-0"
+              className="h-8 w-8 rounded-xl flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           )}
 
-          {/* Solstice Docs Brand Text (The Logo) */}
+          {/* Signature Solstice Docs Wordmark */}
           <div className="flex items-baseline select-none shrink-0 pr-1">
             <span className="text-base font-bold tracking-tight text-on-surface">
               Solstice
             </span>
-            <span className="font-caveat text-xl font-bold text-blue-600/90 dark:text-blue-400 ml-1.5 lowercase tracking-wide">
+            <span className="font-caveat text-xl font-bold text-[#4f7cc4] dark:text-[#93b7ee] ml-1.5 lowercase tracking-wide">
               docs
             </span>
           </div>
 
-          <div className="h-5 w-px bg-outline-variant/30 mx-1 shrink-0" />
+          <div className="h-5 w-px bg-slate-900/[0.08] dark:bg-white/[0.08] mx-0.5 shrink-0" />
 
-          <div className="flex flex-col justify-center pl-1">
+          <div className="flex flex-col justify-center min-w-0">
             {/* Title, Folder & Status Row */}
-            <div className="flex items-center gap-1.5 pt-1">
+            <div className="flex items-center gap-1.5">
               <input
                 ref={titleInputRef}
                 type="text"
@@ -164,36 +169,34 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
                   }
                 }}
                 placeholder="Untitled document"
-                className="bg-transparent hover:bg-surface-container/60 focus:bg-surface-container-lowest px-2 py-0.5 rounded-lg text-[17px] font-medium text-on-surface leading-tight focus:outline-none focus:ring-1 focus:ring-blue-300/70 transition-colors w-64"
+                className="bg-transparent hover:bg-slate-900/[0.045] dark:hover:bg-white/[0.06] focus:bg-surface-container-lowest dark:focus:bg-[#1c1d21] px-2 py-0.5 rounded-lg text-[15px] font-semibold tracking-[-0.01em] text-on-surface leading-tight focus:outline-none focus:ring-2 focus:ring-slate-900/[0.07] dark:focus:ring-white/[0.10] transition-colors w-60 truncate"
               />
 
-              {/* Folder (Reveal in File Explorer) button */}
               <button
                 type="button"
                 onClick={() => {
                   if (!filePath) {
-                    showToast('Please save the document to disk first before revealing in file explorer.');
+                    showToast('Save the document first to open its folder.');
                     return;
                   }
                   if (window.solsticeAPI?.revealInFolder) {
                     window.solsticeAPI.revealInFolder(filePath);
                   }
                 }}
-                title={filePath ? `Reveal in File Explorer (${filePath})` : 'Please save document first'}
+                title={filePath ? `Show in folder (${filePath})` : 'Save document first'}
                 className={cn(
-                  'p-1 rounded-full transition-colors',
+                  'p-1.5 rounded-lg transition-colors',
                   filePath
-                    ? 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container cursor-pointer'
-                    : 'text-outline/50 cursor-not-allowed'
+                    ? 'text-slate-500 dark:text-slate-400 hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] cursor-pointer'
+                    : 'text-slate-300 dark:text-slate-600 cursor-not-allowed'
                 )}
               >
-                <Folder className="h-4 w-4" />
+                <Folder className="h-3.5 w-3.5" />
               </button>
 
-              {/* Quiet muted status text */}
-              <div className="flex items-center gap-1.5 text-xs text-outline ml-1">
-                <CloudCheck className="h-3.5 w-3.5 text-outline" />
-                <span className="text-[11px] font-sans text-outline">{statusText}</span>
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500 ml-1">
+                <CloudCheck className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{statusText}</span>
               </div>
             </div>
 
@@ -204,42 +207,61 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
               onRenameFocus={handleRenameFocus}
               isPrintLayout={isPrintLayout}
               onToggleLayout={onToggleLayout}
+              showOutlineSidebar={showOutlineSidebar}
+              onToggleOutlineSidebar={onToggleOutlineSidebar}
             />
           </div>
         </div>
 
-        {/* Right Action: Export Button with Dropdown Menu */}
-        <div className="relative" ref={exportContainerRef}>
+        {/* Right Actions: Outline Drawer Toggle + Monochrome Elevated Export */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => setShowExportMenu((prev) => !prev)}
-            title="Export Document"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 active:scale-[0.98] transition-all cursor-pointer"
+            type="button"
+            onClick={onToggleOutlineSidebar}
+            title={showOutlineSidebar ? 'Hide outline' : 'Show document outline'}
+            className={cn(
+              'h-9 w-9 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-[0.98]',
+              showOutlineSidebar
+                ? 'bg-slate-900/[0.08] dark:bg-white/[0.12] text-on-surface'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07]'
+            )}
           >
-            <Download className="h-3.5 w-3.5" />
-            <span>Export</span>
-            <ChevronDown className="h-3 w-3 opacity-75" />
+            <PanelLeft className="h-4 w-4" />
           </button>
 
-          {showExportMenu && (
-            <div className="absolute right-0 top-full mt-1.5 z-50">
-              <DocsMenuDropdown
-                items={exportItems}
-                onClose={() => setShowExportMenu(false)}
-              />
-            </div>
-          )}
+          <div className="relative" ref={exportContainerRef}>
+            <button
+              type="button"
+              onClick={() => setShowExportMenu((prev) => !prev)}
+              title="Export Document"
+              className="h-9 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+              <span>Export</span>
+              <ChevronDown className="h-3 w-3 text-slate-400" />
+            </button>
+
+            {showExportMenu && (
+              <div className="absolute right-0 top-full mt-1.5 z-50">
+                <DocsMenuDropdown
+                  items={exportItems}
+                  onClose={() => setShowExportMenu(false)}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Non-blocking Toast Notification */}
+      {/* Non-blocking Frosted Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 bg-surface-container-lowest border border-outline-variant/30 text-xs text-on-surface shadow-md rounded-xl animate-in fade-in">
-          <Info className="h-4 w-4 text-blue-600/80 shrink-0" />
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] text-xs text-on-surface shadow-[0_12px_30px_-8px_rgba(15,23,42,0.18)] rounded-xl animate-in fade-in duration-150">
+          <Info className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
           <span>{toastMessage}</span>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="ml-2 text-on-surface-variant/60 hover:text-on-surface text-xs"
+            className="ml-2 text-slate-400 hover:text-on-surface text-xs cursor-pointer"
           >
             ✕
           </button>

@@ -22,8 +22,8 @@ export const PdfToImagesResultView: React.FC<PdfToImagesResultViewProps> = ({
   onReset,
 }) => {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#1c1e24] p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-200">
-      <div className="w-full max-w-3xl rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] p-7 text-center">
+    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#141518] p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-200">
+      <div className="w-full max-w-3xl rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] p-7 text-center">
         <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2">
           <Check className="w-3.5 h-3.5 stroke-[2.25]" />
           <span>{images.length} {images.length === 1 ? 'image' : 'images'} ready</span>
@@ -48,7 +48,7 @@ export const PdfToImagesResultView: React.FC<PdfToImagesResultViewProps> = ({
           </button>
 
           {savedFolder && (
-            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] text-xs text-slate-600 dark:text-slate-300">
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] text-xs text-slate-600 dark:text-slate-300">
               <span className="truncate text-[11px]">Saved to {savedFolder}</span>
               <button
                 type="button"
@@ -62,11 +62,11 @@ export const PdfToImagesResultView: React.FC<PdfToImagesResultViewProps> = ({
           )}
         </div>
 
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-72 overflow-y-auto p-3 rounded-2xl bg-[#f6f8fb] dark:bg-[#1c1e24] custom-scrollbar">
+        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-72 overflow-y-auto p-3 rounded-2xl bg-[#f6f8fb] dark:bg-[#141518] custom-scrollbar">
           {images.map((img) => (
             <div
               key={img.pageNumber}
-              className="flex flex-col items-center bg-surface-container-lowest dark:bg-[#242730] p-2 rounded-xl border border-slate-900/[0.06] dark:border-white/[0.07]"
+              className="flex flex-col items-center bg-surface-container-lowest dark:bg-[#1c1d21] p-2 rounded-xl border border-slate-900/[0.06] dark:border-white/[0.07]"
             >
               <div className="w-full h-28 rounded-lg bg-[#f6f8fb] dark:bg-white/[0.04] overflow-hidden flex items-center justify-center mb-2">
                 <img
@@ -82,7 +82,7 @@ export const PdfToImagesResultView: React.FC<PdfToImagesResultViewProps> = ({
               <button
                 type="button"
                 onClick={() => onDownloadSingle(img)}
-                className="w-full h-7 rounded-lg bg-[#f6f8fb] dark:bg-[#2b2f3a] hover:bg-slate-900/[0.06] text-[11px] font-medium text-on-surface inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="w-full h-7 rounded-lg bg-[#f6f8fb] dark:bg-[#24262c] hover:bg-slate-900/[0.06] text-[11px] font-medium text-on-surface inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <Download className="w-3 h-3 text-slate-500" />
                 <span>Save</span>

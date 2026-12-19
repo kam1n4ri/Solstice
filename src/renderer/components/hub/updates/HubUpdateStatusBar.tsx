@@ -38,7 +38,7 @@ export const HubUpdateStatusBar: React.FC<HubUpdateStatusBarProps> = ({
   const isAccent = installState !== 'idle' || showUpdateAvailable;
 
   return (
-    <section className="mb-7 rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.26)] px-5 py-4 space-y-3">
+    <section className="mb-7 rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.26)] px-5 py-4 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           <div

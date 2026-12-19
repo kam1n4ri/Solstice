@@ -41,7 +41,7 @@ export const PdfToImagesControls: React.FC<PdfToImagesControlsProps> = ({
   const allSelected = totalPages > 0 && selectedCount === totalPages;
 
   return (
-    <div className="sticky top-4 z-30 w-full max-w-6xl mx-auto px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#242730]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] flex flex-wrap items-center justify-between gap-3 select-none">
+    <div className="sticky top-4 z-30 w-full max-w-6xl mx-auto px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] flex flex-wrap items-center justify-between gap-3 select-none">
       {/* Left: Page Selection Summary */}
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="px-2 text-xs font-semibold text-on-surface">
@@ -63,7 +63,7 @@ export const PdfToImagesControls: React.FC<PdfToImagesControlsProps> = ({
       {/* Right: Format + DPI Segmented Controls + Export CTA */}
       <div className="flex items-center gap-2.5 flex-wrap justify-end">
         {/* Format Segmented Toggle */}
-        <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+        <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
           {[
             { id: 'png' as const, label: 'PNG' },
             { id: 'jpeg' as const, label: 'JPEG' },
@@ -76,7 +76,7 @@ export const PdfToImagesControls: React.FC<PdfToImagesControlsProps> = ({
               className={cn(
                 'px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer disabled:opacity-50',
                 format === opt.id
-                  ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                  ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
                   : 'text-slate-500 hover:text-on-surface'
               )}
             >
@@ -86,7 +86,7 @@ export const PdfToImagesControls: React.FC<PdfToImagesControlsProps> = ({
         </div>
 
         {/* DPI Segmented Toggle */}
-        <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24]">
+        <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
           {QUALITY_OPTIONS.map((q) => (
             <button
               key={q.value}
@@ -96,7 +96,7 @@ export const PdfToImagesControls: React.FC<PdfToImagesControlsProps> = ({
               className={cn(
                 'px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer disabled:opacity-50',
                 scaleFactor === q.value
-                  ? 'bg-white dark:bg-[#2b2f3a] text-on-surface font-semibold shadow-2xs'
+                  ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
                   : 'text-slate-500 hover:text-on-surface'
               )}
             >
@@ -115,7 +115,7 @@ export const PdfToImagesControls: React.FC<PdfToImagesControlsProps> = ({
               type="button"
               onClick={onCancelConvert}
               title="Cancel export"
-              className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-200/70 dark:hover:bg-[#2b2f3a] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors"
+              className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-[#24262c] text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>

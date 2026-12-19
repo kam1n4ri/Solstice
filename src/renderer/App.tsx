@@ -5,7 +5,7 @@ import { ToolWindowView } from '@/components/tool/ToolWindowView';
 import { DocsContainer } from '@/components/docs/DocsContainer';
 import { WhiteboardContainer } from '@/components/whiteboard/WhiteboardContainer';
 import { PdfContainer } from '@/components/pdf/PdfContainer';
-import { PhotoContainer } from '@/components/photo/PhotoContainer';
+import { ToolboxContainer } from '@/components/toolbox/ToolboxContainer';
 
 export const App: React.FC = () => {
   // Determine if this window instance is dedicated to a specific tool
@@ -35,8 +35,8 @@ export const App: React.FC = () => {
     if (currentToolId === 'pdf') {
       return <PdfContainer />;
     }
-    if (currentToolId === 'photo') {
-      return <PhotoContainer />;
+    if (currentToolId === 'toolbox') {
+      return <ToolboxContainer />;
     }
     return <ToolWindowView toolId={currentToolId} />;
   }

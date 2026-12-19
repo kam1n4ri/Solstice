@@ -86,7 +86,7 @@ export const PdfToolOptionsPopover: React.FC<PdfToolOptionsPopoverProps> = ({
           onMouseDown={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="pointer-events-auto absolute top-full mt-2.5 left-1/2 w-60 bg-white dark:bg-[#242730] rounded-2xl border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18)] p-3 text-xs select-none z-50 font-sans"
+          className="pointer-events-auto absolute top-full mt-2.5 left-1/2 w-60 bg-white dark:bg-[#1c1d21] rounded-2xl border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18)] p-3 text-xs select-none z-50 font-sans"
         >
           <div className="flex items-center justify-between pb-2 border-b border-slate-900/[0.06] dark:border-white/[0.07]">
             <div className="flex items-center gap-1.5 text-on-surface font-semibold text-xs">

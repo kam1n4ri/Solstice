@@ -82,32 +82,34 @@ export const DocsImageModal: React.FC<ImageModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-2xl text-on-surface animate-in zoom-in-95 duration-150"
+        className="w-full max-w-sm rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1c1d21] p-5 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] text-on-surface animate-in zoom-in-95 duration-150"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-outline-variant/15">
-          <div className="flex items-center gap-2">
-            <ImageIcon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+        <div className="flex items-center justify-between pb-3 border-b border-outline-variant/15 dark:border-white/[0.07]">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-slate-600 dark:text-slate-300 flex items-center justify-center">
+              <ImageIcon className="h-4 w-4" />
+            </div>
             <h3 className="text-sm font-semibold text-on-surface">Insert Image</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-surface-container text-outline hover:text-on-surface transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-surface-container/70 text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Tab Headers */}
-        <div className="flex border-b border-outline-variant/20 mt-3">
+        {/* Clean Segmented Tabs */}
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] mt-3.5">
           <button
             type="button"
             onClick={() => setTab('url')}
             className={cn(
-              'flex-1 py-2 text-xs font-medium flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer',
+              'py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer',
               tab === 'url'
-                ? 'border-blue-400 text-blue-700/90 dark:text-blue-300'
-                : 'border-transparent text-on-surface-variant hover:text-on-surface'
+                ? 'bg-white dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
+                : 'text-on-surface-variant hover:text-on-surface'
             )}
           >
             <Globe className="h-3.5 w-3.5" />
@@ -117,10 +119,10 @@ export const DocsImageModal: React.FC<ImageModalProps> = ({
             type="button"
             onClick={() => setTab('upload')}
             className={cn(
-              'flex-1 py-2 text-xs font-medium flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer',
+              'py-1.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer',
               tab === 'upload'
-                ? 'border-blue-400 text-blue-700/90 dark:text-blue-300'
-                : 'border-transparent text-on-surface-variant hover:text-on-surface'
+                ? 'bg-white dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
+                : 'text-on-surface-variant hover:text-on-surface'
             )}
           >
             <Upload className="h-3.5 w-3.5" />
@@ -130,7 +132,7 @@ export const DocsImageModal: React.FC<ImageModalProps> = ({
 
         {/* Tab Content */}
         {tab === 'url' ? (
-          <form onSubmit={handleUrlSubmit} className="py-4 space-y-3">
+          <form onSubmit={handleUrlSubmit} className="pt-4 space-y-3">
             <div>
               <input
                 ref={urlInputRef}
@@ -141,7 +143,7 @@ export const DocsImageModal: React.FC<ImageModalProps> = ({
                   if (error) setError(null);
                 }}
                 placeholder="https://example.com/image.png"
-                className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/25 text-on-surface text-xs placeholder:text-outline focus:outline-none focus:border-blue-300/70 focus:bg-surface-container-lowest transition-colors"
+                className="w-full px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-outline-variant/25 dark:border-white/[0.07] text-on-surface text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/[0.08] transition-all"
               />
               {error && <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{error}</p>}
             </div>
@@ -149,21 +151,21 @@ export const DocsImageModal: React.FC<ImageModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-1.5 rounded-full text-xs font-medium text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
+                className="h-9 px-3.5 rounded-xl text-xs font-medium text-on-surface bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-[#24262c] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!imageUrl.trim()}
-                className="px-4 py-1.5 rounded-full text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 disabled:opacity-40 transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-xl text-xs font-medium bg-[#141416] dark:bg-[#f1f3f7] hover:opacity-90 text-white dark:text-[#141416] disabled:opacity-40 active:scale-[0.98] transition-all cursor-pointer"
               >
                 Insert
               </button>
             </div>
           </form>
         ) : (
-          <div className="py-6 flex flex-col items-center justify-center">
+          <div className="pt-4 pb-1 flex flex-col items-center justify-center">
             <input
               ref={fileInputRef}
               type="file"
@@ -174,11 +176,11 @@ export const DocsImageModal: React.FC<ImageModalProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-4 py-5 rounded-xl border border-dashed border-outline-variant/40 hover:border-blue-300 bg-surface-container-low/60 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 flex flex-col items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors w-full cursor-pointer"
+              className="px-4 py-6 rounded-2xl bg-[#f4f7fc] dark:bg-[#141518] hover:bg-[#e8f0fc] dark:hover:bg-[#24262c] flex flex-col items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors w-full cursor-pointer"
             >
-              <Upload className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              <span className="text-xs font-medium">Choose an image from your computer</span>
-              <span className="text-[10px] text-outline">PNG, JPG, SVG, WebP, GIF</span>
+              <Upload className="h-5 w-5 text-slate-600 dark:text-slate-300" />
+              <span className="text-xs font-medium text-on-surface">Choose an image from your computer</span>
+              <span className="text-[10px] text-slate-400 dark:text-slate-500">PNG, JPG, SVG, WebP, GIF</span>
             </button>
           </div>
         )}

@@ -118,7 +118,13 @@ export async function performSaveDocument(params: {
   title: string;
   activePath: string | null;
   isSaveAs: boolean;
-}): Promise<{ success: boolean; canceled?: boolean; filePath?: string; title?: string }> {
+}): Promise<{
+  success: boolean;
+  canceled?: boolean;
+  filePath?: string;
+  title?: string;
+  isExternal?: boolean;
+}> {
   const { editor, title, activePath, isSaveAs } = params;
   if (!window.solsticeAPI?.docsSaveFile) {
     return { success: true };
@@ -159,10 +165,17 @@ export async function performSaveDocument(params: {
   });
 
   if (res.canceled) return { success: false, canceled: true };
-  if (res.success && res.filePath) {
-    const savedExt = res.filePath.split('.').pop()?.toLowerCase();
-    recordRecentDocFromEditor(editor, res.title || title, res.filePath, savedExt);
-    return { success: true, filePath: res.filePath, title: res.title };
+  if (res.success) {
+    if (!res.isExternal && res.filePath) {
+      const savedExt = res.filePath.split('.').pop()?.toLowerCase();
+      recordRecentDocFromEditor(editor, res.title || title, res.filePath, savedExt);
+    }
+    return {
+      success: true,
+      filePath: res.isExternal ? undefined : res.filePath,
+      title: res.isExternal ? undefined : res.title,
+      isExternal: Boolean(res.isExternal),
+    };
   }
   return { success: false };
 }

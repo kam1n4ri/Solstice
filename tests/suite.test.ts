@@ -13,13 +13,6 @@ import {
   rectBaseToViewport,
 } from '../src/renderer/components/pdf/annotations/pdfRotationGeometry';
 import { embedAnnotationsIntoPdf } from '../src/renderer/components/pdf/annotations/PdfAnnotationSaver';
-import {
-  clampCropRect,
-  computeSnapPosition,
-  hitTestLayers,
-} from '../src/renderer/components/photo/engine/photoHitTest';
-import { createBlankProject, createShapeLayer } from '../src/renderer/components/photo/engine/photoDefaults';
-import { buildFilterString } from '../src/renderer/components/photo/engine/photoRenderer';
 import { extractFontUrlsFromCss } from '../src/renderer/lib/hub/tauriFontBridge';
 import { Schema } from '@tiptap/pm/model';
 
@@ -45,13 +38,21 @@ export async function runAllTests(): Promise<void> {
     results.push('formatConverter + markdown XSS sanitization');
   }
 
-  // 2. DOCX binary generation produces valid ZIP archive
+  // 2. DOCX binary generation produces valid ZIP archive (including links, highlights, nested lists, page breaks)
   {
-    const buf = await createDocxFromHtml('<h1>Hello</h1><p>World</p>');
+    const richHtml = [
+      '<h1>Hello</h1>',
+      '<p style="line-height: 1.5; margin-left: 24px">Visit <a href="https://example.com">Example</a> and <mark data-color="#fef08a">note</mark>.</p>',
+      '<p></p>',
+      '<ul><li><p>Parent</p><ul><li><p>Nested child</p></li></ul></li></ul>',
+      '<div data-page-break="true" class="page-break-divider"></div>',
+      '<p>Page 2</p>',
+    ].join('');
+    const buf = await createDocxFromHtml(richHtml);
     assert.ok(buf.length > 100, 'DOCX output unexpectedly small');
     assert.equal(buf[0], 0x50, 'DOCX missing PK header byte 0');
     assert.equal(buf[1], 0x4b, 'DOCX missing PK header byte 1');
-    results.push('docxConverter binary PKZip output');
+    results.push('docxConverter binary PKZip output (links, highlights, nested lists, page breaks)');
   }
 
   // 3. Docs Find & Replace helper (whitespace, non-overlapping, sentinel across inline atoms)
@@ -191,32 +192,7 @@ export async function runAllTests(): Promise<void> {
     results.push('pdfRotationGeometry + text/rotation annotation persistence');
   }
 
-  // 8. Solstice Photo hit-test, snapping, crop clamping & filter builder
-  {
-    const blank = createBlankProject('Test', 1000, 800);
-    const shape = createShapeLayer(1000, 800, 'rect');
-    const layers = [...blank.layers, shape];
-
-    const hitInside = hitTestLayers(layers, 500, 400);
-    assert.equal(hitInside?.id, shape.id, 'Center point should hit centered shape');
-    assert.equal(hitTestLayers(layers, 20, 20), null, 'Corner outside empty paint layer should miss');
-
-    const snapped = computeSnapPosition(404, 302, 200, 200, 1000, 800);
-    assert.equal(snapped.x, 400);
-    assert.equal(snapped.y, 300);
-    assert.equal(snapped.guides.length, 2);
-
-    const clamped = clampCropRect({ x: -20, y: 790, width: 1400, height: 100 }, 1000, 800);
-    assert.equal(clamped.x, 0);
-    assert.equal(clamped.width, 1000);
-    assert.equal(clamped.height, 24);
-
-    assert.equal(buildFilterString({ ...shape.adjustments }), 'none');
-    assert.ok(buildFilterString({ ...shape.adjustments, brightness: 120, saturation: 80 }).includes('brightness(120%)'));
-    results.push('photoHitTest + snap + crop clamp + filter builder');
-  }
-
-  // 9. Google Fonts CSS binary extraction (.ttf and .woff2)
+  // 8. Google Fonts CSS binary extraction (.ttf and .woff2)
   {
     const ttfCss = `
       @font-face {

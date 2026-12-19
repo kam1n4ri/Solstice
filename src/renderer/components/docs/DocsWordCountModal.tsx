@@ -77,13 +77,13 @@ export const DocsWordCountModal: React.FC<DocsWordCountModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px] animate-in fade-in duration-150"
     >
       <div
-        className="w-full max-w-sm rounded-2xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-2xl text-on-surface animate-in zoom-in-95 duration-150"
+        className="w-full max-w-sm rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1c1d21] p-5 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] text-on-surface animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-outline-variant/15">
-          <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 text-blue-600 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40 flex items-center justify-center shadow-xs">
+        <div className="flex items-center justify-between pb-3 border-b border-outline-variant/15 dark:border-white/[0.07]">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-slate-600 dark:text-slate-300 flex items-center justify-center">
               <FileText className="h-4 w-4" />
             </div>
             <h3 className="text-sm font-semibold text-on-surface">Word count</h3>
@@ -91,7 +91,7 @@ export const DocsWordCountModal: React.FC<DocsWordCountModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md hover:bg-surface-container text-outline hover:text-on-surface transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-surface-container/70 text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -173,7 +173,7 @@ export const DocsWordCountModal: React.FC<DocsWordCountModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-full text-xs font-medium bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100/80 dark:hover:bg-blue-900/50 text-blue-700/90 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/50 transition-colors cursor-pointer"
+              className="h-9 px-4 rounded-xl text-xs font-medium bg-[#141416] dark:bg-[#f1f3f7] hover:opacity-90 text-white dark:text-[#141416] active:scale-[0.98] transition-all cursor-pointer"
             >
               Close
             </button>

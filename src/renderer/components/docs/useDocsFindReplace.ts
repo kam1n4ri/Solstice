@@ -136,7 +136,7 @@ export function useDocsFindReplace({
   };
 
   const handleReplaceCurrent = () => {
-    if (!editor || matches.length === 0) return;
+    if (!editor || !editor.isEditable || matches.length === 0) return;
     const target = matches[currentIndexRef.current];
     if (!target) return;
 
@@ -165,7 +165,7 @@ export function useDocsFindReplace({
   };
 
   const handleReplaceAll = () => {
-    if (!editor || matches.length === 0) return;
+    if (!editor || !editor.isEditable || matches.length === 0) return;
     isReplacingRef.current = true;
     try {
       let tr = editor.state.tr;

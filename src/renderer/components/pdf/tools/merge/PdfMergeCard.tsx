@@ -45,7 +45,7 @@ export const PdfMergeCard: React.FC<PdfMergeCardProps> = ({
       onDrop={(e) => onDrop(e, index)}
       onDragEnd={onDragEnd}
       className={cn(
-        'group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border transition-all duration-200 select-none cursor-grab active:cursor-grabbing',
+        'group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border transition-all duration-200 select-none cursor-grab active:cursor-grabbing',
         isDragging
           ? 'ring-2 ring-[#141416]/25 dark:ring-white/30 border-transparent shadow-[0_14px_30px_-10px_rgba(15,23,42,0.16)] scale-[0.985]'
           : 'border-slate-900/[0.06] hover:border-slate-900/[0.12] dark:border-white/[0.07] dark:hover:border-white/[0.14] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(15,23,42,0.12)]'
@@ -61,7 +61,7 @@ export const PdfMergeCard: React.FC<PdfMergeCardProps> = ({
         />
 
         {/* Order Index Badge */}
-        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/95 dark:bg-[#242730]/95 backdrop-blur-xs shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-[11px] font-mono font-semibold text-on-surface">
+        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xs shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-[11px] font-mono font-semibold text-on-surface">
           <GripVertical className="w-3 h-3 text-slate-400" />
           <span>{index + 1}</span>
         </div>
@@ -74,7 +74,7 @@ export const PdfMergeCard: React.FC<PdfMergeCardProps> = ({
             onRemove(index);
           }}
           title="Remove from merge list"
-          className="absolute top-2.5 right-2.5 h-7 w-7 rounded-lg bg-white/95 dark:bg-[#242730]/95 backdrop-blur-xs shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer"
+          className="absolute top-2.5 right-2.5 h-7 w-7 rounded-lg bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xs shadow-[0_1px_4px_rgba(15,23,42,0.10)] text-slate-400 hover:text-rose-600 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

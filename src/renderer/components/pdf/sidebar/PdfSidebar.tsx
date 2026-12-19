@@ -113,11 +113,11 @@ const PdfSidebarComponent: React.FC<PdfSidebarProps> = ({
     >
       <aside
         style={{ width: `${liveWidth}px` }}
-        className="my-2.5 ml-2.5 h-[calc(100%-20px)] rounded-2xl border border-slate-900/[0.06] dark:border-white/[0.07] bg-white dark:bg-[#242730] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] flex flex-col shrink-0 relative select-none overflow-hidden"
+        className="my-2.5 ml-2.5 h-[calc(100%-20px)] rounded-2xl border border-slate-900/[0.06] dark:border-white/[0.07] bg-white dark:bg-[#1c1d21] shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] flex flex-col shrink-0 relative select-none overflow-hidden"
       >
         {/* 1. Integrated Tab Switcher + Sidebar Collapse */}
         <div className="p-2 border-b border-slate-900/[0.05] dark:border-white/[0.06] flex items-center gap-1.5 shrink-0">
-          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] flex-1 relative">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] flex-1 relative">
             {(
               [
                 { id: 'thumbnails', label: 'Pages', icon: LayoutGrid },
@@ -141,7 +141,7 @@ const PdfSidebarComponent: React.FC<PdfSidebarProps> = ({
                     <motion.span
                       layoutId="pdf-sidebar-tab-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#2b2f3a] shadow-[0_1px_3px_rgba(15,23,42,0.08)] -z-10"
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#24262c] shadow-[0_1px_3px_rgba(15,23,42,0.08)] -z-10"
                     />
                   )}
                   <Icon className="w-3.5 h-3.5" />

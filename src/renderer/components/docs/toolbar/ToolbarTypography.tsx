@@ -152,11 +152,11 @@ export const ToolbarTypography: React.FC<ToolbarTypographyProps> = ({ editor }) 
           onClick={() => act(editor)}
           title={title}
           className={cn(
-            'p-1.5 rounded-full transition-colors cursor-pointer',
+            'p-1.5 rounded-lg transition-colors cursor-pointer',
             id === 'strike' && 'hidden sm:inline-flex',
             editor.isActive(id)
-              ? 'bg-blue-50/90 dark:bg-blue-950/40 text-blue-700/90 dark:text-blue-300 font-semibold'
-              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              ? 'bg-slate-900/[0.09] dark:bg-white/[0.13] text-on-surface font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07]'
           )}
         >
           <Icon className="h-3.5 w-3.5" />

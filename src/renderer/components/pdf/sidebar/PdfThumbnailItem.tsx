@@ -106,7 +106,7 @@ const PdfThumbnailItemComponent: React.FC<PdfThumbnailItemProps> = ({
             className="block max-w-full h-auto"
           />
           {!isRendered && (
-            <div className="absolute inset-0 bg-[#f6f8fb] dark:bg-[#1c1e24] flex items-center justify-center text-[10px] text-slate-400 font-mono">
+            <div className="absolute inset-0 bg-[#f6f8fb] dark:bg-[#141518] flex items-center justify-center text-[10px] text-slate-400 font-mono">
               {pageNumber}
             </div>
           )}

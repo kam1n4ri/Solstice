@@ -1,9 +1,11 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { serializeAsJSON } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import { invalidateFilePreview } from '@/lib/hub/filePreviewService';
 import { DEFAULT_WHITEBOARD_TITLE } from './WhiteboardConstants';
 import { saveRecentWhiteboard } from './home/WhiteboardRecentStorage';
 import { exportWhiteboard } from './WhiteboardExportHelper';
+import type { WhiteboardExportFormat } from './WhiteboardHeader';
 
 interface UseWhiteboardFileOpsProps {
   excalidrawApiRef: React.MutableRefObject<ExcalidrawImperativeAPI | null>;
@@ -28,8 +30,8 @@ export function useWhiteboardFileOps({
   const titleRef = useRef(initialTitle);
   const currentFilePathRef = useRef<string | null>(initialFilePath);
   const draftIdRef = useRef<string>(boardId || `board_${Date.now()}`);
-  const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const statusTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlightSaveRef = useRef<Promise<boolean> | null>(null);
   const editVersionRef = useRef(0);
   const isDirtyRef = useRef(false);
@@ -74,7 +76,7 @@ export function useWhiteboardFileOps({
     }
   }, [excalidrawApiRef, latestSceneRef]);
 
-  // Execute background auto-save to disk sequentially without dropping concurrent edits
+  // Execute background auto-save sequentially without dropping edits typed/drawn mid-save
   const flushAutoSave = useCallback(async (force = false): Promise<boolean> => {
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
@@ -106,14 +108,18 @@ export function useWhiteboardFileOps({
         });
 
         if (res.success) {
-          if (res.filePath && res.filePath !== currentFilePathRef.current) {
-            setCurrentFilePath(res.filePath);
+          const savedPath = res.filePath || activePath;
+          if (savedPath && savedPath !== currentFilePathRef.current) {
+            setCurrentFilePath(savedPath);
+          }
+          if (savedPath) {
+            invalidateFilePreview(savedPath);
           }
           saveRecentWhiteboard({
-            id: res.filePath || draftIdRef.current,
+            id: savedPath || draftIdRef.current,
             title: activeTitle || DEFAULT_WHITEBOARD_TITLE,
-            filePath: res.filePath || activePath,
-            lastModified: Date.now(),
+            filePath: savedPath,
+            lastModified: res.lastSaved || Date.now(),
           });
           if (editVersionRef.current === versionAtStart) {
             isDirtyRef.current = false;
@@ -137,8 +143,13 @@ export function useWhiteboardFileOps({
 
     inFlightSaveRef.current = savePromise;
     const ok = await savePromise;
-    if (shouldRetry && force) {
-      return await flushAutoSave(false);
+    if (shouldRetry) {
+      if (force) {
+        return await flushAutoSave(false);
+      }
+      autoSaveTimerRef.current = setTimeout(() => {
+        void flushAutoSave(false);
+      }, 600);
     }
     return ok;
   }, [getSerializedSnapshot, setCurrentFilePath]);
@@ -153,7 +164,7 @@ export function useWhiteboardFileOps({
       clearTimeout(autoSaveTimerRef.current);
     }
     autoSaveTimerRef.current = setTimeout(() => {
-      flushAutoSave();
+      void flushAutoSave();
     }, 1000);
   }, [flushAutoSave]);
 
@@ -162,7 +173,7 @@ export function useWhiteboardFileOps({
     setTitleState(newTitle);
   }, []);
 
-  // Manual Save As Dialog
+  // Save Copy As — preserves working-copy isolation when saving outside Whiteboards/
   const handleSaveAs = useCallback(async () => {
     const content = getSerializedSnapshot();
     if (!content || !window.solsticeAPI?.whiteboardSaveFile) return;
@@ -175,20 +186,27 @@ export function useWhiteboardFileOps({
         content,
       });
 
-      if (res.success && res.filePath) {
-        setCurrentFilePath(res.filePath);
-        if (res.title) {
-          titleRef.current = res.title;
-          setTitleState(res.title);
+      if (res.success) {
+        if (res.isExternal) {
+          flashStatus('Saved copy');
+          return;
         }
-        isDirtyRef.current = false;
-        setIsDirty(false);
-        saveRecentWhiteboard({
-          id: res.filePath,
-          title: res.title || titleRef.current,
-          filePath: res.filePath,
-          lastModified: Date.now(),
-        });
+        if (res.filePath) {
+          setCurrentFilePath(res.filePath);
+          invalidateFilePreview(res.filePath);
+          if (res.title) {
+            titleRef.current = res.title;
+            setTitleState(res.title);
+          }
+          isDirtyRef.current = false;
+          setIsDirty(false);
+          saveRecentWhiteboard({
+            id: res.filePath,
+            title: res.title || titleRef.current,
+            filePath: res.filePath,
+            lastModified: Date.now(),
+          });
+        }
         flashStatus('Saved successfully');
       } else if (!res.canceled) {
         flashStatus('Save failed');
@@ -206,7 +224,6 @@ export function useWhiteboardFileOps({
   const handleSaveAsRef = useRef(handleSaveAs);
   handleSaveAsRef.current = handleSaveAs;
 
-  // Single mount-bound listeners (prevents duplicate listeners and effect-cleanup double-saves)
   useEffect(() => {
     const unsubClose = window.solsticeAPI?.onSaveAndCloseRequested?.(async () => {
       if (isDirtyRef.current) {
@@ -217,7 +234,7 @@ export function useWhiteboardFileOps({
 
     const handleBeforeUnload = () => {
       if (isDirtyRef.current) {
-        flushAutoSaveRef.current(true);
+        void flushAutoSaveRef.current(true);
       }
     };
 
@@ -225,9 +242,9 @@ export function useWhiteboardFileOps({
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         if (e.shiftKey) {
-          handleSaveAsRef.current();
+          void handleSaveAsRef.current();
         } else {
-          flushAutoSaveRef.current(true);
+          void flushAutoSaveRef.current(true);
         }
       }
     };
@@ -241,14 +258,13 @@ export function useWhiteboardFileOps({
       if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
       if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
       if (isDirtyRef.current) {
-        flushAutoSaveRef.current(true);
+        void flushAutoSaveRef.current(true);
       }
     };
   }, []);
 
-  // Export as PNG, SVG, or JSON
   const handleExport = useCallback(
-    async (format: 'png' | 'svg' | 'json') => {
+    async (format: WhiteboardExportFormat) => {
       const api = excalidrawApiRef.current;
       if (!api) return;
       await exportWhiteboard(api, titleRef.current, format, flashStatus);

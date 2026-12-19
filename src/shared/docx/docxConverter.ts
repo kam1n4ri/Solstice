@@ -1,10 +1,13 @@
 import {
   BorderStyle,
   Document,
+  ExternalHyperlink,
   HeadingLevel,
   ImageRun,
   Packer,
+  PageBreak,
   Paragraph,
+  ShadingType,
   Table,
   TableCell,
   TableRow,
@@ -13,18 +16,24 @@ import {
 } from 'docx';
 import {
   clean,
+  extractBalancedBlocks,
   extractImgAttrs,
   getAlignment,
   parseColor,
   parseFontSize,
+  parseLineSpacing,
+  parseParagraphIndent,
   tryParseImage,
 } from './docxStyleHelper';
 
 interface SpanStyle {
   font?: string;
   color?: string;
+  highlight?: string;
   size?: number;
 }
+
+type InlineChild = TextRun | ImageRun | ExternalHyperlink;
 
 const HEADING_MAP: Record<string, (typeof HeadingLevel)[keyof typeof HeadingLevel]> = {
   h1: HeadingLevel.HEADING_1,
@@ -38,20 +47,43 @@ const HEADING_MAP: Record<string, (typeof HeadingLevel)[keyof typeof HeadingLeve
 function parseInlineRuns(
   htmlFragment: string,
   opts: { defaultBold?: boolean; defaultItalics?: boolean } = {}
-): (TextRun | ImageRun)[] {
+): InlineChild[] {
   const { defaultBold = false, defaultItalics = false } = opts;
   const tokens = htmlFragment.split(/(<[^>]+>)/g).filter(Boolean);
-  const runs: (TextRun | ImageRun)[] = [];
+  const runs: InlineChild[] = [];
   const styleStack: SpanStyle[] = [];
   let boldDepth = 0;
   let italicDepth = 0;
   let underlineDepth = 0;
   let strikeDepth = 0;
   let codeDepth = 0;
+  let activeLinkHref: string | null = null;
+  let activeLinkRuns: TextRun[] = [];
+
+  const pushRun = (run: TextRun) => {
+    if (activeLinkHref) {
+      activeLinkRuns.push(run);
+    } else {
+      runs.push(run);
+    }
+  };
 
   for (const t of tokens) {
     const l = t.toLowerCase();
-    if (/^<(strong|b)(\s|>)/.test(l)) boldDepth++;
+    if (/^<a\b/.test(l)) {
+      const hrefMatch = t.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const href = (hrefMatch?.[1] ?? hrefMatch?.[2] ?? '').trim();
+      if (href && !/^(javascript|vbscript|data):/i.test(href)) {
+        activeLinkHref = href;
+        activeLinkRuns = [];
+      }
+    } else if (l === '</a>') {
+      if (activeLinkHref && activeLinkRuns.length > 0) {
+        runs.push(new ExternalHyperlink({ link: activeLinkHref, children: activeLinkRuns }));
+      }
+      activeLinkHref = null;
+      activeLinkRuns = [];
+    } else if (/^<(strong|b)(\s|>)/.test(l)) boldDepth++;
     else if (l === '</strong>' || l === '</b>') boldDepth = Math.max(0, boldDepth - 1);
     else if (/^<(em|i)(\s|>)/.test(l)) italicDepth++;
     else if (l === '</em>' || l === '</i>') italicDepth = Math.max(0, italicDepth - 1);
@@ -62,18 +94,20 @@ function parseInlineRuns(
     else if (/^<code(\s|>)/.test(l)) codeDepth++;
     else if (l === '</code>') codeDepth = Math.max(0, codeDepth - 1);
     else if (/^<br\s*\/?>$/.test(l)) {
-      runs.push(new TextRun({ break: 1 }));
+      pushRun(new TextRun({ break: 1 }));
     } else if (l.startsWith('<img')) {
-      const { src, alt } = extractImgAttrs(t);
-      const imgRun = tryParseImage(src);
+      const { src, alt, widthPx } = extractImgAttrs(t);
+      const imgRun = tryParseImage(src, widthPx);
       runs.push(imgRun || new TextRun({ text: `[Image: ${alt || 'Embedded Image'}]`, italics: true }));
     } else if (l.startsWith('<span') || l.startsWith('<font') || l.startsWith('<mark')) {
       const fontMatch = t.match(/font-family:\s*([^;"]+)/i) || t.match(/face=["']([^"']+)["']/i);
       const colorMatch = t.match(/(?:^|[\s;])color:\s*([^;"]+)/i) || t.match(/color=["']([^"']+)["']/i);
+      const bgMatch = t.match(/background-color:\s*([^;"]+)/i) || t.match(/data-color=["']([^"']+)["']/i);
       const sizeMatch = t.match(/font-size:\s*([^;"]+)/i);
       styleStack.push({
         font: fontMatch ? fontMatch[1].split(',')[0].trim().replace(/^['"]+|['"]+$/g, '') : undefined,
         color: parseColor(colorMatch ? colorMatch[1] : undefined),
+        highlight: parseColor(bgMatch ? bgMatch[1] : l.startsWith('<mark') ? '#fef08a' : undefined),
         size: parseFontSize(sizeMatch ? sizeMatch[1] : undefined),
       });
     } else if (l === '</span>' || l === '</font>' || l === '</mark>') {
@@ -83,26 +117,35 @@ function parseInlineRuns(
       if (text) {
         let effFont: string | undefined;
         let effColor: string | undefined;
+        let effHighlight: string | undefined;
         let effSize: number | undefined;
         for (const s of styleStack) {
           if (s.font) effFont = s.font;
           if (s.color) effColor = s.color;
+          if (s.highlight) effHighlight = s.highlight;
           if (s.size) effSize = s.size;
         }
-        runs.push(
+        pushRun(
           new TextRun({
             text,
             bold: defaultBold || boldDepth > 0,
             italics: defaultItalics || italicDepth > 0,
             strike: strikeDepth > 0,
-            underline: underlineDepth > 0 ? {} : undefined,
+            underline: underlineDepth > 0 || Boolean(activeLinkHref) ? {} : undefined,
             font: codeDepth > 0 ? 'Courier New' : effFont || undefined,
-            color: effColor,
+            color: effColor || (activeLinkHref ? '2563EB' : undefined),
+            shading: effHighlight
+              ? { type: ShadingType.CLEAR, color: 'auto', fill: effHighlight }
+              : undefined,
             size: effSize,
           })
         );
       }
     }
+  }
+
+  if (activeLinkHref && activeLinkRuns.length > 0) {
+    runs.push(new ExternalHyperlink({ link: activeLinkHref, children: activeLinkRuns }));
   }
 
   if (runs.length === 0) {
@@ -158,60 +201,104 @@ function appendListParagraphs(
   children: (Paragraph | Table)[],
   depth = 0
 ): void {
-  const liRegex = /<li([^>]*)>((?:(?!<li[\s>]).)*?)<\/li>/gis;
-  const matches = Array.from(listHtml.matchAll(liRegex));
+  const items = extractBalancedBlocks(listHtml, 'li');
   let idx = 1;
-  const indentLeft = depth > 0 ? depth * 360 : undefined;
+  const indentLeft = (depth + 1) * 360;
 
-  for (const m of matches) {
-    const attrs = m[1] || '';
-    const isChecked = attrs.includes('data-checked="true"') || /\bchecked\b/i.test(attrs);
+  for (const item of items) {
+    const isChecked =
+      item.openTag.includes('data-checked="true"') || /\bchecked\b/i.test(item.openTag);
     const prefix = ordered ? `${idx++}. ` : isTaskList ? (isChecked ? '☑ ' : '☐ ') : '• ';
-    const itemContent = m[2].replace(/<label[^>]*>.*?<\/label>/gis, '').trim();
-    const runs = parseInlineRuns(itemContent);
+
+    // Extract nested <ul>/<ol> blocks cleanly so they don't pollute this item's text
+    const nestedLists = [
+      ...extractBalancedBlocks(item.inner, 'ul').map((b) => ({ ...b, ordered: false })),
+      ...extractBalancedBlocks(item.inner, 'ol').map((b) => ({ ...b, ordered: true })),
+    ].sort((a, b) => a.start - b.start);
+
+    let ownHtml = item.inner;
+    for (let i = nestedLists.length - 1; i >= 0; i--) {
+      const nl = nestedLists[i];
+      ownHtml = ownHtml.slice(0, nl.start) + ownHtml.slice(nl.end);
+    }
+
+    const cleanedOwn = ownHtml.replace(/<label[^>]*>.*?<\/label>/gis, '').trim();
+    const runs = parseInlineRuns(cleanedOwn);
     children.push(
       new Paragraph({
-        indent: indentLeft ? { left: indentLeft } : undefined,
+        indent: { left: indentLeft },
         children: [new TextRun({ text: prefix }), ...runs],
       })
     );
+
+    for (const nl of nestedLists) {
+      const nestedTask = nl.openTag.includes('taskList') || nl.inner.includes('taskItem');
+      appendListParagraphs(nl.inner, nl.ordered, nestedTask, children, depth + 1);
+    }
   }
 }
 
 export async function createDocxFromHtml(html: string): Promise<Uint8Array> {
   const children: (Paragraph | Table)[] = [];
   const blockRegex =
-    /<(table|pre|h[1-6]|blockquote|ol|ul|p|li|div)\b[^>]*>(.*?)<\/\1>|<img\s+[^>]*\/?>|<hr\s*\/?>/gis;
-  let match: RegExpExecArray | null;
+    /<(table|pre|h[1-6]|blockquote|ol|ul|p|div)\b([^>]*)>|<(img|hr)\b[^>]*\/?>/gi;
 
-  while ((match = blockRegex.exec(html)) !== null) {
-    const fullTag = match[0];
-    const lowerTag = fullTag.toLowerCase();
+  let cursor = 0;
+  while (cursor < html.length) {
+    blockRegex.lastIndex = cursor;
+    const match = blockRegex.exec(html);
+    if (!match) break;
 
-    if (lowerTag.startsWith('<hr')) {
+    const fullOpen = match[0];
+    const lowerOpen = fullOpen.toLowerCase();
+
+    if (lowerOpen.startsWith('<hr')) {
       children.push(
         new Paragraph({
           border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'D1D5DB', space: 1 } },
           children: [],
         })
       );
+      cursor = match.index + fullOpen.length;
       continue;
     }
 
-    if (lowerTag.startsWith('<img')) {
-      const { src, alt } = extractImgAttrs(fullTag);
-      const imgRun = tryParseImage(src);
+    if (lowerOpen.startsWith('<img')) {
+      const { src, alt, widthPx, alignment } = extractImgAttrs(fullOpen);
+      const imgRun = tryParseImage(src, widthPx);
       children.push(
         new Paragraph({
+          alignment,
           children: [imgRun || new TextRun({ text: `[Image: ${alt || 'Embedded Image'}]`, italics: true })],
         })
       );
+      cursor = match.index + fullOpen.length;
       continue;
     }
 
     const tag = match[1].toLowerCase();
-    const innerHtml = (match[2] || '').trim();
-    if (!innerHtml) continue;
+    const subBlocks = extractBalancedBlocks(html.slice(match.index), tag);
+    const block = subBlocks[0];
+    if (!block) {
+      cursor = match.index + fullOpen.length;
+      continue;
+    }
+
+    cursor = match.index + block.end;
+    const innerHtml = block.inner.trim();
+
+    // Handle explicit Solstice Page Break blocks
+    if (
+      block.openTag.includes('data-page-break="true"') ||
+      block.openTag.includes('page-break-divider')
+    ) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+      continue;
+    }
+
+    const alignment = getAlignment(block.openTag);
+    const indentLeft = parseParagraphIndent(block.openTag);
+    const lineSpacing = parseLineSpacing(block.openTag);
 
     if (tag === 'table') {
       children.push(parseTable(innerHtml));
@@ -221,10 +308,10 @@ export async function createDocxFromHtml(html: string): Promise<Uint8Array> {
         children.push(new Paragraph({ children: [new TextRun({ text: line, font: 'Courier New' })] }));
       }
     } else if (tag === 'ol') {
-      appendListParagraphs(innerHtml, true, false, children);
+      appendListParagraphs(innerHtml, true, false, children, 0);
     } else if (tag === 'ul') {
-      const isTaskList = fullTag.includes('taskList') || innerHtml.includes('taskItem');
-      appendListParagraphs(innerHtml, false, isTaskList, children);
+      const isTaskList = block.openTag.includes('taskList') || innerHtml.includes('taskItem');
+      appendListParagraphs(innerHtml, false, isTaskList, children, 0);
     } else if (tag === 'blockquote') {
       const quoteBlocks = innerHtml.match(/<p[^>]*>.*?<\/p>/gis);
       const segments = quoteBlocks && quoteBlocks.length > 0 ? quoteBlocks : [innerHtml];
@@ -233,25 +320,29 @@ export async function createDocxFromHtml(html: string): Promise<Uint8Array> {
         if (runs.length > 0) {
           children.push(
             new Paragraph({
-              alignment: getAlignment(fullTag),
-              indent: { left: 480 },
+              alignment,
+              indent: { left: (indentLeft || 0) + 480 },
+              spacing: lineSpacing ? { line: lineSpacing } : undefined,
               children: runs,
             })
           );
         }
       }
+    } else if (tag === 'p' && (!innerHtml || /^<br\s*\/?>$/i.test(innerHtml))) {
+      // Preserve intentional blank spacing paragraphs
+      children.push(new Paragraph({ children: [] }));
     } else {
-      const alignment = getAlignment(fullTag);
       const runs = parseInlineRuns(innerHtml);
       if (runs.length === 0) continue;
-
-      if (HEADING_MAP[tag]) {
-        children.push(new Paragraph({ heading: HEADING_MAP[tag], alignment, children: runs }));
-      } else if (tag === 'li') {
-        children.push(new Paragraph({ alignment, children: [new TextRun({ text: '• ' }), ...runs] }));
-      } else {
-        children.push(new Paragraph({ alignment, children: runs }));
-      }
+      children.push(
+        new Paragraph({
+          heading: HEADING_MAP[tag],
+          alignment,
+          indent: indentLeft ? { left: indentLeft } : undefined,
+          spacing: lineSpacing ? { line: lineSpacing } : undefined,
+          children: runs,
+        })
+      );
     }
   }
 

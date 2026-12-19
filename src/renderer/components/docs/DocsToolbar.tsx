@@ -30,29 +30,33 @@ export const DocsToolbar: React.FC<DocsToolbarProps> = ({
   onOpenFindReplace,
 }) => {
   const [isEditable, setIsEditable] = useState(editor?.isEditable ?? true);
+  const [, setSelectionTick] = useState(0);
 
   useEffect(() => {
     if (!editor) return;
     setIsEditable(editor.isEditable);
-    const syncEditable = () => {
+    const syncToolbar = () => {
       setIsEditable(editor.isEditable);
+      setSelectionTick((t) => (t + 1) % 100000);
     };
-    editor.on('update', syncEditable);
-    editor.on('transaction', syncEditable);
+    editor.on('update', syncToolbar);
+    editor.on('selectionUpdate', syncToolbar);
+    editor.on('transaction', syncToolbar);
     return () => {
-      editor.off('update', syncEditable);
-      editor.off('transaction', syncEditable);
+      editor.off('update', syncToolbar);
+      editor.off('selectionUpdate', syncToolbar);
+      editor.off('transaction', syncToolbar);
     };
   }, [editor]);
 
   if (!editor) {
-    return <div className="h-11 bg-surface-container-low/70 dark:bg-surface" />;
+    return <div className="h-11 bg-[#f6f8fb] dark:bg-[#0e0f12]" />;
   }
 
   return (
-    <div className="bg-surface-container-low/70 dark:bg-surface px-4 py-1 select-none shrink-0 z-20 print:hidden">
-      {/* Sleek rounded full-width pill with visible overflow to prevent menu clipping & vertical scroll */}
-      <div className="flex items-center justify-between w-full bg-surface-container-lowest/90 dark:bg-surface-container px-2.5 py-1 rounded-full border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.3)] relative overflow-visible">
+    <div className="bg-[#f6f8fb] dark:bg-[#0e0f12] px-4 py-1.5 select-none shrink-0 z-20 print:hidden">
+      {/* Crisp elevated floating toolbar matching Hub & PDF controls */}
+      <div className="flex items-center justify-between w-full bg-surface-container-lowest dark:bg-[#1c1d21] px-2.5 py-1 rounded-2xl border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.03)] relative overflow-visible">
         <div className="flex items-center gap-1 min-w-0 overflow-visible">
           <ToolbarHistory
             editor={editor}
@@ -63,7 +67,7 @@ export const DocsToolbar: React.FC<DocsToolbarProps> = ({
             onSearchMenus={onOpenFindReplace}
           />
 
-          <div className="h-4 w-px bg-slate-300/50 mx-0.5 shrink-0" />
+          <div className="h-4 w-px bg-slate-900/[0.08] dark:bg-white/[0.08] mx-0.5 shrink-0" />
 
           {/* Formatting Controls Container - disabled when in Viewing mode */}
           <div
@@ -75,7 +79,7 @@ export const DocsToolbar: React.FC<DocsToolbarProps> = ({
           >
             <ToolbarTypography editor={editor} />
 
-            <div className="h-4 w-px bg-slate-300/50 mx-0.5 shrink-0" />
+            <div className="h-4 w-px bg-slate-900/[0.08] dark:bg-white/[0.08] mx-0.5 shrink-0" />
 
             <ToolbarLayout
               editor={editor}

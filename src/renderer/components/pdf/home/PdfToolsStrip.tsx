@@ -60,7 +60,7 @@ export const PdfToolsStrip: React.FC<PdfToolsStripProps> = ({
               key={tool.id}
               type="button"
               onClick={() => onOpenTool(tool.id)}
-              className="group p-4 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] hover:-translate-y-0.5 active:scale-[0.99]"
+              className="group p-4 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] hover:-translate-y-0.5 active:scale-[0.99]"
             >
               <div className="flex items-center justify-center pb-3">
                 <PdfToolIllustration

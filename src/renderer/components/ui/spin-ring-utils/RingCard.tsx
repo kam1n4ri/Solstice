@@ -118,19 +118,23 @@ export function RingCard({
 
   const [top, upper, lower, bottom] = isDark ? item.darkTones : item.lightTones;
   const Icon = item.icon;
-  const glowLayer = isDark
-    ? item.light.glow.replace(/rgba\(255,\s*255,\s*255,\s*0\.\d+\)/g, 'rgba(255,255,255,0.055)')
-    : item.light.glow;
-  const mesh = [
-    glowLayer,
-    `linear-gradient(${item.light.angle}deg, ${top} 0%, ${upper} 34%, ${lower} 68%, ${bottom} 100%)`,
-  ].join(', ');
+  const mesh = isDark
+    ? [
+        `radial-gradient(125% 78% at 22% -12%, color-mix(in srgb, ${item.glow} 27%, transparent) 0%, color-mix(in srgb, ${item.glow} 8%, transparent) 42%, transparent 72%)`,
+        `radial-gradient(85% 55% at 88% 108%, color-mix(in srgb, ${item.glow} 12%, transparent) 0%, transparent 65%)`,
+        'linear-gradient(145deg, rgba(255,255,255,0.055) 0%, transparent 45%)',
+        `linear-gradient(175deg, ${top} 0%, ${upper} 36%, ${lower} 72%, ${bottom} 100%)`,
+      ].join(', ')
+    : [
+        item.light.glow,
+        `linear-gradient(${item.light.angle}deg, ${top} 0%, ${upper} 34%, ${lower} 68%, ${bottom} 100%)`,
+      ].join(', ');
 
   return (
     <motion.article
       onClick={onPick}
       aria-hidden={!isFront}
-      className="group/rcard absolute left-0 top-0 overflow-hidden rounded-[18px] cursor-pointer antialiased"
+      className="group/rcard absolute left-0 top-0 overflow-hidden rounded-[20px] cursor-pointer antialiased"
       style={{
         width,
         height,
@@ -140,21 +144,33 @@ export function RingCard({
         opacity,
         filter,
         backgroundImage: mesh,
-        color: isDark ? '#eceef2' : '#111827',
+        color: isDark ? '#f5f5f7' : '#111827',
         boxShadow: isDark
-          ? '0 20px 44px -14px rgba(0, 0, 0, 0.48)'
+          ? `0 24px 52px -14px rgba(0, 0, 0, 0.48), 0 0 0 1px color-mix(in srgb, ${item.glow} 16%, rgba(255,255,255,0.09)), inset 0 1px 0 rgba(255, 255, 255, 0.14)`
           : '0 20px 42px -16px rgba(15, 23, 42, 0.14)',
         backfaceVisibility: 'hidden',
       }}
     >
+      {/* Razor-thin luminous specular top edge in Dark Mode */}
+      {isDark && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-4 top-0 h-px"
+          style={{
+            background: `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${item.glow} 68%, white) 50%, transparent 100%)`,
+            opacity: isFront ? 0.92 : 0.4,
+          }}
+        />
+      )}
+
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: GRAIN,
           backgroundSize: '140px 140px',
-          mixBlendMode: isDark ? 'soft-light' : 'soft-light',
-          opacity: isDark ? 0.14 : 0.22,
+          mixBlendMode: 'soft-light',
+          opacity: isDark ? 0.03 : 0.22,
         }}
       />
 
@@ -170,7 +186,13 @@ export function RingCard({
           <span
             className="relative shrink-0 h-8 w-8 rounded-xl flex items-center justify-center"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.05)',
+              backgroundColor: isDark
+                ? `color-mix(in srgb, ${item.glow} 15%, rgba(255,255,255,0.05))`
+                : 'rgba(15,23,42,0.05)',
+              boxShadow: isDark
+                ? `inset 0 1px 0 rgba(255,255,255,0.16), 0 0 0 1px color-mix(in srgb, ${item.glow} 22%, rgba(255,255,255,0.06))`
+                : undefined,
+              color: isDark ? `color-mix(in srgb, ${item.glow} 58%, white)` : undefined,
             }}
           >
             {item.isOpen && !reduce && (
@@ -178,13 +200,15 @@ export function RingCard({
                 aria-hidden
                 className="absolute inset-0 rounded-xl"
                 style={{
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.09)',
+                  backgroundColor: isDark
+                    ? `color-mix(in srgb, ${item.glow} 28%, transparent)`
+                    : 'rgba(15,23,42,0.09)',
                 }}
                 animate={{ scale: [1, 1.32, 1], opacity: [0.65, 0, 0.65] }}
                 transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
               />
             )}
-            <Icon className="relative z-10 h-4 w-4 opacity-80" strokeWidth={1.7} aria-hidden />
+            <Icon className="relative z-10 h-4 w-4 opacity-90" strokeWidth={1.75} aria-hidden />
           </span>
         </div>
 
@@ -194,11 +218,12 @@ export function RingCard({
             play={isFront}
             isOpen={item.isOpen}
             isDark={isDark}
+            accent={item.glow}
           />
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <p className="opacity-65 truncate" style={{ fontSize: Math.max(10.5, Math.round(width * 0.044)) }}>
+          <p className="opacity-70 truncate" style={{ fontSize: Math.max(10.5, Math.round(width * 0.044)) }}>
             {item.note}
           </p>
 
@@ -206,7 +231,10 @@ export function RingCard({
             <span
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-medium shrink-0 transition-transform duration-200 group-hover/rcard:translate-x-0.5"
               style={{
-                backgroundColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.06)',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.11)' : 'rgba(15,23,42,0.06)',
+                boxShadow: isDark
+                  ? 'inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(255,255,255,0.10)'
+                  : undefined,
               }}
             >
               <span>{item.isOpen ? 'Switch' : 'Open'}</span>

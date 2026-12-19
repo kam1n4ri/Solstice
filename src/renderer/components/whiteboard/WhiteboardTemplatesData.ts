@@ -5,6 +5,8 @@ import { getFlowchartSkeletons } from './templates/flowchartTemplate';
 import { getMindmapSkeletons } from './templates/mindmapTemplate';
 import { getWireframeSkeletons } from './templates/wireframeTemplate';
 import { getRetroSkeletons } from './templates/retroTemplate';
+import { getKanbanSkeletons } from './templates/kanbanTemplate';
+import { getTimelineSkeletons } from './templates/timelineTemplate';
 
 export function getWhiteboardTemplateElements(templateId: string): OrderedExcalidrawElement[] {
   let skeletons: ExcalidrawElementSkeleton[] = [];
@@ -21,6 +23,12 @@ export function getWhiteboardTemplateElements(templateId: string): OrderedExcali
       break;
     case 'retro':
       skeletons = getRetroSkeletons();
+      break;
+    case 'kanban':
+      skeletons = getKanbanSkeletons();
+      break;
+    case 'timeline':
+      skeletons = getTimelineSkeletons();
       break;
     default:
       skeletons = [];

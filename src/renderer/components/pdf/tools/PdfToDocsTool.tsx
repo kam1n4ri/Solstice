@@ -136,7 +136,7 @@ export const PdfToDocsTool: React.FC<PdfToDocsToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1c1e24] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       <PdfToolHeader
         title="PDF to Docs"
         fileName={fileData && !result ? fileName : undefined}
@@ -146,7 +146,7 @@ export const PdfToDocsTool: React.FC<PdfToDocsToolProps> = ({
             <button
               type="button"
               onClick={handleSelectFile}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2b2f3a] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
               <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
@@ -157,8 +157,8 @@ export const PdfToDocsTool: React.FC<PdfToDocsToolProps> = ({
 
       {result?.filePath ? (
         <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 overflow-y-auto">
-          <div className="w-full max-w-md rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] p-6 text-center">
-            <div className="w-11 h-11 rounded-2xl bg-[#f6f8fb] dark:bg-[#2b2f3a] mx-auto flex items-center justify-center text-on-surface mb-3.5">
+          <div className="w-full max-w-md rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] p-6 text-center">
+            <div className="w-11 h-11 rounded-2xl bg-[#f6f8fb] dark:bg-[#24262c] mx-auto flex items-center justify-center text-on-surface mb-3.5">
               <Check className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-semibold text-on-surface">Ready in Solstice Docs</h3>
@@ -184,7 +184,7 @@ export const PdfToDocsTool: React.FC<PdfToDocsToolProps> = ({
                 <button
                   type="button"
                   onClick={() => result.filePath && window.solsticeAPI?.revealInFolder?.(result.filePath)}
-                  className="h-9 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#2b2f3a] hover:bg-slate-200/70 dark:hover:bg-[#323745] text-on-surface inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#24262c] hover:bg-slate-200/70 dark:hover:bg-[#2c2e36] text-on-surface inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
                   <span>Show in Folder</span>
@@ -192,7 +192,7 @@ export const PdfToDocsTool: React.FC<PdfToDocsToolProps> = ({
                 <button
                   type="button"
                   onClick={() => { setResult(null); setFileData(null); setFilePath(null); }}
-                  className="h-9 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#2b2f3a] hover:bg-slate-200/70 dark:hover:bg-[#323745] text-on-surface inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#24262c] hover:bg-slate-200/70 dark:hover:bg-[#2c2e36] text-on-surface inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
                   <span>Convert Another</span>
@@ -215,7 +215,7 @@ export const PdfToDocsTool: React.FC<PdfToDocsToolProps> = ({
         />
       ) : (
         <div className="flex-1 flex flex-col items-center px-6 sm:px-10 pt-8 pb-12 overflow-y-auto">
-          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
+          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
             <div className="flex items-center gap-4 p-5 border-b border-slate-900/[0.05] dark:border-white/[0.06] bg-[#fcf7f9]/55 dark:bg-[#2a2126]/60">
               <div className="w-16 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-900/[0.06]">
                 <PdfPageThumb
@@ -244,7 +244,7 @@ export const PdfToDocsTool: React.FC<PdfToDocsToolProps> = ({
                   type="text"
                   value={docTitle}
                   onChange={(e) => setDocTitle(e.target.value)}
-                  className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] text-xs font-medium text-on-surface focus:outline-none focus:ring-1 focus:ring-slate-900/15 dark:focus:ring-white/15"
+                  className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] text-xs font-medium text-on-surface focus:outline-none focus:ring-1 focus:ring-slate-900/15 dark:focus:ring-white/15"
                   placeholder="Converted PDF"
                 />
               </div>

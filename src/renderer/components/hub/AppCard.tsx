@@ -22,7 +22,7 @@ const SHORT_LABEL: Record<string, string> = {
   docs: 'Documents & writing',
   pdf: 'Reader & PDF tools',
   whiteboard: 'Canvas & diagrams',
-  photo: 'Layers & retouching',
+  toolbox: 'Everyday utilities',
 };
 
 const UPCOMING_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -49,7 +49,7 @@ export const AppCard: React.FC<AppCardProps> = ({ tool, onLaunch }) => {
   if (!tool.isAvailable) {
     const UpcomingIcon = UPCOMING_ICON[tool.id] || Layers;
     return (
-      <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-surface-container-lowest/70 dark:bg-[#242730]/75 border border-slate-900/[0.045] dark:border-white/[0.06] text-on-surface-variant">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-surface-container-lowest/70 dark:bg-[#1c1d21]/75 border border-slate-900/[0.045] dark:border-white/[0.06] text-on-surface-variant">
         <div className="flex items-center gap-2.5 min-w-0">
           <UpcomingIcon className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0" />
           <span className="text-[12.5px] font-medium truncate">{displayName}</span>
@@ -76,7 +76,7 @@ export const AppCard: React.FC<AppCardProps> = ({ tool, onLaunch }) => {
       }}
       className={cn(
         'group flex flex-col overflow-hidden rounded-2xl text-left cursor-pointer select-none transition-all duration-200',
-        'bg-surface-container-lowest dark:bg-[#242730]',
+        'bg-surface-container-lowest dark:bg-[#1c1d21]',
         'border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12]',
         'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)]',
         'hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.24)]',

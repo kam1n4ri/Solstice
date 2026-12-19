@@ -27,7 +27,7 @@ interface HubWorkspaceStorageCardProps {
 }
 
 const SMALL_PILL_CLS =
-  'h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-[11.5px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.24)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer';
+  'h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-[11.5px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.24)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer';
 
 /** Connects live Solstice workspace storage stats to the motion-powered UsageMeter component. */
 export const HubWorkspaceStorageCard: React.FC<HubWorkspaceStorageCardProps> = ({
@@ -45,7 +45,7 @@ export const HubWorkspaceStorageCard: React.FC<HubWorkspaceStorageCardProps> = (
           { id: 'docs', label: 'Documents', bytes: 0, fileCount: 0 },
           { id: 'pdf', label: 'PDFs', bytes: 0, fileCount: 0 },
           { id: 'whiteboard', label: 'Whiteboards', bytes: 0, fileCount: 0 },
-          { id: 'photo', label: 'Photos', bytes: 0, fileCount: 0 },
+          { id: 'recipes', label: 'Recipes', bytes: 0, fileCount: 0 },
           { id: 'fonts', label: 'Fonts', bytes: 0, fileCount: 0 },
         ];
 

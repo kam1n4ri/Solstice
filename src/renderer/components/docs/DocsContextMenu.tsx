@@ -1,6 +1,7 @@
 import React, { useRef, useState, useLayoutEffect, useEffect } from 'react';
 import { Editor } from '@tiptap/react';
-import { MousePointer2 } from 'lucide-react';
+import { Copy, MousePointer2 } from 'lucide-react';
+import { copySelection } from './docsClipboardHelper';
 import {
   DocsContextMenuItem,
   DocsContextMenuDivider,
@@ -84,6 +85,7 @@ export const DocsContextMenu: React.FC<DocsContextMenuProps> = ({
 
   if (!position || !editor) return null;
 
+  const isEditable = editor.isEditable;
   const hasSelection = !editor.state.selection.empty;
   const isInTable = editor.isActive('table');
   const isInImage = editor.isActive('image');
@@ -98,55 +100,73 @@ export const DocsContextMenu: React.FC<DocsContextMenuProps> = ({
         left: coords ? `${coords.x}px` : `${position.x}px`,
         visibility: coords ? 'visible' : 'hidden',
       }}
-      className="fixed z-50 min-w-[210px] max-w-[250px] p-1.5 rounded-xl bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/35 shadow-xl text-xs text-on-surface select-none animate-in fade-in zoom-in-95 duration-100"
+      className="fixed z-50 min-w-[210px] max-w-[250px] p-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] text-xs text-on-surface select-none animate-in fade-in zoom-in-95 duration-100"
     >
-      <ContextMenuClipboardGroup
-        editor={editor}
-        hasSelection={hasSelection}
-        onClose={onClose}
-      />
+      {isEditable ? (
+        <>
+          <ContextMenuClipboardGroup
+            editor={editor}
+            hasSelection={hasSelection}
+            onClose={onClose}
+          />
 
-      {isLink && (
-        <ContextMenuLinkGroup
-          editor={editor}
-          currentLinkUrl={currentLinkUrl}
-          onOpenLinkModal={onOpenLinkModal}
-          onClose={onClose}
-        />
+          {isLink && (
+            <ContextMenuLinkGroup
+              editor={editor}
+              currentLinkUrl={currentLinkUrl}
+              onOpenLinkModal={onOpenLinkModal}
+              onClose={onClose}
+            />
+          )}
+
+          {isInTable && (
+            <ContextMenuTableGroup
+              editor={editor}
+              onClose={onClose}
+            />
+          )}
+
+          {isInImage && (
+            <ContextMenuImageGroup
+              editor={editor}
+              onClose={onClose}
+            />
+          )}
+
+          {!isInImage && (
+            <ContextMenuFormatGroup
+              editor={editor}
+              onClose={onClose}
+            />
+          )}
+
+          {!isInTable && !isInImage && (
+            <ContextMenuInsertGroup
+              editor={editor}
+              isLink={isLink}
+              onOpenLinkModal={onOpenLinkModal}
+              onOpenImageModal={onOpenImageModal}
+              onClose={onClose}
+            />
+          )}
+
+          <DocsContextMenuDivider />
+        </>
+      ) : (
+        <>
+          <DocsContextMenuItem
+            label="Copy"
+            icon={<Copy className="h-3.5 w-3.5" />}
+            shortcut="Ctrl+C"
+            disabled={!hasSelection}
+            onClick={() => {
+              void copySelection(editor);
+              onClose();
+            }}
+          />
+          <DocsContextMenuDivider />
+        </>
       )}
-
-      {isInTable && (
-        <ContextMenuTableGroup
-          editor={editor}
-          onClose={onClose}
-        />
-      )}
-
-      {isInImage && (
-        <ContextMenuImageGroup
-          editor={editor}
-          onClose={onClose}
-        />
-      )}
-
-      {!isInImage && (
-        <ContextMenuFormatGroup
-          editor={editor}
-          onClose={onClose}
-        />
-      )}
-
-      {!isInTable && !isInImage && (
-        <ContextMenuInsertGroup
-          editor={editor}
-          isLink={isLink}
-          onOpenLinkModal={onOpenLinkModal}
-          onOpenImageModal={onOpenImageModal}
-          onClose={onClose}
-        />
-      )}
-
-      <DocsContextMenuDivider />
       <DocsContextMenuItem
         label="Select all"
         icon={<MousePointer2 className="h-3.5 w-3.5" />}

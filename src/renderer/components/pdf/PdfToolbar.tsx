@@ -105,13 +105,13 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
 
   return (
     <div className="no-print absolute top-3 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none select-none">
-      <div className="pointer-events-auto bg-white/95 dark:bg-[#242730]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.08] rounded-2xl px-2 py-1 flex items-center gap-0.5 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.14)] text-xs font-sans relative flex-wrap justify-center">
+      <div className="pointer-events-auto bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.08] rounded-2xl px-2 py-1 flex items-center gap-0.5 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.14)] text-xs font-sans relative flex-wrap justify-center">
         <PdfPageNavigator currentPage={currentPage} numPages={numPages} onPageChange={onPageChange} />
 
         <div className="h-4 w-px bg-slate-900/[0.07] dark:bg-white/[0.09] mx-1.5" />
 
         {/* Tool Group with smooth gliding active pill */}
-        <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-[#f6f8fb]/80 dark:bg-[#1c1e24]/80">
+        <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-[#f6f8fb]/80 dark:bg-[#141518]/80">
           {tools.map((t) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;
@@ -136,7 +136,7 @@ export const PdfToolbar: React.FC<PdfToolbarProps> = (props) => {
                     <motion.span
                       layoutId="pdf-toolbar-active-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-xl bg-white dark:bg-[#2b2f3a] shadow-[0_1px_3px_rgba(15,23,42,0.09)] -z-10"
+                      className="absolute inset-0 rounded-xl bg-white dark:bg-[#24262c] shadow-[0_1px_3px_rgba(15,23,42,0.09)] -z-10"
                     />
                   )}
                   <Icon className="w-3.5 h-3.5" />

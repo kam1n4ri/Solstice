@@ -26,6 +26,8 @@ pub struct WhiteboardSaveResult {
     #[serde(rename = "filePath")]
     pub file_path: Option<String>,
     pub title: Option<String>,
+    #[serde(rename = "isExternal")]
+    pub is_external: Option<bool>,
     pub error: Option<String>,
 }
 

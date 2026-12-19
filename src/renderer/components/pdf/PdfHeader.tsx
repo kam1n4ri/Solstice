@@ -39,7 +39,7 @@ export const PdfHeader: React.FC<PdfHeaderProps> = ({
     statusText.toLowerCase().includes('error') || statusText.toLowerCase().includes('failed');
 
   return (
-    <header className="h-[52px] border-b border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#242730] px-3.5 sm:px-5 flex items-center justify-between gap-4 shrink-0 select-none">
+    <header className="h-[52px] border-b border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#1c1d21] px-3.5 sm:px-5 flex items-center justify-between gap-4 shrink-0 select-none">
       {/* Left: Back, Solstice pdf brand, and Editable Title */}
       <div className="flex items-center gap-2 min-w-0">
         <button
@@ -71,7 +71,7 @@ export const PdfHeader: React.FC<PdfHeaderProps> = ({
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
           placeholder="Untitled document"
-          className="bg-transparent hover:bg-[#f6f8fb] dark:hover:bg-[#1c1e24] focus:bg-[#f6f8fb] dark:focus:bg-[#1c1e24] px-2.5 py-1 rounded-xl text-[13px] font-semibold text-on-surface focus:outline-none transition-colors w-40 sm:w-64 truncate"
+          className="bg-transparent hover:bg-[#f6f8fb] dark:hover:bg-[#141518] focus:bg-[#f6f8fb] dark:focus:bg-[#141518] px-2.5 py-1 rounded-xl text-[13px] font-semibold text-on-surface focus:outline-none transition-colors w-40 sm:w-64 truncate"
           title="Click to rename document"
         />
       </div>
@@ -92,7 +92,7 @@ export const PdfHeader: React.FC<PdfHeaderProps> = ({
             type="button"
             onClick={onRevealFolder}
             title={`Show in folder (${filePath})`}
-            className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1e24] hover:bg-slate-900/[0.06] dark:hover:bg-[#2b2f3a] text-slate-500 hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-[0.97]"
+            className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-900/[0.06] dark:hover:bg-[#24262c] text-slate-500 hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-[0.97]"
           >
             <Folder className="h-3.5 w-3.5" />
           </button>

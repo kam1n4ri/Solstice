@@ -4,16 +4,16 @@
 
 ---
 
-## 1. Core Surface Hierarchy (Light Mode & Soft Graphite Dark Mode)
+## 1. Core Surface Hierarchy (Light Mode — Dark Mode Paused for Future Redesign)
 
-| Layer | Light Mode | Soft Graphite Dark Mode | Usage |
-| :--- | :--- | :--- | :--- |
-| **Outer App Rail / Sidebar** | `bg-surface-container-low` (`#f3f4f6` family) | `#16171c` | Left navigation rail behind the inset canvas |
-| **Inset Workspace Canvas** | `#f6f8fb` | `#1c1e24` | Rounded inset container (`rounded-2xl`, whisper border `border-outline-variant/25 dark:border-white/[0.06]`) |
-| **Elevated Cards & Controls** | `#ffffff` (`bg-surface-container-lowest`) | `#242730` | Content cards, search inputs, preview containers, white buttons |
-| **Hover / Secondary Surface** | `#f6f8fb` or `rgba(15,23,42,0.045)` | `#2b2f3a` / `#323745` | Subtle hover lift, secondary borderless actions |
-| **Primary Ink** | `#141416` (`text-on-surface`) | `#f1f3f7` | Headings, active navigation labels, card titles |
-| **Muted Text & Counts** | `text-slate-500` / `text-slate-400` | `text-slate-400` / `text-slate-500` | Subtitles, counts, file sizes, timestamps |
+| Layer | Light Mode | Usage |
+| :--- | :--- | :--- |
+| **Outer App Rail / Sidebar** | `bg-surface-container-low` (`#f3f4f6` family) | Left navigation rail behind the inset canvas |
+| **Inset Workspace Canvas** | `#f6f8fb` | Rounded inset container (`rounded-2xl`, whisper border `border-outline-variant/25`) |
+| **Elevated Cards & Controls** | `#ffffff` (`bg-surface-container-lowest`) | Content cards, search inputs, preview containers, white buttons |
+| **Hover / Secondary Surface** | `#f6f8fb` or `rgba(15,23,42,0.045)` | Subtle hover lift, secondary borderless actions |
+| **Primary Ink** | `#141416` (`text-on-surface`) | Headings, active navigation labels, card titles |
+| **Muted Text & Counts** | `text-slate-500` / `text-slate-400` | Subtitles, counts, file sizes, timestamps |
 
 ---
 

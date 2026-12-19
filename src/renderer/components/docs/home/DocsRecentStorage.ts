@@ -6,13 +6,31 @@ export interface RecentDocItem {
   filePath?: string;
   format: 'docx' | 'md' | 'html' | 'txt';
   lastModified: number;
+  fileSize?: number;
   snippet?: string;
   previewHtml?: string;
+  starred?: boolean;
 }
 
 const STORAGE_KEY = 'solstice_recent_documents';
+const DOCS_STARRED_STORAGE_KEY = 'solstice:docs:starred_docs';
 const DOCS_DISMISSED_STORAGE_KEY = 'solstice:docs:dismissed_recents';
 const SUPPORTED_EXTS = ['.html', '.htm', '.docx', '.md', '.txt'];
+
+function getStarredDocs(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DOCS_STARRED_STORAGE_KEY);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveStarredDocs(set: Set<string>): void {
+  try {
+    localStorage.setItem(DOCS_STARRED_STORAGE_KEY, JSON.stringify(Array.from(set)));
+  } catch {}
+}
 
 function getDismissedDocs(): Set<string> {
   try {
@@ -70,7 +88,7 @@ export function recordRecentDocFromEditor(
     title: title || 'Untitled document',
     filePath: filePath || undefined,
     format: cleanFormat,
-    snippet: editor ? editor.getText().replace(/\s+/g, ' ').slice(0, 200) : '',
+    snippet: editor ? editor.getText().replace(/\s+/g, ' ').slice(0, 220) : '',
     previewHtml: editor ? editor.getHTML().slice(0, 1000) : '',
   });
 }
@@ -81,14 +99,19 @@ export function getRecentDocs(): RecentDocItem[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    // Ensure legacy sample data and unsupported formats are pruned
-    const cleaned = parsed.filter(
-      (d) =>
-        d &&
-        typeof d.id === 'string' &&
-        !d.id.startsWith('sample-') &&
-        (!d.filePath || SUPPORTED_EXTS.some((ext) => d.filePath!.toLowerCase().endsWith(ext)))
-    );
+    const starred = getStarredDocs();
+    const cleaned = parsed
+      .filter(
+        (d) =>
+          d &&
+          typeof d.id === 'string' &&
+          !d.id.startsWith('sample-') &&
+          (!d.filePath || SUPPORTED_EXTS.some((ext) => d.filePath!.toLowerCase().endsWith(ext)))
+      )
+      .map((d) => ({
+        ...d,
+        starred: starred.has(d.filePath || d.id) || Boolean(d.starred),
+      }));
     if (cleaned.length !== parsed.length) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
     }
@@ -103,11 +126,11 @@ export function saveRecentDoc(item: {
   title: string;
   filePath?: string;
   format?: string;
+  fileSize?: number;
   snippet?: string;
   previewHtml?: string;
 }): RecentDocItem[] {
   try {
-    // Only supported formats are stored in Recent Documents
     if (item.filePath && !SUPPORTED_EXTS.some((ext) => item.filePath!.toLowerCase().endsWith(ext))) {
       return getRecentDocs();
     }
@@ -116,12 +139,16 @@ export function saveRecentDoc(item: {
     if (item.id) undismissRecentDoc(item.id);
 
     const existing = getRecentDocs();
+    const starred = getStarredDocs();
     const cleanFormat = getFormatFromPath(
       item.filePath,
       (item.format as RecentDocItem['format']) || 'html'
     );
 
     const targetKey = item.filePath || item.id || `doc-${Date.now()}`;
+    const prevMatch = existing.find(
+      (doc) => doc.id === targetKey || (item.filePath && doc.filePath === item.filePath)
+    );
     const filtered = existing.filter((doc) => {
       if (item.filePath && doc.filePath === item.filePath) return false;
       if (item.id && doc.id === item.id) return false;
@@ -135,8 +162,10 @@ export function saveRecentDoc(item: {
       filePath: item.filePath,
       format: cleanFormat,
       lastModified: Date.now(),
+      fileSize: item.fileSize ?? prevMatch?.fileSize,
       snippet: item.snippet || '',
       previewHtml: item.previewHtml || '',
+      starred: starred.has(targetKey) || Boolean(prevMatch?.starred),
     };
 
     const updated = [newItem, ...filtered].slice(0, 30);
@@ -145,6 +174,28 @@ export function saveRecentDoc(item: {
   } catch {
     return getRecentDocs();
   }
+}
+
+export function toggleStarredDoc(idOrPath: string): RecentDocItem[] {
+  const starred = getStarredDocs();
+  if (starred.has(idOrPath)) {
+    starred.delete(idOrPath);
+  } else {
+    starred.add(idOrPath);
+  }
+  saveStarredDocs(starred);
+
+  const updated = getRecentDocs().map((doc) => {
+    const key = doc.filePath || doc.id;
+    if (doc.id === idOrPath || doc.filePath === idOrPath || key === idOrPath) {
+      return { ...doc, starred: starred.has(idOrPath) };
+    }
+    return doc;
+  });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch {}
+  return updated;
 }
 
 export function removeRecentDoc(idOrPath: string): RecentDocItem[] {
@@ -162,7 +213,6 @@ export async function fetchMergedRecentDocs(): Promise<RecentDocItem[]> {
   try {
     if (window.solsticeAPI?.getRecentFiles) {
       const backendFiles = await window.solsticeAPI.getRecentFiles();
-      // Display all supported documents (.html, .docx, .md, .txt) in Solstice Docs recents
       const docsFiles = backendFiles.filter(
         (f) =>
           f.tool === 'docs' &&
@@ -172,8 +222,7 @@ export async function fetchMergedRecentDocs(): Promise<RecentDocItem[]> {
 
       const local = getRecentDocs();
       const localMap = new Map(local.map((d) => [d.filePath || d.id, d]));
-
-      // 1. Authoritative backend documents on disk (excluding explicitly dismissed entries)
+      const starred = getStarredDocs();
       const dismissed = getDismissedDocs();
       const seen = new Set<string>();
       const merged: RecentDocItem[] = [];
@@ -190,12 +239,13 @@ export async function fetchMergedRecentDocs(): Promise<RecentDocItem[]> {
           filePath: file.filePath,
           format: fileFormat,
           lastModified: file.lastModified,
+          fileSize: file.fileSize,
           snippet: cached?.snippet || '',
           previewHtml: cached?.previewHtml || '',
+          starred: starred.has(file.filePath) || Boolean(cached?.starred),
         });
       }
 
-      // 2. Overwrite localStorage with sanitized list to purge phantom duplicates & renamed files
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       return merged;
     }
@@ -236,15 +286,28 @@ export async function removeRecentDocAsync(
 }
 
 export function formatDocsDate(timestamp: number): string {
-  const d = new Date(timestamp);
-  const now = new Date();
-  const diffDays = Math.floor((now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
+  const now = Date.now();
+  const diffMinutes = Math.floor((now - timestamp) / (1000 * 60));
+  const diffHours = Math.floor(diffMinutes / 60);
+  const diffDays = Math.floor(diffHours / 24);
 
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const formattedDate = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  if (diffMinutes < 1) return 'Just now';
+  if (diffMinutes < 60) return `${diffMinutes}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays < 7) return `${diffDays}d ago`;
 
-  if (diffDays <= 7) {
-    return `Opened ${formattedDate}`;
-  }
-  return formattedDate;
+  return new Date(timestamp).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+export function formatDocsFileSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(kb >= 100 ? 0 : 1)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
 }

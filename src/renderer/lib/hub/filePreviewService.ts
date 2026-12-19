@@ -5,7 +5,7 @@ import { readPdfBytesRaw } from '@/lib/pdf/pdfRawIpc';
 
 export interface FilePreviewData {
   status: 'ready' | 'error';
-  kind: 'docs' | 'pdf' | 'whiteboard' | 'photo' | 'unknown';
+  kind: 'docs' | 'pdf' | 'whiteboard' | 'unknown';
   format?: string;
   textTitle?: string;
   textLines?: string[];
@@ -22,7 +22,7 @@ function cacheKey(file: RecentFileRecord): string {
 }
 
 function toPreviewKind(tool: RecentFileRecord['tool']): FilePreviewData['kind'] {
-  if (tool === 'docs' || tool === 'pdf' || tool === 'whiteboard' || tool === 'photo') {
+  if (tool === 'docs' || tool === 'pdf' || tool === 'whiteboard') {
     return tool;
   }
   return 'unknown';
@@ -30,6 +30,15 @@ function toPreviewKind(tool: RecentFileRecord['tool']): FilePreviewData['kind'] 
 
 export function getCachedFilePreview(file: RecentFileRecord): FilePreviewData | undefined {
   return previewCache.get(cacheKey(file));
+}
+
+export function invalidateFilePreview(filePath: string): void {
+  const prefix = `${filePath}::`;
+  for (const key of previewCache.keys()) {
+    if (key.startsWith(prefix)) {
+      previewCache.delete(key);
+    }
+  }
 }
 
 function enqueuePdfRender(filePath: string, lastModified = 0): Promise<string | undefined> {
@@ -122,20 +131,40 @@ function enqueuePdfRender(filePath: string, lastModified = 0): Promise<string | 
 async function renderWhiteboardPreviewUrl(rawJson: string): Promise<string | undefined> {
   try {
     const parsed = JSON.parse(rawJson);
-    const elements = Array.isArray(parsed?.elements)
+    let elements = Array.isArray(parsed?.elements)
       ? parsed.elements.filter((el: { isDeleted?: boolean }) => el && !el.isDeleted)
       : [];
+    let appState = parsed?.appState || {};
+    let files = parsed?.files || null;
+
+    if (
+      elements.length === 0 &&
+      (typeof parsed?.tldrawFileFormatVersion === 'number' ||
+        Array.isArray(parsed?.records) ||
+        (parsed?.store && typeof parsed.store === 'object'))
+    ) {
+      const { parseWhiteboardSnapshot } = await import(
+        '@/components/whiteboard/whiteboardSnapshotParser'
+      );
+      const converted = parseWhiteboardSnapshot(rawJson);
+      if (converted?.elements) {
+        elements = converted.elements.filter((el: { isDeleted?: boolean }) => el && !el.isDeleted);
+        appState = converted.appState || {};
+        files = converted.files || null;
+      }
+    }
+
     if (elements.length === 0) return undefined;
 
     const { exportToSvg } = await import('@excalidraw/excalidraw');
     const svg = await exportToSvg({
       elements,
       appState: {
-        ...(parsed.appState || {}),
+        ...appState,
         exportBackground: false,
         viewBackgroundColor: 'transparent',
       },
-      files: parsed.files || null,
+      files,
       exportPadding: 16,
     });
 

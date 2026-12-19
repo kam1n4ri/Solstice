@@ -5,8 +5,8 @@ export type ToolId =
   | 'whiteboard'
   | 'video'
   | 'audio'
-  | 'photo'
-  | 'pdf';
+  | 'pdf'
+  | 'toolbox';
 
 export type ToolCategory = 'all' | 'productivity' | 'media' | 'utility';
 

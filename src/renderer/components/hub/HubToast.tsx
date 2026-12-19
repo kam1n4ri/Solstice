@@ -27,7 +27,7 @@ export const HubToast: React.FC<HubToastProps> = ({ toast, onDismiss }) => {
       <div
         className={cn(
           'flex items-center gap-3 pl-3.5 pr-2.5 py-2.5 rounded-2xl border backdrop-blur-md',
-          'bg-surface-container-lowest/95 dark:bg-[#242730]/95 text-on-surface',
+          'bg-surface-container-lowest/95 dark:bg-[#1c1d21]/95 text-on-surface',
           'border-outline-variant/25 dark:border-white/[0.08]',
           'shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.42)]'
         )}

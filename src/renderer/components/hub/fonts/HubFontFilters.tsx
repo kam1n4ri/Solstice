@@ -122,7 +122,7 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
               className={cn(
                 'relative h-7 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer',
                 inputMode === 'search'
-                  ? 'bg-surface-container-lowest dark:bg-[#2b2f3a] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                  ? 'bg-surface-container-lowest dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
                   : 'text-slate-400 dark:text-slate-500 hover:text-on-surface'
               )}
             >
@@ -141,7 +141,7 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
               className={cn(
                 'relative h-7 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer',
                 inputMode === 'preview'
-                  ? 'bg-surface-container-lowest dark:bg-[#2b2f3a] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                  ? 'bg-surface-container-lowest dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
                   : 'text-slate-400 dark:text-slate-500 hover:text-on-surface'
               )}
             >

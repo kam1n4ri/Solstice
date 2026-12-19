@@ -11,7 +11,7 @@ interface HubUpdatesViewProps {
 }
 
 const SOFT_BUTTON_CLS =
-  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-55';
+  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-55';
 
 const SOFT_BLUE_BUTTON_CLS =
   'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl text-xs font-medium bg-blue-500/[0.1] dark:bg-blue-400/[0.16] text-blue-600/90 dark:text-blue-300 hover:bg-blue-500/[0.16] dark:hover:bg-blue-400/[0.24] active:scale-[0.98] transition-all cursor-pointer';

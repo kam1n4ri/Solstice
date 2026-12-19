@@ -6,30 +6,13 @@ import { initTauriBridge } from './lib/tauriBridge';
 // Initialize the native Tauri bridge for window.solsticeAPI
 initTauriBridge();
 
-// Apply saved theme preferences on boot and follow OS changes in 'system' mode
-const applySavedTheme = () => {
-  const savedTheme = localStorage.getItem('solstice-theme');
-  if (
-    savedTheme === 'dark' ||
-    (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  ) {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
-  }
-};
-
-applySavedTheme();
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if (localStorage.getItem('solstice-theme') === 'system') {
-    applySavedTheme();
-  }
-});
-window.addEventListener('storage', (e) => {
-  if (e.key === 'solstice-theme') {
-    applySavedTheme();
-  }
-});
+// Lock Solstice to Light Mode and clear any legacy theme preference
+document.documentElement.classList.remove('dark');
+try {
+  localStorage.removeItem('solstice-theme');
+} catch {
+  // Ignore storage access errors
+}
 
 // Suppress the default browser/webview context menu (Back / Reload / Inspect Element)
 // while keeping custom app context menus and native text-input Copy/Paste working.

@@ -72,10 +72,10 @@ export const PdfRecentActions: React.FC<PdfRecentActionsProps> = ({
         aria-label={`Actions for ${item.title}.pdf`}
         className={cn(
           'h-7 w-7 rounded-xl flex items-center justify-center transition-all cursor-pointer outline-none',
-          'bg-white/95 dark:bg-[#242730]/95 text-on-surface border border-outline-variant/25 dark:border-white/[0.08]',
+          'bg-white/95 dark:bg-[#1c1d21]/95 text-on-surface border border-outline-variant/25 dark:border-white/[0.08]',
           'shadow-[0_2px_8px_rgba(15,23,42,0.10)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.34)]',
-          'hover:bg-white dark:hover:bg-[#2b2f3a] active:scale-[0.95]',
-          menuOpen && 'bg-white dark:bg-[#2b2f3a]'
+          'hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.95]',
+          menuOpen && 'bg-white dark:bg-[#24262c]'
         )}
       >
         <MoreHorizontal className="w-4 h-4" />
@@ -84,7 +84,7 @@ export const PdfRecentActions: React.FC<PdfRecentActionsProps> = ({
       {menuOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-1.5 w-44 p-1.5 rounded-2xl bg-white/95 dark:bg-[#242730]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] z-50 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-0 mt-1.5 w-44 p-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] z-50 animate-in fade-in zoom-in-95 duration-100"
         >
           <button
             type="button"

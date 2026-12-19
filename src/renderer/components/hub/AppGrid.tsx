@@ -32,7 +32,7 @@ export const AppGrid: React.FC<AppGridProps> = ({
 
   if (tools.length === 0 && (!isSearching || recentFiles.length === 0)) {
     return (
-      <div className="h-52 flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+      <div className="h-52 flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <div className="h-10 w-10 rounded-full bg-slate-900/[0.045] dark:bg-white/[0.07] flex items-center justify-center text-outline mb-3">
           <SearchX className="h-4 w-4" />
         </div>

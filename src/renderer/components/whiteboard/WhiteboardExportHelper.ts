@@ -4,6 +4,7 @@ import {
   serializeAsJSON,
 } from '@excalidraw/excalidraw';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import type { WhiteboardExportFormat } from './WhiteboardHeader';
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -23,7 +24,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 export async function exportWhiteboard(
   api: ExcalidrawImperativeAPI,
   title: string,
-  format: 'png' | 'svg' | 'json',
+  format: WhiteboardExportFormat,
   flashStatus: (msg: string) => void
 ): Promise<void> {
   try {
@@ -32,18 +33,22 @@ export async function exportWhiteboard(
     const appState = api.getAppState();
     const files = api.getFiles();
 
-    if (format === 'json') {
+    if (format === 'json' || format === 'excalidraw') {
       const data = serializeAsJSON(elements, appState, files, 'local');
       const res = await window.solsticeAPI?.whiteboardExportFile?.({
         defaultName: title,
-        format: 'json',
+        format,
         data,
       });
       if (res?.canceled) {
         flashStatus('All changes saved');
         return;
       }
-      flashStatus('Exported JSON');
+      if (!res?.success) {
+        flashStatus('Export failed');
+        return;
+      }
+      flashStatus(format === 'excalidraw' ? 'Exported .excalidraw' : 'Exported JSON');
       return;
     }
 
@@ -75,6 +80,10 @@ export async function exportWhiteboard(
         flashStatus('All changes saved');
         return;
       }
+      if (!res?.success) {
+        flashStatus('Export failed');
+        return;
+      }
       flashStatus('Exported SVG');
     } else if (format === 'png') {
       const blob = await exportToBlob({
@@ -97,6 +106,10 @@ export async function exportWhiteboard(
       });
       if (res?.canceled) {
         flashStatus('All changes saved');
+        return;
+      }
+      if (!res?.success) {
+        flashStatus('Export failed');
         return;
       }
       flashStatus('Exported PNG');

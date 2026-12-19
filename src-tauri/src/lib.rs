@@ -4,10 +4,14 @@ pub mod docs_commands;
 pub mod docs_engine;
 pub mod docs_save;
 pub mod docs_types;
+pub mod ffmpeg_engine;
 pub mod font_commands;
 pub mod font_engine;
 pub mod font_types;
+pub mod gallerydl_commands;
+pub mod gallerydl_engine;
 pub mod image_engine;
+pub mod lecture_vision;
 pub mod pdf_annotation_store;
 pub mod pdf_build_engine;
 pub mod pdf_commands;
@@ -30,22 +34,29 @@ pub mod pdfium_to_docs;
 pub mod pdfium_to_docs_html;
 #[cfg(test)]
 mod pdfium_text_tests;
-pub mod photo_commands;
-pub mod photo_engine;
-pub mod photo_types;
 pub mod preview_cache;
 pub mod qpdf_engine;
+pub mod recipes_commands;
+pub mod recipes_runner;
+pub mod recipes_steps;
+pub mod recipes_store;
+pub mod recipes_types;
 pub mod tesseract_engine;
+pub mod toolbox_commands;
+pub mod toolbox_history;
 pub mod whiteboard_commands;
 pub mod whiteboard_engine;
 pub mod whiteboard_types;
 pub mod window_close;
 pub mod workspace_commands;
+pub mod ytdlp_commands;
+pub mod ytdlp_engine;
 
 use commands::*;
 use file_preview::*;
 use docs_commands::*;
 use font_commands::*;
+use gallerydl_commands::*;
 use image_engine::*;
 use pdf_annotation_store::*;
 use pdf_build_engine::*;
@@ -56,11 +67,13 @@ use pdf_pdfium_commands::*;
 use pdf_qpdf_commands::*;
 use pdf_raw_commands::*;
 use pdf_tool_commands::*;
-use photo_commands::*;
 use preview_cache::*;
+use recipes_commands::*;
+use toolbox_commands::*;
 use whiteboard_commands::*;
 use window_close::{cancel_close, close_window, handle_window_event, CloseHandshakeState};
 use workspace_commands::{get_solstice_storage_info, open_solstice_folder};
+use ytdlp_commands::*;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -69,6 +82,9 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .manage(CloseHandshakeState::default())
+        .manage(ToolboxCancelState::default())
+        .manage(YtdlpCancelState::default())
+        .manage(GalleryDlCancelState::default())
         .on_window_event(|window, event| {
             handle_window_event(window, event);
         })
@@ -133,13 +149,35 @@ pub fn run() {
             whiteboard_save_file,
             whiteboard_auto_save,
             whiteboard_export_file,
-            photo_open_file,
-            photo_pick_image_layer,
-            photo_auto_save,
-            photo_export_file,
             save_installed_font,
             import_local_font,
             delete_installed_font,
+            recipes_list,
+            recipes_save,
+            recipes_delete,
+            recipes_pick_input_files,
+            recipes_pick_export_folder,
+            recipes_run,
+            toolbox_pick_video,
+            toolbox_probe_video,
+            toolbox_extract_lecture_slides,
+            toolbox_cancel_lecture_scan,
+            toolbox_preview_video_frame,
+            toolbox_nudge_slide_frame,
+            toolbox_read_slide_full,
+            toolbox_build_lecture_pdf,
+            toolbox_default_download_dir,
+            toolbox_pick_download_folder,
+            toolbox_probe_media_url,
+            toolbox_download_media,
+            toolbox_cancel_media_download,
+            toolbox_history_list,
+            toolbox_history_remove,
+            toolbox_history_clear,
+            toolbox_open_output_file,
+            toolbox_probe_gallery_url,
+            toolbox_download_gallery,
+            toolbox_cancel_gallery_download,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -11,7 +11,7 @@ pub struct CloseHandshakeState {
 }
 
 fn should_flush_before_close(label: &str) -> bool {
-    matches!(label, "tool-docs" | "tool-whiteboard" | "tool-pdf" | "tool-photo")
+    matches!(label, "tool-docs" | "tool-whiteboard" | "tool-pdf")
 }
 
 pub fn emit_tool_closed(window: &Window) {

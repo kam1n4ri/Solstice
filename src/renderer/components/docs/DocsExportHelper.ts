@@ -29,7 +29,13 @@ export async function exportDocument(
   editor: Editor | null,
   title: string,
   format: 'docx' | 'pdf' | 'md' | 'html' | 'txt'
-): Promise<{ success: boolean; canceled?: boolean; filePath?: string; error?: string }> {
+): Promise<{
+  success: boolean;
+  canceled?: boolean;
+  viaPrintDialog?: boolean;
+  filePath?: string;
+  error?: string;
+}> {
   if (!editor) return { success: false, error: 'No editor instance' };
   const safeTitle = sanitizeFilename(title);
   const html = editor.getHTML();
@@ -80,7 +86,7 @@ export async function exportDocument(
     }
     case 'pdf': {
       window.print();
-      break;
+      return { success: true, viaPrintDialog: true };
     }
     case 'docx': {
       if (binaryData) {

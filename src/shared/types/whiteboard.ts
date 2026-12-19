@@ -18,6 +18,7 @@ export interface WhiteboardSaveResult {
   canceled?: boolean;
   filePath?: string;
   title?: string;
+  isExternal?: boolean;
   error?: string;
 }
 
@@ -38,7 +39,7 @@ export interface WhiteboardAutoSaveResult {
 
 export interface WhiteboardExportPayload {
   defaultName?: string;
-  format: 'png' | 'svg' | 'json';
+  format: 'png' | 'svg' | 'excalidraw' | 'json';
   data: string;
 }
 

@@ -3,6 +3,7 @@ export * from './types/common';
 export * from './types/docs';
 export * from './types/whiteboard';
 export * from './types/pdf';
-export * from './types/photo';
 export * from './types/fonts';
+export * from './types/recipes';
+export * from './types/toolbox';
 export * from './types/api';

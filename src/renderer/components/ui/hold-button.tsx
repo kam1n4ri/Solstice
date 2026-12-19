@@ -35,7 +35,7 @@ const VARIANT_CLASSES: Record<
       'bg-rose-100/95 dark:bg-rose-900/60 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200',
   },
   neutral: {
-    base: 'bg-surface-container-lowest dark:bg-surface-container border-outline-variant/25 dark:border-white/[0.06] text-on-surface hover:bg-white dark:hover:bg-[#2b2f3a]',
+    base: 'bg-surface-container-lowest dark:bg-surface-container border-outline-variant/25 dark:border-white/[0.06] text-on-surface hover:bg-white dark:hover:bg-[#24262c]',
     fill: 'bg-slate-200/75 dark:bg-white/[0.14]',
     complete:
       'bg-slate-100 dark:bg-[#232939] border-outline-variant/45 dark:border-white/[0.16] text-on-surface',

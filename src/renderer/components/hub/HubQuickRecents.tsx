@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, FileText, Image, PenTool } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, FileText, PenTool } from 'lucide-react';
 import { RecentFileRecord, ToolId } from '@shared/types';
 import { HubFilePreviewStage } from './files/HubFilePreviewStage';
 
@@ -16,7 +16,6 @@ const TOOL_META: Record<
   docs: { label: 'Docs', Icon: FileText },
   pdf: { label: 'PDF', Icon: BookOpen },
   whiteboard: { label: 'Board', Icon: PenTool },
-  photo: { label: 'Photo', Icon: Image },
 };
 
 function formatModified(timestamp: number): string {
@@ -42,7 +41,7 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
         <div className="flex items-center gap-2">
           <h2 className="text-xs font-semibold text-on-surface">Recent Files</h2>
           {files.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-900/[0.045] dark:bg-white/[0.07] text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] text-slate-400 dark:text-slate-500">
               {files.length}
             </span>
           )}
@@ -61,8 +60,8 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
       </div>
 
       {files.length === 0 ? (
-        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-6 py-8 text-center text-xs text-slate-400 dark:text-slate-500">
-          Files you open or create in Docs, PDF, Whiteboard, or Photo will appear here.
+        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-6 py-8 text-center text-xs text-slate-400 dark:text-slate-500">
+          Files you open or create in Docs, PDF, or Whiteboard will appear here.
         </div>
       ) : recentSlice.length === 1 ? (
         (() => {
@@ -80,7 +79,7 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
                   onOpenFile(file.tool, file.filePath);
                 }
               }}
-              className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.24)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.992] transition-all duration-200 cursor-pointer outline-none"
+              className="solstice-glass-elevated group flex flex-col sm:flex-row overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.992] transition-all duration-200 cursor-pointer outline-none"
             >
               <div className="w-full sm:w-52 h-36 sm:h-32 shrink-0 overflow-hidden">
                 <HubFilePreviewStage file={file} />
@@ -98,7 +97,7 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
                   </p>
                 </div>
 
-                <span className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#f6f8fb] dark:bg-[#2b2f3a] text-xs font-medium text-on-surface group-hover:bg-slate-900/[0.05] dark:group-hover:bg-[#323745] transition-colors shrink-0">
+                <span className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-xs font-medium text-on-surface group-hover:bg-slate-900/[0.05] dark:group-hover:bg-[#2c2e36] transition-colors shrink-0">
                   <span>Resume</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
@@ -123,13 +122,13 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
                     onOpenFile(file.tool, file.filePath);
                   }
                 }}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#242730] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.24)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.988] transition-all duration-200 cursor-pointer text-left outline-none"
+                className="solstice-glass-elevated group flex flex-col overflow-hidden rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.988] transition-all duration-200 cursor-pointer text-left outline-none"
               >
                 <div className="h-32 w-full overflow-hidden">
                   <HubFilePreviewStage file={file} />
                 </div>
 
-                <div className="px-3.5 py-3 flex items-center justify-between gap-2 border-t border-slate-900/[0.045] dark:border-white/[0.06]">
+                <div className="px-3.5 py-3 flex items-center justify-between gap-2 border-t border-slate-900/[0.045] dark:border-white/[0.07]">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-on-surface truncate">
                       {file.fileName}
@@ -138,8 +137,8 @@ export const HubQuickRecents: React.FC<HubQuickRecentsProps> = ({
                       {formatModified(file.lastModified)}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-900/[0.045] dark:bg-white/[0.07] text-slate-500 dark:text-slate-400 shrink-0">
-                    <Icon className="h-2.5 w-2.5" />
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-slate-400 dark:text-slate-400 shrink-0">
+                    <Icon className="h-3 w-3" />
                     <span>{meta.label}</span>
                   </span>
                 </div>

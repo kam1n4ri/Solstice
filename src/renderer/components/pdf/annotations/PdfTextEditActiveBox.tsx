@@ -197,7 +197,7 @@ export const PdfTextEditActiveBox: React.FC<PdfTextEditActiveBoxProps> = ({
         <div
           onMouseDown={startDragMove}
           title="Drag to move (or Alt + Arrow keys to nudge 1px)"
-          className="absolute -top-2.5 right-2 h-3.5 px-1.5 rounded-full bg-white dark:bg-[#242730] border border-slate-900/[0.1] shadow-xs flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-grab active:cursor-grabbing opacity-0 group-hover/editbox:opacity-100 transition-opacity"
+          className="absolute -top-2.5 right-2 h-3.5 px-1.5 rounded-full bg-white dark:bg-[#1c1d21] border border-slate-900/[0.1] shadow-xs flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-grab active:cursor-grabbing opacity-0 group-hover/editbox:opacity-100 transition-opacity"
         >
           <GripHorizontal className="w-3 h-3" />
         </div>

@@ -86,7 +86,7 @@ export const PdfSplitPageCard: React.FC<PdfSplitPageCardProps> = ({
       {/* Crisp Sheet */}
       <div
         className={cn(
-          'relative w-full aspect-[3/4] rounded-xl overflow-hidden bg-white dark:bg-[#242730] transition-all duration-200 flex items-center justify-center',
+          'relative w-full aspect-[3/4] rounded-xl overflow-hidden bg-white dark:bg-[#1c1d21] transition-all duration-200 flex items-center justify-center',
           showSelection && isSelected
             ? 'ring-2 ring-[#141416] dark:ring-white shadow-[0_12px_26px_-10px_rgba(15,23,42,0.18)]'
             : 'border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)]'
@@ -113,7 +113,7 @@ export const PdfSplitPageCard: React.FC<PdfSplitPageCardProps> = ({
               'absolute top-2 left-2 w-5 h-5 rounded-full flex items-center justify-center transition-all shadow-xs',
               isSelected
                 ? 'bg-[#141416] dark:bg-white text-white dark:text-[#141416] opacity-100'
-                : 'bg-white/95 dark:bg-[#2b2f3a] border border-slate-900/[0.15] text-transparent opacity-0 group-hover:opacity-100'
+                : 'bg-white/95 dark:bg-[#24262c] border border-slate-900/[0.15] text-transparent opacity-0 group-hover:opacity-100'
             )}
           >
             <Check className="w-3 h-3 stroke-[2.4]" />
@@ -140,7 +140,7 @@ export const PdfSplitPageCard: React.FC<PdfSplitPageCardProps> = ({
               'absolute bottom-2 right-2 h-7 px-2 rounded-lg text-[10px] font-medium inline-flex items-center gap-1 transition-all cursor-pointer shadow-xs',
               isCutAfter
                 ? 'bg-[#141416] dark:bg-white text-white dark:text-[#141416] opacity-100'
-                : 'bg-white/95 dark:bg-[#242730]/95 text-slate-600 dark:text-slate-300 border border-slate-900/[0.08] opacity-0 group-hover:opacity-100 hover:text-on-surface'
+                : 'bg-white/95 dark:bg-[#1c1d21]/95 text-slate-600 dark:text-slate-300 border border-slate-900/[0.08] opacity-0 group-hover:opacity-100 hover:text-on-surface'
             )}
             title={isCutAfter ? `Remove cut after Page ${pageNumber}` : `Cut after Page ${pageNumber}`}
           >
