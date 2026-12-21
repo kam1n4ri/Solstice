@@ -211,9 +211,13 @@ pub fn toolbox_open_output_file(app: AppHandle, file_path: String) -> Result<(),
 
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let clean_target = crate::engine_paths::clean_native_path(canon.clone());
         std::process::Command::new("cmd")
             .args(["/C", "start", ""])
-            .arg(&canon)
+            .arg(&clean_target)
+            .creation_flags(CREATE_NO_WINDOW)
             .spawn()
             .map_err(|e| format!("Could not open file: {}", e))?;
     }

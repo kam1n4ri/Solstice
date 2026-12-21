@@ -3,6 +3,7 @@ import { listen } from '@tauri-apps/api/event';
 import {
   BuildLecturePdfPayload,
   BuildLecturePdfResult,
+  ConvertFileItem,
   DownloadGalleryPayload,
   DownloadGalleryResult,
   DownloadMediaPayload,
@@ -10,11 +11,14 @@ import {
   DownloadProgressEvent,
   ExtractLecturePayload,
   ExtractLectureResult,
+  FileConvertProgressEvent,
+  FileConvertResult,
   GalleryProgressEvent,
   GalleryUrlInfo,
   LectureProgressEvent,
   MediaUrlInfo,
   NudgeSlideResult,
+  RunFileConvertPayload,
   ToolboxHistoryItem,
   VideoMetaInfo,
 } from '@shared/types/toolbox';
@@ -186,6 +190,62 @@ export const tauriToolboxBridge = {
     let unsubscribed = false;
     let unlistenFn: (() => void) | null = null;
     listen<GalleryProgressEvent>('gallerydl-download-progress', (event) => {
+      if (!unsubscribed) callback(event.payload);
+    })
+      .then((fn) => {
+        if (unsubscribed) fn();
+        else unlistenFn = fn;
+      })
+      .catch(() => {});
+    return () => {
+      unsubscribed = true;
+      unlistenFn?.();
+    };
+  },
+
+  // ── File Converter (Images, Video & Audio) ──
+
+  toolboxPickConvertFiles: async (): Promise<string[]> => {
+    try {
+      return await invoke<string[]>('toolbox_pick_convert_files');
+    } catch {
+      return [];
+    }
+  },
+
+  toolboxPickConvertFolder: async (): Promise<string | null> => {
+    try {
+      return await invoke<string | null>('toolbox_pick_convert_folder');
+    } catch {
+      return null;
+    }
+  },
+
+  toolboxInspectConvertFiles: async (paths: string[]): Promise<ConvertFileItem[]> => {
+    try {
+      return await invoke<ConvertFileItem[]>('toolbox_inspect_convert_files', { paths });
+    } catch {
+      return [];
+    }
+  },
+
+  toolboxRunFileConvert: async (payload: RunFileConvertPayload): Promise<FileConvertResult> => {
+    return await invoke<FileConvertResult>('toolbox_run_file_convert', { payload });
+  },
+
+  toolboxCancelFileConvert: async (): Promise<boolean> => {
+    try {
+      await invoke('toolbox_cancel_file_convert');
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  onFileConvertProgress: (callback: (payload: FileConvertProgressEvent) => void): (() => void) => {
+    let unsubscribed = false;
+    let unlistenFn: (() => void) | null = null;
+    listen<FileConvertProgressEvent>('file-convert-progress', (event) => {
       if (!unsubscribed) callback(event.payload);
     })
       .then((fn) => {

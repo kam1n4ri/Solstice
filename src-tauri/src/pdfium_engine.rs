@@ -1,7 +1,8 @@
+use crate::engine_paths::resolve_bundled_resource_or_dev;
 use pdfium_render::prelude::*;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
-use tauri::{path::BaseDirectory, AppHandle, Manager};
+use tauri::AppHandle;
 
 static PDFIUM_INSTANCE: OnceLock<Result<Mutex<Pdfium>, String>> = OnceLock::new();
 
@@ -25,22 +26,7 @@ fn pdfium_lib_name() -> &'static str {
 
 pub fn resolve_pdfium_dir(app: Option<&AppHandle>) -> PathBuf {
     let rel = Path::new("engines").join("pdfium");
-    if let Some(handle) = app {
-        if let Ok(path) = handle.path().resolve(&rel, BaseDirectory::Resource) {
-            if path.join(pdfium_lib_name()).exists() {
-                return path;
-            }
-        }
-        if let Ok(res_dir) = handle.path().resource_dir() {
-            let nested = res_dir.join("resources").join(&rel);
-            if nested.join(pdfium_lib_name()).exists() {
-                return nested;
-            }
-        }
-    }
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("resources")
-        .join(&rel)
+    resolve_bundled_resource_or_dev(app, &rel, Some(Path::new(pdfium_lib_name())))
 }
 
 pub fn bind_pdfium(app: Option<&AppHandle>) -> Result<MutexGuard<'static, Pdfium>, String> {

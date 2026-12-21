@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRightLeft,
   ArrowUpRight,
   Clapperboard,
   Clock,
@@ -14,7 +15,7 @@ import {
 import { ToolboxHistoryItem } from '@shared/types/toolbox';
 import { cn } from '@/lib/utils';
 
-type HistoryFilter = 'all' | 'video-downloader' | 'photo-downloader' | 'lecture-capture';
+type HistoryFilter = 'all' | 'file-converter' | 'video-downloader' | 'photo-downloader' | 'lecture-capture';
 
 function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) return '';
@@ -121,6 +122,7 @@ export const ToolboxHistoryView: React.FC = () => {
       <div className="inline-flex items-center bg-white dark:bg-[#252529] rounded-xl p-1 border border-slate-900/[0.06] dark:border-transparent">
         {[
           { id: 'all' as const, label: 'All' },
+          { id: 'file-converter' as const, label: 'Converted' },
           { id: 'video-downloader' as const, label: 'Videos' },
           { id: 'photo-downloader' as const, label: 'Photos' },
           { id: 'lecture-capture' as const, label: 'Lecture PDFs' },
@@ -156,6 +158,7 @@ export const ToolboxHistoryView: React.FC = () => {
           {filtered.map((item) => {
             const isPdf = item.toolId === 'lecture-capture';
             const isPhoto = item.toolId === 'photo-downloader';
+            const isConverted = item.toolId === 'file-converter';
             return (
               <div
                 key={item.id}
@@ -176,6 +179,8 @@ export const ToolboxHistoryView: React.FC = () => {
                     <Clapperboard className="h-4.5 w-4.5 text-slate-600 dark:text-slate-300" />
                   ) : isPhoto ? (
                     <ImageDown className="h-4.5 w-4.5 text-slate-600 dark:text-slate-300" />
+                  ) : isConverted ? (
+                    <ArrowRightLeft className="h-4.5 w-4.5 text-slate-600 dark:text-slate-300" />
                   ) : (
                     <Download className="h-4.5 w-4.5 text-slate-600 dark:text-slate-300" />
                   )}

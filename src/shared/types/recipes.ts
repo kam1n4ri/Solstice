@@ -1,6 +1,8 @@
 export type RecipeNodeKind =
   | 'input_files'
   | 'photo_ai_upscale'
+  | 'image_stamp_logo'
+  | 'image_convert'
   | 'pdf_to_images'
   | 'images_to_pdf'
   | 'pdf_merge'
@@ -64,4 +66,31 @@ export interface RecipeRunResult {
   nextCounter: number;
   canceled?: boolean;
   error?: string | null;
+}
+
+export interface RecipeLogoInfo {
+  logoId: string;
+  fileName: string;
+  width: number;
+  height: number;
+  hasTransparency: boolean;
+  previewDataUrl: string;
+  bgMethod?: 'ai' | 'solid' | string | null;
+}
+
+export interface RecipeSampleImageInfo {
+  previewDataUrl: string;
+  width: number;
+  height: number;
+  fileName: string;
+  imageCount: number;
+}
+
+export interface StampLogoPlacement {
+  anchorX: 'left' | 'center' | 'right';
+  anchorY: 'top' | 'center' | 'bottom';
+  offsetXPercent: number;
+  offsetYPercent: number;
+  sizePercent: number;
+  opacity: number;
 }

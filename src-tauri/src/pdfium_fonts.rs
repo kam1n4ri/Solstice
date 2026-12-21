@@ -1,35 +1,13 @@
+use crate::engine_paths::resolve_bundled_resource_or_dev;
 use pdfium_render::prelude::*;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use tauri::{path::BaseDirectory, AppHandle, Manager};
+use tauri::AppHandle;
 
 pub fn resolve_fonts_dir(app: Option<&AppHandle>) -> PathBuf {
     let rel = Path::new("engines").join("fonts");
-    if let Some(handle) = app {
-        if let Ok(path) = handle.path().resolve(&rel, BaseDirectory::Resource) {
-            if path.join("DejaVuSans.ttf").exists() {
-                return path;
-            }
-        }
-        if let Ok(res_dir) = handle.path().resource_dir() {
-            let nested = res_dir.join("resources").join(&rel);
-            if nested.join("DejaVuSans.ttf").exists() {
-                return nested;
-            }
-        }
-    }
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(parent) = exe.parent() {
-            let sibling = parent.join(&rel);
-            if sibling.join("DejaVuSans.ttf").exists() {
-                return sibling;
-            }
-        }
-    }
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("resources")
-        .join(&rel)
+    resolve_bundled_resource_or_dev(app, &rel, Some(Path::new("DejaVuSans.ttf")))
 }
 
 fn bundled_font_filename(family: &str, bold: bool, italic: bool) -> &'static str {

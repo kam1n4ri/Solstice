@@ -1,3 +1,4 @@
+use crate::engine_paths::resolve_bundled_resource;
 use image::codecs::jpeg::JpegEncoder;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -6,7 +7,7 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{path::BaseDirectory, AppHandle, Manager};
+use tauri::AppHandle;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct GalleryItemPreview {
@@ -79,26 +80,7 @@ fn gallerydl_exe_name() -> &'static str {
 pub fn resolve_gallerydl_binary(app: Option<&AppHandle>) -> PathBuf {
     let exe = gallerydl_exe_name();
     let rel = Path::new("engines").join("gallery-dl").join("bin").join(exe);
-    if let Some(handle) = app {
-        if let Ok(path) = handle.path().resolve(&rel, BaseDirectory::Resource) {
-            if path.exists() {
-                return path;
-            }
-        }
-        if let Ok(res_dir) = handle.path().resource_dir() {
-            let nested = res_dir.join("resources").join(&rel);
-            if nested.exists() {
-                return nested;
-            }
-        }
-    }
-    let dev_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("resources")
-        .join(&rel);
-    if dev_path.exists() {
-        return dev_path;
-    }
-    PathBuf::from(exe)
+    resolve_bundled_resource(app, &rel, None).unwrap_or_else(|| PathBuf::from(exe))
 }
 
 fn configure_hidden(cmd: &mut Command) {

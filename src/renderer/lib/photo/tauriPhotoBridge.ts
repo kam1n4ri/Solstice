@@ -20,6 +20,7 @@ export const tauriPhotoBridge: Pick<
   | 'photoSaveProject'
   | 'photoListRecent'
   | 'photoRenameProject'
+  | 'photoExportAsset'
   | 'photoExportRgbaRaw'
 > = {
   photoPickImageFiles: async (multiple = false): Promise<string[]> => {
@@ -117,6 +118,24 @@ export const tauriPhotoBridge: Pick<
   photoRenameProject: async (oldPath: string, newTitle: string): Promise<PhotoSaveResult> => {
     try {
       return await invoke<PhotoSaveResult>('photo_rename_project', { oldPath, newTitle });
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  },
+
+  photoExportAsset: async (payload: {
+    assetId: string;
+    format: PhotoExportFormat;
+    quality: number;
+    defaultName: string;
+  }): Promise<PhotoSaveResult> => {
+    try {
+      return await invoke<PhotoSaveResult>('photo_export_asset', {
+        assetId: payload.assetId,
+        format: payload.format,
+        quality: Math.round(payload.quality),
+        defaultName: payload.defaultName || 'export',
+      });
     } catch (err) {
       return { success: false, error: String(err) };
     }

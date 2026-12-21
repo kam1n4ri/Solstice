@@ -1,9 +1,12 @@
 pub mod commands;
+pub mod converter_commands;
+pub mod file_converter;
 pub mod file_preview;
 pub mod docs_commands;
 pub mod docs_engine;
 pub mod docs_save;
 pub mod docs_types;
+pub mod engine_paths;
 pub mod ffmpeg_engine;
 pub mod font_commands;
 pub mod font_engine;
@@ -39,6 +42,7 @@ pub mod photo_ai_models;
 pub mod photo_ai_progress;
 pub mod photo_ai_rembg;
 pub mod photo_ai_upscale;
+pub mod photo_ai_upscale_tiles;
 pub mod photo_cleanup;
 pub mod photo_commands;
 pub mod photo_engine;
@@ -48,6 +52,7 @@ pub mod preview_cache;
 pub mod qpdf_engine;
 pub mod recipes_commands;
 pub mod recipes_io;
+pub mod recipes_logo;
 pub mod recipes_runner;
 pub mod recipes_steps;
 pub mod recipes_store;
@@ -64,6 +69,7 @@ pub mod ytdlp_commands;
 pub mod ytdlp_engine;
 
 use commands::*;
+use converter_commands::*;
 use file_preview::*;
 use docs_commands::*;
 use font_commands::*;
@@ -100,6 +106,7 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .manage(CloseHandshakeState::default())
         .manage(ToolboxCancelState::default())
+        .manage(ConverterCancelState::default())
         .manage(YtdlpCancelState::default())
         .manage(GalleryDlCancelState::default())
         .manage(PhotoAiDownloadState::default())
@@ -179,6 +186,7 @@ pub fn run() {
             photo_save_project,
             photo_list_recent,
             photo_rename_project,
+            photo_export_asset,
             photo_export_rgba_raw,
             photo_ai_get_capabilities,
             photo_ai_download_model,
@@ -199,6 +207,11 @@ pub fn run() {
             recipes_pick_input_files,
             recipes_pick_input_folder,
             recipes_pick_export_folder,
+            recipes_pick_logo,
+            recipes_read_logo_preview,
+            recipes_remove_logo_bg,
+            recipes_read_sample_image,
+            recipes_pick_sample_image,
             recipes_cancel_run,
             recipes_run,
             toolbox_pick_video,
@@ -221,6 +234,11 @@ pub fn run() {
             toolbox_probe_gallery_url,
             toolbox_download_gallery,
             toolbox_cancel_gallery_download,
+            toolbox_pick_convert_files,
+            toolbox_pick_convert_folder,
+            toolbox_inspect_convert_files,
+            toolbox_run_file_convert,
+            toolbox_cancel_file_convert,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

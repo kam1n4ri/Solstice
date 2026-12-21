@@ -1,11 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { RecipeDefinition, RecipeRunResult, ToolId } from '@shared/types';
+import {
+  RecipeLogoInfo,
+  RecipeSampleImageInfo,
+  StampLogoPlacement,
+} from '@shared/types/recipes';
 import { useTauriFileDrop } from '@/lib/useTauriFileDrop';
 import { HubToast, HubToastMessage } from '../HubToast';
 import { createBlankRecipe } from './recipeNodeCatalog';
 import { HubRecipesHome } from './HubRecipesHome';
 import { RecipeBuilderView } from './RecipeBuilderView';
 import { RecipeDeleteModal } from './RecipeDeleteModal';
+import { RecipeLogoPlacementModal } from './RecipeLogoPlacementModal';
+import { readPlacementFromConfig } from './logoPlacementGeometry';
 import { NodeLiveState } from './RecipeNodeCard';
 
 interface HubRecipesViewProps {
@@ -28,6 +35,15 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
   const [hoveredDropCardId, setHoveredDropCardId] = useState<string | null>(null);
   const [isDraggingGlobal, setIsDraggingGlobal] = useState(false);
   const [toast, setToast] = useState<HubToastMessage | null>(null);
+  const [pendingLogoPrompt, setPendingLogoPrompt] = useState<{
+    recipe: RecipeDefinition;
+    nodeId: string;
+    paths: string[];
+    fromBuilder: boolean;
+    logo: RecipeLogoInfo;
+    sample: RecipeSampleImageInfo;
+    initialPlacement: StampLogoPlacement;
+  } | null>(null);
 
   const activeRunIdRef = useRef<string | null>(null);
   const hoveredCardRef = useRef<string | null>(null);
@@ -80,17 +96,19 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
     await window.solsticeAPI?.recipesCancelRun?.();
   }, []);
 
-  const runRecipe = useCallback(
-    async (recipe: RecipeDefinition, explicitPaths?: string[], fromBuilder = false) => {
-      if (runningRecipeId) return;
-      const paths =
-        explicitPaths && explicitPaths.length > 0
-          ? explicitPaths
-          : (await window.solsticeAPI?.recipesPickInputFiles?.()) || [];
-      if (paths.length === 0) return;
-
+  const executeRecipeNow = useCallback(
+    async (
+      recipe: RecipeDefinition,
+      paths: string[],
+      fromBuilder: boolean,
+      persistRecipe: boolean
+    ) => {
       const toRun = { ...recipe, updatedAt: Date.now() };
-      await window.solsticeAPI?.recipesSave?.(toRun);
+      if (persistRecipe) {
+        const list = await window.solsticeAPI?.recipesSave?.(toRun);
+        if (list) setRecipes(list);
+        setEditingRecipe((cur) => (cur && cur.id === toRun.id ? toRun : cur));
+      }
 
       const runId = `run_${Date.now().toString(36)}`;
       activeRunIdRef.current = runId;
@@ -138,7 +156,50 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
         setRunningPercent(null);
       }
     },
-    [runningRecipeId, refreshRecipes, showToast]
+    [refreshRecipes, showToast]
+  );
+
+  const runRecipe = useCallback(
+    async (recipe: RecipeDefinition, explicitPaths?: string[], fromBuilder = false) => {
+      if (runningRecipeId) return;
+      const paths =
+        explicitPaths && explicitPaths.length > 0
+          ? explicitPaths
+          : (await window.solsticeAPI?.recipesPickInputFiles?.()) || [];
+      if (paths.length === 0) return;
+
+      // If this recipe has a Stamp Logo step set to "Place on 1st image", pop up the visual placer on the 1st real image
+      const stampNode = recipe.nodes.find(
+        (n) =>
+          n.kind === 'image_stamp_logo' &&
+          Boolean(n.config?.logoId) &&
+          n.config?.confirmOnRun !== false
+      );
+      if (stampNode && window.solsticeAPI?.recipesReadSampleImage && window.solsticeAPI?.recipesReadLogoPreview) {
+        const [sample, logo] = await Promise.all([
+          window.solsticeAPI.recipesReadSampleImage(paths),
+          window.solsticeAPI.recipesReadLogoPreview(
+            String(stampNode.config.logoId),
+            String(stampNode.config.logoName || '')
+          ),
+        ]);
+        if (sample && logo) {
+          setPendingLogoPrompt({
+            recipe,
+            nodeId: stampNode.id,
+            paths,
+            fromBuilder,
+            logo,
+            sample,
+            initialPlacement: readPlacementFromConfig(stampNode.config || {}),
+          });
+          return;
+        }
+      }
+
+      await executeRecipeNow(recipe, paths, fromBuilder, true);
+    },
+    [runningRecipeId, executeRecipeNow]
   );
 
   const runRecipeOnFolder = useCallback(
@@ -265,6 +326,41 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
           recipeName={deleteTarget.name}
           onCancel={() => setDeleteTarget(null)}
           onConfirm={handleConfirmDelete}
+        />
+      )}
+
+      {pendingLogoPrompt && (
+        <RecipeLogoPlacementModal
+          mode="run"
+          logo={pendingLogoPrompt.logo}
+          initialPlacement={pendingLogoPrompt.initialPlacement}
+          initialSample={pendingLogoPrompt.sample}
+          onCancel={() => setPendingLogoPrompt(null)}
+          onConfirm={({ placement, saveToRecipe, dontAskAgain }) => {
+            const prompt = pendingLogoPrompt;
+            setPendingLogoPrompt(null);
+            const updatedRecipe: RecipeDefinition = {
+              ...prompt.recipe,
+              nodes: prompt.recipe.nodes.map((n) =>
+                n.id === prompt.nodeId
+                  ? {
+                      ...n,
+                      config: {
+                        ...n.config,
+                        anchorX: placement.anchorX,
+                        anchorY: placement.anchorY,
+                        offsetXPercent: placement.offsetXPercent,
+                        offsetYPercent: placement.offsetYPercent,
+                        sizePercent: placement.sizePercent,
+                        opacity: placement.opacity,
+                        confirmOnRun: dontAskAgain ? false : n.config.confirmOnRun,
+                      },
+                    }
+                  : n
+              ),
+            };
+            void executeRecipeNow(updatedRecipe, prompt.paths, prompt.fromBuilder, saveToRecipe);
+          }}
         />
       )}
 

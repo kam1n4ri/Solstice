@@ -1,10 +1,11 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Clapperboard, Clock, Download, ImageDown, LayoutGrid } from 'lucide-react';
+import { ArrowRightLeft, Clapperboard, Clock, Download, ImageDown, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type ToolboxRouteId =
   | 'home'
+  | 'file-converter'
   | 'video-downloader'
   | 'photo-downloader'
   | 'lecture-capture'
@@ -21,6 +22,7 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'home', label: 'All Tools', icon: LayoutGrid },
+  { id: 'file-converter', label: 'File Converter', icon: ArrowRightLeft },
   { id: 'video-downloader', label: 'Video Downloader', icon: Download },
   { id: 'photo-downloader', label: 'Photo Downloader', icon: ImageDown },
   { id: 'lecture-capture', label: 'Lecture Capture', icon: Clapperboard },

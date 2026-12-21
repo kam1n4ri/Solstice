@@ -1,9 +1,10 @@
+use crate::engine_paths::{clean_native_path, resolve_bundled_resource, resolve_bundled_resource_or_dev};
 use crate::pdf_annotation_store::atomic_write_file;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use tauri::{path::BaseDirectory, AppHandle, Manager};
+use tauri::{AppHandle, Manager};
 
 fn tesseract_exe_name() -> &'static str {
     if cfg!(windows) {
@@ -16,51 +17,17 @@ fn tesseract_exe_name() -> &'static str {
 pub fn resolve_tesseract_binary(app: Option<&AppHandle>) -> PathBuf {
     let exe = tesseract_exe_name();
     let rel = Path::new("engines").join("tesseract").join("bin").join(exe);
-    if let Some(handle) = app {
-        if let Ok(path) = handle.path().resolve(&rel, BaseDirectory::Resource) {
-            if path.exists() {
-                return path;
-            }
-        }
-        if let Ok(res_dir) = handle.path().resource_dir() {
-            let nested = res_dir.join("resources").join(&rel);
-            if nested.exists() {
-                return nested;
-            }
-        }
-    }
-    let dev_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("resources")
-        .join(&rel);
-    if dev_path.exists() {
-        return dev_path;
-    }
-    PathBuf::from(exe)
+    resolve_bundled_resource(app, &rel, None).unwrap_or_else(|| PathBuf::from(exe))
 }
 
 pub fn resolve_bundled_tessdata_dir(app: Option<&AppHandle>) -> PathBuf {
     let rel = Path::new("engines").join("tesseract").join("tessdata");
-    if let Some(handle) = app {
-        if let Ok(path) = handle.path().resolve(&rel, BaseDirectory::Resource) {
-            if path.exists() {
-                return path;
-            }
-        }
-        if let Ok(res_dir) = handle.path().resource_dir() {
-            let nested = res_dir.join("resources").join(&rel);
-            if nested.exists() {
-                return nested;
-            }
-        }
-    }
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("resources")
-        .join(&rel)
+    resolve_bundled_resource_or_dev(app, &rel, None)
 }
 
 pub fn get_user_tessdata_dir(app: Option<&AppHandle>) -> Option<PathBuf> {
     let handle = app?;
-    let dir = handle.path().app_data_dir().ok()?.join("tessdata");
+    let dir = clean_native_path(handle.path().app_data_dir().ok()?).join("tessdata");
     let _ = fs::create_dir_all(&dir);
     Some(dir)
 }

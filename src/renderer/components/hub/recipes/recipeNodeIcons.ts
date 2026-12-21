@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ArrowRightLeft,
   FileImage,
   FileText,
   FileUp,
@@ -11,6 +12,7 @@ import {
   Save,
   ScanText,
   Scissors,
+  Stamp,
   Unlock,
 } from 'lucide-react';
 import { RecipeNodeKind } from '@shared/types/recipes';
@@ -21,6 +23,8 @@ export const RECIPE_NODE_ICONS: Record<
 > = {
   input_files: FileUp,
   photo_ai_upscale: ImageUp,
+  image_stamp_logo: Stamp,
+  image_convert: ArrowRightLeft,
   pdf_to_images: Images,
   images_to_pdf: FileImage,
   pdf_merge: Merge,

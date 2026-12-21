@@ -241,11 +241,15 @@ export const PhotoAiOptionsBar: React.FC<PhotoAiBarProps> = ({
         </span>
 
         {errorMessage && (
-          <span className="inline-flex items-center gap-1 text-[11px] text-[#f2b8be] shrink-0">
-            <span className="max-w-[200px] truncate" title={errorMessage}>
+          <span className="inline-flex items-center gap-1 min-w-0 flex-1 max-w-[320px] text-[11px] text-[#f2b8be]">
+            <span className="truncate" title={errorMessage}>
               {errorMessage}
             </span>
-            <button type="button" onClick={onClearError} className="hover:text-white cursor-pointer">
+            <button
+              type="button"
+              onClick={onClearError}
+              className="shrink-0 hover:text-white cursor-pointer"
+            >
               <X className="w-3 h-3" />
             </button>
           </span>

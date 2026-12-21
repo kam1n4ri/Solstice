@@ -1,10 +1,11 @@
+use crate::engine_paths::{clean_temp_dir, resolve_bundled_resource};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
-use tauri::{path::BaseDirectory, AppHandle, Manager};
+use tauri::AppHandle;
 
 static JOB_COUNTER: AtomicU64 = AtomicU64::new(1);
 
@@ -36,7 +37,7 @@ impl QpdfJobDir {
             .map(|d| d.as_millis())
             .unwrap_or(0);
         let id = JOB_COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("solstice-qpdf-{}-{}", ts, id));
+        let dir = clean_temp_dir().join(format!("solstice-qpdf-{}-{}", ts, id));
         fs::create_dir_all(&dir)
             .map_err(|e| format!("Failed to create temporary QPDF workspace: {}", e))?;
         Ok(Self { path: dir })
@@ -65,29 +66,7 @@ fn qpdf_exe_name() -> &'static str {
 pub fn resolve_qpdf_binary(app: Option<&AppHandle>) -> Result<PathBuf, String> {
     let exe = qpdf_exe_name();
     let rel = Path::new("engines").join("qpdf").join("bin").join(exe);
-
-    if let Some(handle) = app {
-        if let Ok(path) = handle.path().resolve(&rel, BaseDirectory::Resource) {
-            if path.exists() {
-                return Ok(path);
-            }
-        }
-        if let Ok(res_dir) = handle.path().resource_dir() {
-            let nested = res_dir.join("resources").join(&rel);
-            if nested.exists() {
-                return Ok(nested);
-            }
-        }
-    }
-
-    let dev_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("resources")
-        .join(&rel);
-    if dev_path.exists() {
-        return Ok(dev_path);
-    }
-
-    Ok(PathBuf::from(exe))
+    Ok(resolve_bundled_resource(app, &rel, None).unwrap_or_else(|| PathBuf::from(exe)))
 }
 
 fn friendly_qpdf_error(stderr: &str, code: Option<i32>) -> String {

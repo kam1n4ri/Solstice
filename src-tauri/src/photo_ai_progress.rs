@@ -1,3 +1,4 @@
+use crate::engine_paths::{clean_native_path, clean_temp_dir};
 use serde::Serialize;
 use std::io::Read;
 use std::path::Path;
@@ -143,47 +144,151 @@ pub fn parse_best_gpu_from_stderr(stderr: &str) -> Option<(i32, String)> {
     best.and_then(|(score, id, name)| if score > -50 { Some((id, name)) } else { None })
 }
 
+/// Filters verbose Vulkan device capability lines and translates native upscaler failures into plain language.
+pub fn format_upscaler_error(engine_name: &str, stderr: &str) -> String {
+    let lower = stderr.to_ascii_lowercase();
+    if lower.contains("vkcreateinstance")
+        || lower.contains("failed to create gpu instance")
+        || lower.contains("no vulkan")
+        || lower.contains("invalid gpu device")
+    {
+        return format!(
+            "{} needs a Vulkan-compatible graphics card. Try switching to Anime (Waifu2x) or updating your graphics drivers.",
+            engine_name
+        );
+    }
+    if lower.contains("out of memory")
+        || lower.contains("vk_error_out_of_device_memory")
+        || lower.contains("vk_error_device_lost")
+        || lower.contains("vkallocatememory")
+        || lower.contains("vkqueuesubmit failed")
+    {
+        return format!(
+            "Your graphics card ran out of memory during {} upscale. Try 2× upscale or a smaller image.",
+            engine_name
+        );
+    }
+    if lower.contains("_wfopen")
+        || lower.contains("fopen")
+        || lower.contains("load_param")
+        || lower.contains("load_model")
+    {
+        return format!(
+            "Could not open the {} AI model files. Try reinstalling Solstice.",
+            engine_name
+        );
+    }
+
+    let meaningful: Vec<&str> = stderr
+        .lines()
+        .map(str::trim)
+        .filter(|l| {
+            !l.is_empty()
+                && !(l.starts_with('[')
+                    && (l.contains("queueC=")
+                        || l.contains("bugsbn1=")
+                        || l.contains("fp16-")
+                        || l.contains("subgroup=")))
+                && !l.ends_with('%')
+                && !l.ends_with("done")
+        })
+        .collect();
+
+    if meaningful.is_empty() {
+        format!(
+            "{} could not finish upscaling this image. Try switching to Anime (Waifu2x) or using 2×.",
+            engine_name
+        )
+    } else {
+        let joined = meaningful.into_iter().take(2).collect::<Vec<_>>().join(" · ");
+        format!("{} failed: {}", engine_name, joined)
+    }
+}
+
 /// Probes available Vulkan GPUs once per session so multi-GPU laptops automatically use RTX/Radeon over integrated Intel.
-pub fn detect_preferred_gpu(bin: &Path, cwd: &Path, model_dir: &Path) -> Option<(i32, String)> {
+pub fn detect_preferred_gpu(
+    waifu_bin: &Path,
+    waifu_dir: &Path,
+    waifu_models: &Path,
+    esrgan_bin: &Path,
+    esrgan_dir: &Path,
+    esrgan_models: &Path,
+) -> Option<(i32, String)> {
     PREFERRED_GPU
         .get_or_init(|| {
-            if !bin.is_file() || !model_dir.is_dir() {
-                return None;
-            }
-            let tmp = std::env::temp_dir().join(format!("solstice_gpu_probe_{}", std::process::id()));
+            let tmp = clean_temp_dir().join(format!("solstice_gpu_probe_{}", std::process::id()));
             let _ = std::fs::create_dir_all(&tmp);
             let in_png = tmp.join("p.png");
             let out_png = tmp.join("o.png");
             let tiny = image::RgbaImage::from_pixel(16, 16, image::Rgba([128, 128, 128, 255]));
-            let res = if tiny.save(&in_png).is_ok() {
-                let mut cmd = Command::new(bin);
-                cmd.current_dir(cwd)
-                    .args([
-                        "-i",
-                        &in_png.to_string_lossy(),
-                        "-o",
-                        &out_png.to_string_lossy(),
-                        "-s",
-                        "1",
-                        "-n",
-                        "0",
-                        "-m",
-                        &model_dir.to_string_lossy(),
-                        "-v",
-                    ])
-                    .stdin(Stdio::null())
-                    .stdout(Stdio::null())
-                    .stderr(Stdio::piped());
-                #[cfg(windows)]
-                {
-                    cmd.creation_flags(0x0800_0000);
+            let mut res = None;
+
+            if tiny.save(&in_png).is_ok() {
+                if waifu_bin.is_file() && waifu_models.is_dir() {
+                    let bin = clean_native_path(waifu_bin.to_path_buf());
+                    let cwd = clean_native_path(waifu_dir.to_path_buf());
+                    let mdir = clean_native_path(waifu_models.to_path_buf());
+                    let mut cmd = Command::new(&bin);
+                    cmd.current_dir(&cwd)
+                        .args([
+                            "-i",
+                            &in_png.to_string_lossy(),
+                            "-o",
+                            &out_png.to_string_lossy(),
+                            "-s",
+                            "1",
+                            "-n",
+                            "0",
+                            "-m",
+                            &mdir.to_string_lossy(),
+                            "-v",
+                        ])
+                        .stdin(Stdio::null())
+                        .stdout(Stdio::null())
+                        .stderr(Stdio::piped());
+                    #[cfg(windows)]
+                    {
+                        cmd.creation_flags(0x0800_0000);
+                    }
+                    res = cmd
+                        .output()
+                        .ok()
+                        .and_then(|o| parse_best_gpu_from_stderr(&String::from_utf8_lossy(&o.stderr)));
                 }
-                cmd.output()
-                    .ok()
-                    .and_then(|o| parse_best_gpu_from_stderr(&String::from_utf8_lossy(&o.stderr)))
-            } else {
-                None
-            };
+
+                if res.is_none() && esrgan_bin.is_file() && esrgan_models.is_dir() {
+                    let bin = clean_native_path(esrgan_bin.to_path_buf());
+                    let cwd = clean_native_path(esrgan_dir.to_path_buf());
+                    let mdir = clean_native_path(esrgan_models.to_path_buf());
+                    let mut cmd = Command::new(&bin);
+                    cmd.current_dir(&cwd)
+                        .args([
+                            "-i",
+                            &in_png.to_string_lossy(),
+                            "-o",
+                            &out_png.to_string_lossy(),
+                            "-s",
+                            "4",
+                            "-m",
+                            &mdir.to_string_lossy(),
+                            "-n",
+                            "realesrgan-x4plus",
+                            "-v",
+                        ])
+                        .stdin(Stdio::null())
+                        .stdout(Stdio::null())
+                        .stderr(Stdio::piped());
+                    #[cfg(windows)]
+                    {
+                        cmd.creation_flags(0x0800_0000);
+                    }
+                    res = cmd
+                        .output()
+                        .ok()
+                        .and_then(|o| parse_best_gpu_from_stderr(&String::from_utf8_lossy(&o.stderr)));
+                }
+            }
+
             let _ = std::fs::remove_dir_all(&tmp);
             res
         })
@@ -201,8 +306,10 @@ pub fn run_streaming_command<F>(
 where
     F: FnMut(&str) + Send + 'static,
 {
-    let mut cmd = Command::new(bin);
-    cmd.current_dir(cwd)
+    let clean_bin = clean_native_path(bin.to_path_buf());
+    let clean_cwd = clean_native_path(cwd.to_path_buf());
+    let mut cmd = Command::new(&clean_bin);
+    cmd.current_dir(&clean_cwd)
         .args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::null())

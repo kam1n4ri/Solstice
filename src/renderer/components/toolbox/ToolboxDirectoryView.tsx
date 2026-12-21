@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Clapperboard, Download, ImageDown } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, Clapperboard, Download, ImageDown } from 'lucide-react';
 import { ToolboxRouteId } from './ToolboxSidebar';
 
 interface ToolboxDirectoryViewProps {
@@ -14,6 +14,15 @@ const TOOLBOX_CARDS: Array<{
   icon: React.ComponentType<{ className?: string }>;
   cta: string;
 }> = [
+  {
+    route: 'file-converter',
+    title: 'File Converter',
+    subtitle: 'Offline · Images, Video & Audio',
+    description:
+      'Batch-convert PNG, JPG, WebP, TIFF, BMP, MP4, MKV, WebM, GIF, MP3, WAV, and FLAC completely offline — with optional image resizing.',
+    icon: ArrowRightLeft,
+    cta: 'Open File Converter',
+  },
   {
     route: 'video-downloader',
     title: 'Video Downloader',
@@ -75,6 +84,21 @@ export const ToolboxDirectoryView: React.FC<ToolboxDirectoryViewProps> = ({
                 <div className="h-10 w-10 rounded-2xl bg-white/90 dark:bg-white/[0.10] text-[#141416] dark:text-[#f5f5f7] flex items-center justify-center shadow-[0_4px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
                   <Icon className="h-4.5 w-4.5" />
                 </div>
+
+                {tool.route === 'file-converter' && (
+                  <div className="w-28 h-16 rounded-xl bg-white/80 dark:bg-[#252529]/90 backdrop-blur-sm p-2.5 flex flex-col justify-between shadow-[0_4px_14px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.4)]">
+                    <div className="flex items-center justify-between text-[9px] font-semibold text-[#141416] dark:text-[#f5f5f7]">
+                      <span>PNG</span>
+                      <ArrowRightLeft className="h-2.5 w-2.5 text-slate-400" />
+                      <span>WebP</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[9px] font-medium text-slate-500 dark:text-slate-400">
+                      <span>MP4</span>
+                      <ArrowRightLeft className="h-2.5 w-2.5 text-slate-400" />
+                      <span>MP3</span>
+                    </div>
+                  </div>
+                )}
 
                 {tool.route === 'video-downloader' && (
                   <div className="w-28 h-16 rounded-xl bg-white/80 dark:bg-[#252529]/90 backdrop-blur-sm p-2.5 flex flex-col justify-between shadow-[0_4px_14px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.4)]">

@@ -44,6 +44,37 @@ export const RECIPE_NODE_SPECS: RecipeNodeSpec[] = [
     defaultConfig: { engine: 'realesrgan', scale: 2, denoise: 1 },
   },
   {
+    kind: 'image_stamp_logo',
+    label: 'Stamp Logo',
+    shortDesc: 'Place your transparent logo at an exact spot on every image',
+    group: 'photo',
+    inputPort: 'images',
+    outputPort: 'images',
+    defaultConfig: {
+      logoId: '',
+      originalLogoId: '',
+      logoName: '',
+      anchor: 'bottom-right',
+      anchorX: 'right',
+      anchorY: 'bottom',
+      offsetXPercent: 3,
+      offsetYPercent: 2,
+      sizePercent: 12,
+      marginPercent: 3,
+      opacity: 100,
+      confirmOnRun: true,
+    },
+  },
+  {
+    kind: 'image_convert',
+    label: 'Convert & Resize',
+    shortDesc: 'Convert images to PNG, JPG, WebP, or TIFF and optionally resize',
+    group: 'convert',
+    inputPort: 'images',
+    outputPort: 'images',
+    defaultConfig: { format: 'png', quality: 92, resizeMode: 'original', maxDim: 2048 },
+  },
+  {
     kind: 'pdf_to_images',
     label: 'PDF to Images',
     shortDesc: 'Render every page in order as crisp images',
@@ -211,6 +242,24 @@ export function summarizeNodeConfig(
       const scale = Number(c.scale || 2);
       const label = eng.startsWith('waifu2x') ? 'Waifu2x' : 'Real-ESRGAN';
       return scale === 1 ? `${label} · 1× Denoise` : `${label} · ${scale}×`;
+    }
+    case 'image_stamp_logo': {
+      if (!c.logoId) return 'Choose logo';
+      if (c.confirmOnRun) return 'Place on 1st image';
+      const ax = String(c.anchorX || 'right');
+      const ay = String(c.anchorY || 'bottom');
+      const size = Math.round(Number(c.sizePercent || 12));
+      const label =
+        ax === 'center' && ay === 'center'
+          ? 'Center'
+          : `${ay.charAt(0).toUpperCase()}${ay.slice(1)}-${ax}`;
+      return `${label} · ${size}%`;
+    }
+    case 'image_convert': {
+      const fmt = String(c.format || 'png').toUpperCase();
+      const resizeMode = String(c.resizeMode || 'original');
+      const maxDim = Number(c.maxDim || 2048);
+      return resizeMode === 'max' ? `${fmt} · Max ${maxDim}px` : `${fmt} · Full size`;
     }
     case 'pdf_to_images': {
       const dpi = Number(c.dpi || 220);

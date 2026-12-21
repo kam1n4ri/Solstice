@@ -117,8 +117,9 @@ pub fn open_solstice_folder(app: AppHandle) -> Result<(), String> {
 
     #[cfg(target_os = "windows")]
     {
+        let clean_root = crate::engine_paths::clean_native_path(root.clone());
         std::process::Command::new("explorer")
-            .arg(&root)
+            .arg(&clean_root)
             .spawn()
             .map_err(|e| format!("Failed to open folder: {}", e))?;
     }

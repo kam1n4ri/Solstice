@@ -184,3 +184,46 @@ export interface DownloadGalleryResult {
   history_item?: ToolboxHistoryItem | null;
   error?: string | null;
 }
+
+// ── File Converter (Images, Video & Audio) ──
+
+export type ConverterFileKind = 'image' | 'video' | 'audio';
+
+export interface ConvertFileItem {
+  path: string;
+  fileName: string;
+  ext: string;
+  kind: ConverterFileKind;
+  fileSize: number;
+  width?: number | null;
+  height?: number | null;
+}
+
+export interface RunFileConvertPayload {
+  inputPaths: string[];
+  outputDir: string;
+  targetFormat: string;
+  quality: number;
+  maxDim?: number | null;
+  createSubfolder: boolean;
+}
+
+export interface FileConvertProgressEvent {
+  index: number;
+  total: number;
+  fileName: string;
+  percent: number;
+  detail: string;
+}
+
+export interface FileConvertResult {
+  success: boolean;
+  savedDir?: string | null;
+  fileCount: number;
+  totalBytes: number;
+  firstFilePath?: string | null;
+  outputKind: ConverterFileKind;
+  canceled: boolean;
+  history_item?: ToolboxHistoryItem | null;
+  error?: string | null;
+}

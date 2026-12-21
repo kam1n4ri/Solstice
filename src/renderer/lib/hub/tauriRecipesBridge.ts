@@ -2,8 +2,10 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
   RecipeDefinition,
+  RecipeLogoInfo,
   RecipeProgressEvent,
   RecipeRunResult,
+  RecipeSampleImageInfo,
 } from '@shared/types/recipes';
 
 const RECIPES_FALLBACK_KEY = 'solstice_recipes_v1';
@@ -72,6 +74,54 @@ export const tauriRecipesBridge = {
   recipesPickExportFolder: async (): Promise<string | null> => {
     try {
       return await invoke<string | null>('recipes_pick_export_folder');
+    } catch {
+      return null;
+    }
+  },
+
+  recipesPickLogo: async (): Promise<RecipeLogoInfo | null> => {
+    return await invoke<RecipeLogoInfo | null>('recipes_pick_logo');
+  },
+
+  recipesReadLogoPreview: async (
+    logoId: string,
+    fileName?: string
+  ): Promise<RecipeLogoInfo | null> => {
+    try {
+      return await invoke<RecipeLogoInfo>('recipes_read_logo_preview', {
+        logoId,
+        fileName: fileName ?? null,
+      });
+    } catch {
+      return null;
+    }
+  },
+
+  recipesRemoveLogoBg: async (
+    logoId: string,
+    fileName?: string
+  ): Promise<RecipeLogoInfo | null> => {
+    return await invoke<RecipeLogoInfo>('recipes_remove_logo_bg', {
+      logoId,
+      fileName: fileName ?? null,
+    });
+  },
+
+  recipesReadSampleImage: async (
+    inputPaths: string[]
+  ): Promise<RecipeSampleImageInfo | null> => {
+    try {
+      return await invoke<RecipeSampleImageInfo | null>('recipes_read_sample_image', {
+        inputPaths,
+      });
+    } catch {
+      return null;
+    }
+  },
+
+  recipesPickSampleImage: async (): Promise<RecipeSampleImageInfo | null> => {
+    try {
+      return await invoke<RecipeSampleImageInfo | null>('recipes_pick_sample_image');
     } catch {
       return null;
     }

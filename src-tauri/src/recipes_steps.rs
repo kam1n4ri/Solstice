@@ -1,4 +1,8 @@
+use crate::file_converter::{convert_image_file, normalize_image_format, ImageConvertOptions};
 use crate::pdf_build_engine::load_image_for_pdf;
+use crate::recipes_logo::{
+    resolve_recipe_logo_path, save_stamped_png, stamp_logo_onto_rgba, StampLogoOptions,
+};
 use crate::pdf_writer::serialize_images_pdf;
 use crate::pdfium_engine::{bind_pdfium, render_pdf_pages_for_ocr};
 use crate::pdfium_to_docs::convert_pdf_bytes_to_html;
@@ -206,7 +210,7 @@ fn upscale_images_batch(
         let encoder = PngEncoder::new_with_quality(
             &mut out_file,
             CompressionType::Fast,
-            PngFilter::Adaptive,
+            PngFilter::Sub,
         );
         encoder
             .write_image(upscaled.as_raw(), w, h, image::ExtendedColorType::Rgba8)
@@ -219,6 +223,117 @@ fn upscale_images_batch(
     }
 
     (ctx.on_progress)(100.0, &format!("Upscaled {} {}", total, if total == 1 { "image" } else { "images" }));
+    Ok(results)
+}
+
+fn convert_images_batch(
+    ctx: &StepRunCtx<'_>,
+    items: &[RecipeImageItem],
+    format: &str,
+    quality: u8,
+    max_dim: Option<u32>,
+    out_dir: &Path,
+) -> Result<Vec<RecipeImageItem>, String> {
+    if items.is_empty() {
+        return Err("No images to convert.".to_string());
+    }
+    fs::create_dir_all(out_dir).map_err(|e| format!("Failed creating convert folder: {}", e))?;
+
+    let ext = normalize_image_format(format);
+    let opts = ImageConvertOptions {
+        format: ext.to_string(),
+        quality: quality.clamp(60, 100),
+        max_dim,
+    };
+    let total = items.len();
+    let mut results = Vec::with_capacity(total);
+
+    for (idx, item) in items.iter().enumerate() {
+        check_canceled(ctx.cancel_flag)?;
+        let pct = ((idx as f64) / (total as f64)) * 100.0;
+        (ctx.on_progress)(
+            pct,
+            &format!("Converting {} of {} → {}", idx + 1, total, ext.to_uppercase()),
+        );
+        let out_path = out_dir.join(format!("conv_{:04}.{}", idx + 1, ext));
+        convert_image_file(&item.path, &out_path, &opts)?;
+        results.push(RecipeImageItem {
+            path: out_path,
+            orig_stem: item.orig_stem.clone(),
+        });
+    }
+
+    (ctx.on_progress)(
+        100.0,
+        &format!(
+            "Converted {} {} to {}",
+            total,
+            if total == 1 { "image" } else { "images" },
+            ext.to_uppercase()
+        ),
+    );
+    Ok(results)
+}
+
+fn stamp_logo_batch(
+    ctx: &StepRunCtx<'_>,
+    items: &[RecipeImageItem],
+    logo_id: &str,
+    opts: &StampLogoOptions,
+    out_dir: &Path,
+) -> Result<Vec<RecipeImageItem>, String> {
+    if items.is_empty() {
+        return Err("No images to stamp.".to_string());
+    }
+    let Some(app) = ctx.app else {
+        return Err("Unable to access saved Recipe logos.".to_string());
+    };
+    let logo_path = resolve_recipe_logo_path(app, logo_id)?;
+    let logo_img =
+        image::open(&logo_path).map_err(|e| format!("Could not load saved logo image: {}", e))?;
+
+    fs::create_dir_all(out_dir).map_err(|e| format!("Failed creating stamp folder: {}", e))?;
+
+    let total = items.len();
+    let mut resize_cache = std::collections::HashMap::new();
+    let mut results = Vec::with_capacity(total);
+
+    for (idx, item) in items.iter().enumerate() {
+        check_canceled(ctx.cancel_flag)?;
+        let pct = ((idx as f64) / (total as f64)) * 100.0;
+        (ctx.on_progress)(pct, &format!("Stamping logo {} of {}", idx + 1, total));
+
+        let mut base = image::open(&item.path)
+            .map_err(|e| {
+                format!(
+                    "Could not read image '{}': {}",
+                    item.path
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("image"),
+                    e
+                )
+            })?
+            .to_rgba8();
+
+        stamp_logo_onto_rgba(&mut base, &logo_img, opts, &mut resize_cache);
+        let out_path = out_dir.join(format!("stamp_{:04}.png", idx + 1));
+        save_stamped_png(&base, &out_path)?;
+
+        results.push(RecipeImageItem {
+            path: out_path,
+            orig_stem: item.orig_stem.clone(),
+        });
+    }
+
+    (ctx.on_progress)(
+        100.0,
+        &format!(
+            "Stamped logo onto {} {}",
+            total,
+            if total == 1 { "image" } else { "images" }
+        ),
+    );
     Ok(results)
 }
 
@@ -367,6 +482,81 @@ pub fn execute_recipe_step(
             let denoise = cfg_i32(cfg, "denoise", 1).clamp(-1, 3);
             let up_dir = work_dir.join(format!("upscale-{}", batch_stem.len()));
             let out_items = upscale_images_batch(ctx, &items, engine, scale, denoise, &up_dir)?;
+            Ok(RecipeValue::Images {
+                items: out_items,
+                batch_stem,
+            })
+        }
+        "image_convert" => {
+            let (items, batch_stem) = match value {
+                RecipeValue::Images { items, batch_stem } => (items, batch_stem),
+                _ => return Err("Convert & Resize expects image files as input.".to_string()),
+            };
+            let format = cfg_str(cfg, "format", "png");
+            let quality = cfg_u16(cfg, "quality", 92).clamp(60, 100) as u8;
+            let resize_mode = cfg_str(cfg, "resizeMode", "original");
+            let max_dim = if resize_mode == "max" {
+                Some((cfg_u16(cfg, "maxDim", 2048) as u32).clamp(128, 16384))
+            } else {
+                None
+            };
+            let conv_dir = work_dir.join(format!("convert-{}", batch_stem.len()));
+            let out_items = convert_images_batch(ctx, &items, format, quality, max_dim, &conv_dir)?;
+            Ok(RecipeValue::Images {
+                items: out_items,
+                batch_stem,
+            })
+        }
+        "image_stamp_logo" => {
+            let (items, batch_stem) = match value {
+                RecipeValue::Images { items, batch_stem } => (items, batch_stem),
+                _ => return Err("Stamp Logo expects image files as input.".to_string()),
+            };
+            let logo_id = cfg_str(cfg, "logoId", "").trim();
+            if logo_id.is_empty() {
+                return Err("Choose a logo image on the Stamp Logo step first.".to_string());
+            }
+            let size_percent = cfg
+                .get("sizePercent")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(15.0)
+                .clamp(2.0, 70.0);
+            let opacity = (cfg
+                .get("opacity")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(100.0)
+                .clamp(5.0, 100.0))
+                / 100.0;
+            let opts = if cfg.get("anchorX").is_some() || cfg.get("offsetXPercent").is_some() {
+                StampLogoOptions {
+                    anchor_x: cfg_str(cfg, "anchorX", "right").to_string(),
+                    anchor_y: cfg_str(cfg, "anchorY", "bottom").to_string(),
+                    offset_x_percent: cfg
+                        .get("offsetXPercent")
+                        .and_then(|v| v.as_f64())
+                        .unwrap_or(4.0)
+                        .clamp(0.0, 100.0),
+                    offset_y_percent: cfg
+                        .get("offsetYPercent")
+                        .and_then(|v| v.as_f64())
+                        .unwrap_or(4.0)
+                        .clamp(0.0, 100.0),
+                    size_percent,
+                    opacity,
+                }
+            } else {
+                StampLogoOptions::from_legacy_anchor(
+                    cfg_str(cfg, "anchor", "bottom-right"),
+                    size_percent,
+                    cfg.get("marginPercent")
+                        .and_then(|v| v.as_f64())
+                        .unwrap_or(4.0)
+                        .clamp(0.0, 25.0),
+                    opacity,
+                )
+            };
+            let stamp_dir = work_dir.join(format!("stamp-{}", batch_stem.len()));
+            let out_items = stamp_logo_batch(ctx, &items, logo_id, &opts, &stamp_dir)?;
             Ok(RecipeValue::Images {
                 items: out_items,
                 batch_stem,

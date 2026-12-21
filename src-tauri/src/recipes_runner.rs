@@ -118,7 +118,10 @@ pub fn execute_recipe_sync(
 
     let has_merge = chain.iter().any(|n| n.kind == "pdf_merge");
     let first_step_kind = chain.get(1).map(|n| n.kind.as_str()).unwrap_or("");
-    let expects_images = matches!(first_step_kind, "photo_ai_upscale" | "images_to_pdf");
+    let expects_images = matches!(
+        first_step_kind,
+        "photo_ai_upscale" | "image_stamp_logo" | "image_convert" | "images_to_pdf"
+    );
 
     let image_paths: Vec<_> = paths.iter().filter(|p| is_image_path(p)).cloned().collect();
     let pdf_paths: Vec<_> = paths.iter().filter(|p| is_pdf_path(p)).cloned().collect();

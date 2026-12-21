@@ -1,3 +1,4 @@
+use crate::engine_paths::clean_native_path;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::fs;
@@ -137,11 +138,12 @@ pub fn find_model_spec(model_id: &str) -> Result<&'static AiModelSpec, String> {
 }
 
 pub fn get_ai_models_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| format!("Unable to resolve app data directory: {}", e))?
-        .join("ai_models");
+    let dir = clean_native_path(
+        app.path()
+            .app_data_dir()
+            .map_err(|e| format!("Unable to resolve app data directory: {}", e))?,
+    )
+    .join("ai_models");
     fs::create_dir_all(&dir).map_err(|e| format!("Cannot create AI models folder: {}", e))?;
     Ok(dir)
 }

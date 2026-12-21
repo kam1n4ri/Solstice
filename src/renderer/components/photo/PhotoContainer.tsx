@@ -7,6 +7,7 @@ import {
   PhotoExportFormat,
   PhotoGradientData,
   PhotoLayerEffects,
+  PhotoSaveResult,
   PhotoShapeData,
   PhotoShapeKind,
   PhotoTextStyle,
@@ -537,15 +538,56 @@ export const PhotoContainer: React.FC = () => {
 
   const handleExport = async (format: PhotoExportFormat, quality: number) => {
     if (!activeDoc || !rendererRef.current || !window.solsticeAPI?.photoExportRgbaRaw) return;
-    const rgba = rendererRef.current.renderFullResolutionRgba(activeDoc);
-    const res = await window.solsticeAPI.photoExportRgbaRaw({
-      rgba,
-      width: activeDoc.width,
-      height: activeDoc.height,
-      format,
-      quality,
-      defaultName: activeDoc.title,
-    });
+    // Let the modal paint its loading indicator before any full-res GPU readback starts
+    await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+
+    const only = activeDoc.layers.length === 1 ? activeDoc.layers[0] : null;
+    const canDirectExportAsset = Boolean(
+      only &&
+        window.solsticeAPI.photoExportAsset &&
+        only.kind === 'image' &&
+        only.assetId &&
+        only.visible &&
+        only.opacity >= 100 &&
+        only.blendMode === 'normal' &&
+        activeDoc.background === 'transparent' &&
+        !only.mask?.enabled &&
+        !only.effectStack?.some((e) => e.enabled) &&
+        !only.effects?.dropShadow?.enabled &&
+        !only.effects?.outerGlow?.enabled &&
+        !only.effects?.stroke?.enabled &&
+        only.transform.x === 0 &&
+        only.transform.y === 0 &&
+        only.transform.width === activeDoc.width &&
+        only.transform.height === activeDoc.height &&
+        (only.naturalWidth ?? activeDoc.width) === activeDoc.width &&
+        (only.naturalHeight ?? activeDoc.height) === activeDoc.height &&
+        only.transform.rotation === 0 &&
+        !only.transform.flipX &&
+        !only.transform.flipY
+    );
+
+    let res: PhotoSaveResult;
+    if (canDirectExportAsset && only?.assetId && window.solsticeAPI.photoExportAsset) {
+      await ensureAssetsPersisted(activeDoc);
+      res = await window.solsticeAPI.photoExportAsset({
+        assetId: only.assetId,
+        format,
+        quality,
+        defaultName: activeDoc.title,
+      });
+    } else {
+      const rgba = rendererRef.current.renderFullResolutionRgba(activeDoc);
+      res = await window.solsticeAPI.photoExportRgbaRaw({
+        rgba,
+        width: activeDoc.width,
+        height: activeDoc.height,
+        format,
+        quality,
+        defaultName: activeDoc.title,
+      });
+    }
+
     if (res.success && res.fileName) {
       ws.showToast(`Exported ${res.fileName}`);
     } else if (!res.canceled && res.error) {

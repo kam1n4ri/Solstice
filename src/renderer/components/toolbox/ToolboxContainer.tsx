@@ -4,6 +4,7 @@ import { ToolboxDirectoryView } from './ToolboxDirectoryView';
 import { LectureCaptureView } from './lecture/LectureCaptureView';
 import { VideoDownloaderView } from './downloader/VideoDownloaderView';
 import { PhotoDownloaderView } from './photos/PhotoDownloaderView';
+import { FileConverterView } from './converter/FileConverterView';
 import { ToolboxHistoryView } from './history/ToolboxHistoryView';
 
 export const ToolboxContainer: React.FC = () => {
@@ -23,6 +24,9 @@ export const ToolboxContainer: React.FC = () => {
             <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable]">
               <ToolboxDirectoryView onOpenTool={setActiveRoute} />
             </div>
+          )}
+          {activeRoute === 'file-converter' && (
+            <FileConverterView onBack={() => setActiveRoute('home')} />
           )}
           {activeRoute === 'video-downloader' && (
             <VideoDownloaderView onBack={() => setActiveRoute('home')} />

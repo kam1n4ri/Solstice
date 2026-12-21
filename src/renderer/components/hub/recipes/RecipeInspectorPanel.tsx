@@ -3,6 +3,7 @@ import { Trash2, X } from 'lucide-react';
 import { RecipeNode } from '@shared/types/recipes';
 import { getGroupIconWellClass, getNodeSpec } from './recipeNodeCatalog';
 import { RECIPE_NODE_ICONS } from './recipeNodeIcons';
+import { RecipeLogoInspector } from './RecipeLogoInspector';
 import { RecipeOutputInspector } from './RecipeOutputInspector';
 import { cn } from '@/lib/utils';
 
@@ -182,6 +183,122 @@ export const RecipeInspectorPanel: React.FC<RecipeInspectorPanelProps> = ({
             <div className="rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] px-3 py-2.5 text-[11px] text-slate-500 dark:text-[#9292a0] leading-relaxed">
               Runs offline on your GPU and saves crisp lossless PNGs. Up to 16K resolution per image.
             </div>
+          </>
+        )}
+
+        {node.kind === 'image_stamp_logo' && (
+          <RecipeLogoInspector cfg={cfg} onChangeConfig={onChangeConfig} />
+        )}
+
+        {node.kind === 'image_convert' && (
+          <>
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-medium text-slate-500 dark:text-[#9696a2]">
+                Output Format
+              </label>
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20]">
+                {(
+                  [
+                    { id: 'png', label: 'PNG' },
+                    { id: 'jpg', label: 'JPG' },
+                    { id: 'webp', label: 'WebP' },
+                    { id: 'tiff', label: 'TIFF' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onChangeConfig({ format: opt.id })}
+                    className={segBtn(String(cfg.format || 'png') === opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[10.5px] text-slate-400 dark:text-[#7c7c88]">
+                {String(cfg.format || 'png') === 'jpg'
+                  ? 'Compact file size for web & sharing (solid white behind transparency).'
+                  : String(cfg.format || 'png') === 'tiff'
+                    ? 'Lossless uncompressed archive format widely used by print shops.'
+                    : String(cfg.format || 'png') === 'webp'
+                      ? 'Lossless modern format with smaller files for online stores.'
+                      : 'Fast lossless PNG preserving transparency and sharp detail.'}
+              </p>
+            </div>
+
+            {String(cfg.format || 'png') === 'jpg' && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-slate-500 dark:text-[#9696a2]">JPEG Quality</span>
+                  <span className="tabular-nums font-medium text-[#141416] dark:text-[#f2f2f6]">
+                    {Number(cfg.quality || 92)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={60}
+                  max={100}
+                  value={Number(cfg.quality || 92)}
+                  onChange={(e) => onChangeConfig({ quality: Number(e.target.value) })}
+                  className="w-full accent-[#141416] dark:accent-[#8f74c9] cursor-pointer"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-medium text-slate-500 dark:text-[#9696a2]">
+                Image Size
+              </label>
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20]">
+                {[
+                  { id: 'original', label: 'Keep Full Size' },
+                  { id: 'max', label: 'Fit Max Edge' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onChangeConfig({ resizeMode: opt.id })}
+                    className={segBtn(String(cfg.resizeMode || 'original') === opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {String(cfg.resizeMode || 'original') === 'max' && (
+              <div className="space-y-2">
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20]">
+                  {[1080, 2048, 4096].map((px) => (
+                    <button
+                      key={px}
+                      type="button"
+                      onClick={() => onChangeConfig({ maxDim: px })}
+                      className={segBtn(Number(cfg.maxDim || 2048) === px)}
+                    >
+                      {px}px
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={128}
+                    max={16384}
+                    value={Number(cfg.maxDim || 2048)}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (Number.isFinite(val)) onChangeConfig({ maxDim: val });
+                    }}
+                    className="flex-1 h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c1f] text-[#141416] dark:text-[#f2f2f6] tabular-nums outline-none focus:ring-2 focus:ring-slate-900/10 dark:focus:ring-white/15"
+                  />
+                  <span className="text-[11px] text-slate-400 dark:text-[#7c7c88]">px max</span>
+                </div>
+                <p className="text-[10.5px] text-slate-400 dark:text-[#7c7c88]">
+                  Shrinks larger images proportionally without stretching smaller ones.
+                </p>
+              </div>
+            )}
           </>
         )}
 

@@ -74,12 +74,15 @@ import {
 import { InstalledFont } from './fonts';
 import {
   RecipeDefinition,
+  RecipeLogoInfo,
   RecipeProgressEvent,
   RecipeRunResult,
+  RecipeSampleImageInfo,
 } from './recipes';
 import {
   BuildLecturePdfPayload,
   BuildLecturePdfResult,
+  ConvertFileItem,
   DownloadGalleryPayload,
   DownloadGalleryResult,
   DownloadMediaPayload,
@@ -87,11 +90,14 @@ import {
   DownloadProgressEvent,
   ExtractLecturePayload,
   ExtractLectureResult,
+  FileConvertProgressEvent,
+  FileConvertResult,
   GalleryProgressEvent,
   GalleryUrlInfo,
   LectureProgressEvent,
   MediaUrlInfo,
   NudgeSlideResult,
+  RunFileConvertPayload,
   ToolboxHistoryItem,
   VideoMetaInfo,
 } from './toolbox';
@@ -216,6 +222,11 @@ export interface SolsticeAPI {
   recipesPickInputFiles?: () => Promise<string[]>;
   recipesPickInputFolder?: () => Promise<string | null>;
   recipesPickExportFolder?: () => Promise<string | null>;
+  recipesPickLogo?: () => Promise<RecipeLogoInfo | null>;
+  recipesReadLogoPreview?: (logoId: string, fileName?: string) => Promise<RecipeLogoInfo | null>;
+  recipesRemoveLogoBg?: (logoId: string, fileName?: string) => Promise<RecipeLogoInfo | null>;
+  recipesReadSampleImage?: (inputPaths: string[]) => Promise<RecipeSampleImageInfo | null>;
+  recipesPickSampleImage?: () => Promise<RecipeSampleImageInfo | null>;
   recipesCancelRun?: () => Promise<boolean>;
   recipesRun?: (
     recipe: RecipeDefinition,
@@ -252,6 +263,12 @@ export interface SolsticeAPI {
   toolboxDownloadGallery?: (payload: DownloadGalleryPayload) => Promise<DownloadGalleryResult>;
   toolboxCancelGalleryDownload?: () => Promise<boolean>;
   onGalleryDownloadProgress?: (callback: (payload: GalleryProgressEvent) => void) => () => void;
+  toolboxPickConvertFiles?: () => Promise<string[]>;
+  toolboxPickConvertFolder?: () => Promise<string | null>;
+  toolboxInspectConvertFiles?: (paths: string[]) => Promise<ConvertFileItem[]>;
+  toolboxRunFileConvert?: (payload: RunFileConvertPayload) => Promise<FileConvertResult>;
+  toolboxCancelFileConvert?: () => Promise<boolean>;
+  onFileConvertProgress?: (callback: (payload: FileConvertProgressEvent) => void) => () => void;
   // Solstice Photo Native IPC
   photoPickImageFiles?: (multiple?: boolean) => Promise<string[]>;
   photoOpenFile?: (filePath?: string) => Promise<PhotoOpenResult>;
@@ -272,6 +289,12 @@ export interface SolsticeAPI {
   ) => Promise<PhotoSaveResult>;
   photoListRecent?: () => Promise<PhotoRecentItem[]>;
   photoRenameProject?: (oldPath: string, newTitle: string) => Promise<PhotoSaveResult>;
+  photoExportAsset?: (payload: {
+    assetId: string;
+    format: PhotoExportFormat;
+    quality: number;
+    defaultName: string;
+  }) => Promise<PhotoSaveResult>;
   photoExportRgbaRaw?: (payload: {
     rgba: Uint8Array;
     width: number;
