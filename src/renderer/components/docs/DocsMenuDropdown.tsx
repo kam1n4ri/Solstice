@@ -20,7 +20,7 @@ export const DocsMenuDropdown: React.FC<DocsMenuDropdownProps> = ({
   return (
     <div
       className={cn(
-        'min-w-[220px] rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl p-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] text-xs select-none z-50 text-on-surface animate-in fade-in zoom-in-95 duration-100',
+        'min-w-[220px] rounded-2xl border border-outline-variant/25 dark:border-transparent bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl p-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.6)] text-xs select-none z-50 text-on-surface animate-in fade-in zoom-in-95 duration-100',
         className
       )}
     >

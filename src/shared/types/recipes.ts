@@ -1,5 +1,6 @@
 export type RecipeNodeKind =
   | 'input_files'
+  | 'photo_ai_upscale'
   | 'pdf_to_images'
   | 'images_to_pdf'
   | 'pdf_merge'
@@ -42,16 +43,17 @@ export interface RecipeDefinition {
 export interface RecipeProgressEvent {
   runId: string;
   nodeId: string;
-  status: 'running' | 'done' | 'error' | string;
+  status: 'running' | 'done' | 'error' | 'canceled' | string;
   detail: string;
   itemIndex: number;
   itemTotal: number;
+  percent?: number;
 }
 
 export interface RecipeRunOutput {
   filePath: string;
   fileName: string;
-  tool: 'pdf' | 'docs' | 'folder' | string;
+  tool: 'pdf' | 'docs' | 'photo' | 'folder' | string;
   fileSize: number;
   exportedPath?: string;
 }
@@ -60,5 +62,6 @@ export interface RecipeRunResult {
   success: boolean;
   outputs: RecipeRunOutput[];
   nextCounter: number;
+  canceled?: boolean;
   error?: string | null;
 }

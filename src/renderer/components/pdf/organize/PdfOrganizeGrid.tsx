@@ -145,7 +145,7 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
 
   return (
     <div
-      className="flex-1 h-full overflow-y-auto bg-[#f6f8fb] dark:bg-[#141518] px-6 sm:px-8 pb-14 custom-scrollbar select-none"
+      className="flex-1 h-full overflow-y-auto bg-[#f6f8fb] dark:bg-[#1b1b1e] px-6 sm:px-8 pb-14 custom-scrollbar select-none"
       onClick={() => {
         if (selectedIds.size > 0) onClearSelection();
       }}
@@ -187,7 +187,7 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
               {files.map((file) => (
                 <div
                   key={file.id}
-                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/90 dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] text-xs"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/90 dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent text-xs"
                 >
                   <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-900/[0.06] dark:bg-white/[0.1] text-on-surface">
                     {file.prefix}
@@ -228,7 +228,7 @@ export const PdfOrganizeGrid: React.FC<PdfOrganizeGridProps> = ({
             <button
               type="button"
               onClick={onResetOrder}
-              className="mt-4 h-9 px-4 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 shadow-[0_1px_3px_rgba(15,23,42,0.05)] text-on-surface text-xs font-medium hover:bg-white transition-colors cursor-pointer"
+              className="mt-4 h-9 px-4 rounded-xl bg-surface-container-lowest dark:bg-[#2c2c33] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-none text-on-surface text-xs font-medium hover:bg-white dark:hover:bg-[#36363f] transition-colors cursor-pointer"
             >
               Restore Original Pages
             </button>

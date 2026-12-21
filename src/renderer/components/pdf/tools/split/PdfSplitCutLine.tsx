@@ -30,7 +30,7 @@ export const PdfSplitCutLine: React.FC<PdfSplitCutLineProps> = ({
             <X className="w-3.5 h-3.5 hidden group-hover:block" />
           </span>
           {partNumber && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/95 dark:bg-[#1c1d21] border border-slate-900/[0.08] dark:border-white/[0.08] text-[9.5px] font-medium text-slate-600 dark:text-slate-300 shadow-[0_1px_3px_rgba(15,23,42,0.06)] whitespace-nowrap">
+            <span className="px-1.5 py-0.5 rounded-md bg-white/95 dark:bg-[#28282d] border border-slate-900/[0.08] dark:border-transparent text-[9.5px] font-medium text-slate-600 dark:text-[#d4d4dc] shadow-[0_1px_3px_rgba(15,23,42,0.06)] whitespace-nowrap">
               Part {partNumber}
             </span>
           )}
@@ -47,7 +47,7 @@ export const PdfSplitCutLine: React.FC<PdfSplitCutLineProps> = ({
       title={`Split after Page ${pageNumber}`}
     >
       <div className="w-px h-40 border-r border-dashed border-transparent group-hover:border-slate-400/70 transition-colors" />
-      <span className="absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-xl bg-white dark:bg-[#1c1d21] border border-slate-900/[0.1] dark:border-white/[0.1] shadow-[0_1px_3px_rgba(15,23,42,0.08)] text-slate-600 dark:text-slate-300 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all scale-90 group-hover:scale-100">
+      <span className="absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-xl bg-white dark:bg-[#28282d] border border-slate-900/[0.1] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.08)] text-slate-600 dark:text-[#d4d4dc] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all scale-90 group-hover:scale-100">
         <Scissors className="w-3 h-3" />
       </span>
     </button>

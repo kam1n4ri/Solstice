@@ -67,7 +67,7 @@ export const WhiteboardThumbnailPreview: React.FC<WhiteboardThumbnailPreviewProp
     return (
       <div
         className={cn(
-          'w-11 h-9 rounded-lg bg-[#fdfaf5] dark:bg-[#121319] border border-slate-900/[0.06] dark:border-white/[0.08] p-1 flex items-center justify-center shrink-0 overflow-hidden',
+          'w-11 h-9 rounded-lg bg-[#fdfaf5] dark:bg-[#26221b] border border-slate-900/[0.06] dark:border-transparent p-1 flex items-center justify-center shrink-0 overflow-hidden',
           className
         )}
       >
@@ -90,14 +90,14 @@ export const WhiteboardThumbnailPreview: React.FC<WhiteboardThumbnailPreviewProp
   return (
     <div
       className={cn(
-        'w-full h-full bg-[#fdfaf5] dark:bg-[radial-gradient(ellipse_90%_65%_at_50%_0%,rgba(251,191,36,0.11),transparent_72%),linear-gradient(180deg,#121319_0%,#0e0f14_100%)] flex items-center justify-center select-none overflow-hidden',
+        'w-full h-full bg-[#fdfaf5] dark:bg-[linear-gradient(180deg,#26221b_0%,#1e1b16_100%)] flex items-center justify-center select-none overflow-hidden',
         variant === 'hero' ? 'p-3.5' : 'p-3',
         className
       )}
     >
       <div
         className={cn(
-          'w-full h-full rounded-xl bg-white dark:bg-[#ebeae5] border border-slate-900/[0.06] dark:border-white/15 shadow-[0_6px_18px_-8px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.75)] overflow-hidden flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]',
+          'w-full h-full rounded-xl bg-white dark:bg-[#ebeae5] border border-slate-900/[0.06] dark:border-transparent shadow-[0_6px_18px_-8px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.65)] overflow-hidden flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]',
           variant === 'hero' ? 'p-3' : 'p-2.5'
         )}
       >

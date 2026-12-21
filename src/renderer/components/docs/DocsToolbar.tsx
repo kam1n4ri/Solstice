@@ -50,13 +50,13 @@ export const DocsToolbar: React.FC<DocsToolbarProps> = ({
   }, [editor]);
 
   if (!editor) {
-    return <div className="h-11 bg-[#f6f8fb] dark:bg-[#0e0f12]" />;
+    return <div className="h-11 bg-[#f6f8fb] dark:bg-[#141416]" />;
   }
 
   return (
-    <div className="bg-[#f6f8fb] dark:bg-[#0e0f12] px-4 py-1.5 select-none shrink-0 z-20 print:hidden">
+    <div className="bg-[#f6f8fb] dark:bg-[#141416] px-4 py-1.5 select-none shrink-0 z-20 print:hidden">
       {/* Crisp elevated floating toolbar matching Hub & PDF controls */}
-      <div className="flex items-center justify-between w-full bg-surface-container-lowest dark:bg-[#1c1d21] px-2.5 py-1 rounded-2xl border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.03)] relative overflow-visible">
+      <div className="flex items-center justify-between w-full bg-surface-container-lowest dark:bg-[#252529] px-2.5 py-1 rounded-2xl border border-outline-variant/25 dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.38)] relative overflow-visible">
         <div className="flex items-center gap-1 min-w-0 overflow-visible">
           <ToolbarHistory
             editor={editor}

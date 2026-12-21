@@ -23,10 +23,11 @@ pub struct SolsticeStorageInfo {
     pub categories: Vec<StorageCategoryStat>,
 }
 
-const KNOWN_WORKSPACE_FOLDERS: [(&str, &str, &str); 5] = [
+const KNOWN_WORKSPACE_FOLDERS: [(&str, &str, &str); 6] = [
     ("docs", "Documents", "Documents"),
     ("pdf", "PDFs", "PDFs"),
     ("whiteboard", "Whiteboards", "Whiteboards"),
+    ("photo", "Photos", "Photos"),
     ("recipes", "Recipes", "Recipes"),
     ("fonts", "Fonts", "Fonts"),
 ];

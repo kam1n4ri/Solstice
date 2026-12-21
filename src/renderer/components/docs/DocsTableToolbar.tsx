@@ -101,7 +101,7 @@ export const DocsTableToolbar: React.FC<DocsTableToolbarProps> = ({ editor }) =>
           : 'opacity-0 scale-95 pointer-events-none'
       )}
     >
-      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.48)] text-xs text-on-surface-variant max-w-[calc(100vw-32px)] overflow-x-auto">
+      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.6)] text-xs text-on-surface-variant max-w-[calc(100vw-32px)] overflow-x-auto">
         {/* Table Label */}
         <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-900/[0.05] dark:bg-white/[0.08] text-on-surface text-[11px] font-medium mr-0.5 shrink-0 select-none">
           <TableIcon className="h-3 w-3 text-slate-500 dark:text-slate-400" />

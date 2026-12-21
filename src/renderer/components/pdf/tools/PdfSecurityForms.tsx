@@ -47,7 +47,7 @@ export const PdfProtectForm: React.FC<PdfProtectFormProps> = ({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Minimum 4 characters"
-            className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
+            className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-slate-900/[0.06] dark:border-transparent text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#222227] transition-colors"
           />
           <button
             type="button"
@@ -72,7 +72,7 @@ export const PdfProtectForm: React.FC<PdfProtectFormProps> = ({
             if (e.key === 'Enter' && canSubmit) onProtect();
           }}
           placeholder="Re-enter password"
-          className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
+          className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-slate-900/[0.06] dark:border-transparent text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#222227] transition-colors"
         />
       </div>
 
@@ -105,7 +105,7 @@ export const PdfProtectForm: React.FC<PdfProtectFormProps> = ({
         type="button"
         disabled={!hasFile || isProcessing}
         onClick={onProtect}
-        className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 active:scale-[0.99]"
+        className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-[#442b35] dark:hover:bg-[#523440] text-[#141416] dark:text-[#f8dce5] font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 active:scale-[0.99]"
       >
         {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
         <span>{isProcessing ? 'Encrypting PDF...' : 'Protect PDF'}</span>
@@ -149,7 +149,7 @@ export const PdfUnlockForm: React.FC<PdfUnlockFormProps> = ({
             if (e.key === 'Enter' && hasFile && !isProcessing) onUnlock();
           }}
           placeholder="Enter PDF password"
-          className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
+          className="w-full h-9 px-3 pr-9 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-slate-900/[0.06] dark:border-transparent text-xs font-mono text-on-surface placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#222227] transition-colors"
         />
         <button
           type="button"
@@ -170,7 +170,7 @@ export const PdfUnlockForm: React.FC<PdfUnlockFormProps> = ({
       type="button"
       disabled={!hasFile || isProcessing}
       onClick={onUnlock}
-      className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 active:scale-[0.99]"
+      className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-[#442b35] dark:hover:bg-[#523440] text-[#141416] dark:text-[#f8dce5] font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 active:scale-[0.99]"
     >
       {isProcessing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Unlock className="w-3.5 h-3.5" />}
       <span>{isProcessing ? 'Unlocking PDF...' : 'Unlock PDF'}</span>

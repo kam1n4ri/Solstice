@@ -117,7 +117,7 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
   }, [files, selectedToolFilter, searchQuery, sortBy]);
 
   const softButtonCls =
-    'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer';
+    'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-[#2a2a30] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#34343c] active:scale-[0.98] transition-all cursor-pointer';
 
   const visibleFiles = filteredFiles.slice(0, visibleCount);
   const remainingCount = filteredFiles.length - visibleFiles.length;
@@ -173,7 +173,7 @@ export const HubFilesView: React.FC<HubFilesViewProps> = ({ onLaunchTool }) => {
       />
 
       {errorMessage && (
-        <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/75 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50 text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
+        <div className="mb-5 px-4 py-2.5 rounded-xl bg-rose-50/75 dark:bg-rose-500/10 border border-rose-200/70 dark:border-transparent text-rose-700/90 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span className="truncate">{errorMessage}</span>

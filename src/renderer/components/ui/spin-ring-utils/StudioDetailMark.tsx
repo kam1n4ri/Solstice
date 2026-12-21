@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 
-export type RingDetailKind = 'docs' | 'pdf' | 'whiteboard' | 'toolbox';
+export type RingDetailKind = 'docs' | 'pdf' | 'whiteboard' | 'photo' | 'toolbox';
 
 /**
  * Animated vector studio artwork drawn when a studio card reaches the front.
@@ -27,15 +27,12 @@ export function StudioDetailMark({
   const t = (delay: number, duration = 0.5) =>
     reduce ? { duration: 0 } : { duration, ease, delay: on ? delay : 0 };
 
-  const faint = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.10)';
-  const ink = isDark ? `color-mix(in srgb, ${accent} 32%, #f8fafc)` : 'rgba(20,25,35,0.75)';
+  const faint = isDark ? 'rgba(255,255,255,0.11)' : 'rgba(15,23,42,0.10)';
+  const ink = isDark ? `color-mix(in srgb, ${accent} 30%, #e4e4ec)` : 'rgba(20,25,35,0.75)';
   const common = {
     className: 'h-20 w-[76%] overflow-visible',
     viewBox: '0 0 160 64',
     'aria-hidden': true,
-    style: isDark
-      ? { filter: `drop-shadow(0 0 10px color-mix(in srgb, ${accent} 32%, transparent))` }
-      : undefined,
   } as const;
 
   if (kind === 'docs') {
@@ -152,6 +149,45 @@ export function StudioDetailMark({
               ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
               : t(1.05, 0.3)
           }
+        />
+      </svg>
+    );
+  }
+
+  if (kind === 'photo') {
+    // Clean geometric crop-frame + tone curve studio mark (zero sparkle/star slop)
+    return (
+      <svg {...common}>
+        <rect x={22} y={10} width={116} height={44} rx={6} fill="none" stroke={faint} strokeWidth={2.2} />
+        <line x1={61} y1={10} x2={61} y2={54} stroke={faint} strokeWidth={1.2} />
+        <line x1={99} y1={10} x2={99} y2={54} stroke={faint} strokeWidth={1.2} />
+        <motion.path
+          d="M26 48 C58 46, 86 20, 134 14"
+          fill="none"
+          stroke={ink}
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          initial={false}
+          animate={
+            live
+              ? { pathLength: [0.35, 1, 0.35], opacity: [0.45, 0.95, 0.45] }
+              : { pathLength: on ? 1 : 0, opacity: on ? 0.9 : 0 }
+          }
+          transition={
+            live
+              ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+              : t(0.24, 0.8)
+          }
+        />
+        <motion.circle
+          cx={80}
+          cy={31}
+          r={3.5}
+          fill={ink}
+          initial={false}
+          animate={live ? { scale: [0.85, 1.25, 0.85] } : { scale: on ? 1 : 0 }}
+          style={{ transformOrigin: '80px 31px' }}
+          transition={live ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' } : t(0.6, 0.3)}
         />
       </svg>
     );

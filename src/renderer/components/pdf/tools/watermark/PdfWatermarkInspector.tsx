@@ -30,11 +30,11 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
   onApplyWatermark,
 }) => {
   return (
-    <aside className="w-80 border-l border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#1c1d21] flex flex-col h-full select-none font-sans">
+    <aside className="w-80 border-l border-slate-900/[0.06] dark:border-white/[0.06] bg-surface-container-lowest dark:bg-[#242428] flex flex-col h-full select-none font-sans">
       {/* Scrollable Controls */}
       <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
         {/* Text / Image Segmented Toggle */}
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20]">
           {[
             { id: 'text' as const, label: 'Text', icon: Type },
             { id: 'image' as const, label: 'Image', icon: ImageIcon },
@@ -49,8 +49,8 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
                 className={cn(
                   'py-1.5 text-xs rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer',
                   active
-                    ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
-                    : 'text-slate-500 hover:text-on-surface font-medium'
+                    ? 'bg-white dark:bg-[#35353d] text-on-surface font-semibold shadow-2xs dark:shadow-none'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-on-surface font-medium'
                 )}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -88,7 +88,7 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
                 onChange={(e) =>
                   onChangeOptions((prev) => ({ ...prev, fontSize: parseInt(e.target.value, 10) }))
                 }
-                className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-lg"
+                className="w-full accent-[#141416] dark:accent-[#e5c2ce] cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1c20] rounded-lg"
               />
             ) : (
               <input
@@ -100,7 +100,7 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
                 onChange={(e) =>
                   onChangeOptions((prev) => ({ ...prev, imageScale: parseFloat(e.target.value) }))
                 }
-                className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-lg"
+                className="w-full accent-[#141416] dark:accent-[#e5c2ce] cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1c20] rounded-lg"
               />
             )}
           </div>
@@ -121,7 +121,7 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
               onChange={(e) =>
                 onChangeOptions((prev) => ({ ...prev, opacity: parseFloat(e.target.value) }))
               }
-              className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-lg"
+              className="w-full accent-[#141416] dark:accent-[#e5c2ce] cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1c20] rounded-lg"
             />
           </div>
 
@@ -137,8 +137,8 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
                     className={cn(
                       'w-6 h-6 rounded-full transition-all cursor-pointer',
                       options.colorHex === c.hex
-                        ? 'scale-110 ring-2 ring-offset-2 ring-[#141416] dark:ring-white dark:ring-offset-[#1c1d21]'
-                        : 'hover:scale-105 ring-1 ring-slate-900/10'
+                        ? 'scale-110 ring-2 ring-offset-2 ring-[#141416] dark:ring-[#f4f4f6] dark:ring-offset-[#242428]'
+                        : 'hover:scale-105 ring-1 ring-slate-900/10 dark:ring-white/10'
                     )}
                     style={{ backgroundColor: c.hex }}
                     title={c.name}
@@ -170,9 +170,9 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
           <button
             type="button"
             onClick={() => onChangeOptions((prev) => ({ ...prev, xPercent: 50, yPercent: 50 }))}
-            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] hover:bg-slate-200/70 dark:hover:bg-[#383842] text-xs font-medium text-on-surface flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Crosshair className="w-3.5 h-3.5 text-slate-500" />
+            <Crosshair className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             <span>Center on page</span>
           </button>
         </div>
@@ -182,7 +182,7 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
         {/* Page Scope Segmented Toggle */}
         <div className="space-y-2">
           <label className="text-xs font-semibold text-on-surface block">Pages</label>
-          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20]">
             {[
               { id: 'all' as const, label: 'All' },
               { id: 'odd' as const, label: 'Odd' },
@@ -196,8 +196,8 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
                 className={cn(
                   'py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer text-center',
                   options.pagesScope === item.id
-                    ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
-                    : 'text-slate-500 hover:text-on-surface'
+                    ? 'bg-white dark:bg-[#35353d] text-on-surface font-semibold shadow-2xs dark:shadow-none'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
                 )}
               >
                 {item.label}
@@ -213,14 +213,14 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
                 onChangeOptions((prev) => ({ ...prev, customPages: e.target.value }))
               }
               placeholder="e.g. 1-3, 5"
-              className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#24262c]"
+              className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-slate-900/[0.06] dark:border-transparent text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#222227] transition-colors"
             />
           )}
         </div>
       </div>
 
       {/* Pinned Save & Apply Dock */}
-      <div className="p-4 border-t border-slate-900/[0.06] dark:border-white/[0.07] bg-surface-container-lowest dark:bg-[#1c1d21] space-y-2.5 shrink-0">
+      <div className="p-4 border-t border-slate-900/[0.06] dark:border-white/[0.06] bg-surface-container-lowest dark:bg-[#242428] space-y-2.5 shrink-0">
         <div>
           <label className="text-[11px] font-medium text-slate-400 block mb-1">
             Output file name
@@ -230,7 +230,7 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
             value={outputName}
             onChange={(e) => setOutputName(e.target.value)}
             placeholder="Watermarked_Document.pdf"
-            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#24262c]"
+            className="w-full h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-slate-900/[0.06] dark:border-transparent text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#222227] transition-colors"
           />
         </div>
 
@@ -244,7 +244,7 @@ export const PdfWatermarkInspector: React.FC<PdfWatermarkInspectorProps> = ({
           type="button"
           disabled={totalPages === 0 || isProcessing || !canApply}
           onClick={onApplyWatermark}
-          className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 active:scale-[0.99]"
+          className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-[#442b35] dark:hover:bg-[#523440] text-[#141416] dark:text-[#f8dce5] font-medium text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 active:scale-[0.99]"
         >
           {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           <span>{isProcessing ? 'Applying Watermark...' : 'Apply Watermark'}</span>

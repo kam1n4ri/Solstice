@@ -66,7 +66,7 @@ export const WhiteboardView: React.FC<WhiteboardViewProps> = ({
   }, []);
 
   return (
-    <div className="flex-1 flex flex-col h-screen w-screen overflow-hidden bg-[#f6f8fb] dark:bg-[#0e0f12] text-on-surface select-none font-sans">
+    <div className="flex-1 flex flex-col h-screen w-screen overflow-hidden bg-[#f6f8fb] dark:bg-[#141416] text-on-surface select-none font-sans">
       <WhiteboardHeader
         title={title}
         onTitleChange={(newTitle) => {

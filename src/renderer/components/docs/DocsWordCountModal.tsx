@@ -74,16 +74,16 @@ export const DocsWordCountModal: React.FC<DocsWordCountModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px] animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 dark:bg-black/55 backdrop-blur-[2px] animate-in fade-in duration-150"
     >
       <div
-        className="w-full max-w-sm rounded-2xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#1c1d21] p-5 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] text-on-surface animate-in zoom-in-95 duration-150"
+        className="w-full max-w-sm rounded-2xl border border-slate-900/[0.08] dark:border-transparent bg-white dark:bg-[#252529] p-5 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)] text-on-surface animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 border-b border-outline-variant/15 dark:border-white/[0.07]">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] text-slate-600 dark:text-slate-300 flex items-center justify-center">
               <FileText className="h-4 w-4" />
             </div>
             <h3 className="text-sm font-semibold text-on-surface">Word count</h3>

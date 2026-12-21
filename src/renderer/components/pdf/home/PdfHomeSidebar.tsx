@@ -47,7 +47,7 @@ export const PdfHomeSidebar: React.FC<PdfHomeSidebarProps> = ({
             <span className="text-[19px] font-bold tracking-tight text-on-surface">
               Solstice
             </span>
-            <span className="font-caveat text-2xl font-bold text-[#c26a85] dark:text-[#e59eb2] ml-1.5 lowercase tracking-wide leading-none">
+            <span className="font-caveat text-2xl font-bold text-[#c26a85] dark:text-[#d88aa2] ml-1.5 lowercase tracking-wide leading-none">
               pdf
             </span>
           </div>
@@ -58,7 +58,7 @@ export const PdfHomeSidebar: React.FC<PdfHomeSidebarProps> = ({
             <span
               aria-hidden="true"
               style={{ top: indicator.top, height: indicator.height }}
-              className="solstice-sidebar-pill pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              className="solstice-sidebar-pill pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#26262b] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
             />
           )}
 
@@ -77,7 +77,7 @@ export const PdfHomeSidebar: React.FC<PdfHomeSidebarProps> = ({
                   'relative z-10 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 text-xs cursor-pointer active:scale-[0.98]',
                   active
                     ? 'text-on-surface font-medium'
-                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/50'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/50 dark:hover:bg-white/[0.045]'
                 )}
               >
                 <Icon className="w-4 h-4 shrink-0" />

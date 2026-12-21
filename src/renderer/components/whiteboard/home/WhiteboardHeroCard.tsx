@@ -52,25 +52,16 @@ export const WhiteboardHeroCard: React.FC<WhiteboardHeroCardProps> = ({
         onDrop={handleDrop}
         className={cn(
           'group relative w-full rounded-2xl overflow-hidden transition-all duration-200',
-          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_-12px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.12)] dark:border dark:border-white/[0.09]',
+          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.52)]',
           isDragOver
-            ? 'scale-[0.996] bg-[linear-gradient(155deg,#fcf0d8_0%,#f5e0b8_55%,#e8c88c_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,191,36,0.26),transparent_62%),linear-gradient(165deg,#1b1d24_0%,#121318_100%)]'
-            : 'bg-[linear-gradient(155deg,#fdf6e8_0%,#f8ebd0_48%,#f3deb7_82%,#ecd09e_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,191,36,0.18),transparent_62%),radial-gradient(70%_60%_at_92%_105%,rgba(251,191,36,0.09),transparent_62%),linear-gradient(165deg,#181a21_0%,#111217_100%)]'
+            ? 'scale-[0.996] bg-[linear-gradient(155deg,#fcf0d8_0%,#f5e0b8_55%,#e8c88c_100%)] dark:bg-[linear-gradient(155deg,#3b3021_0%,#31271a_55%,#271f15_100%)]'
+            : 'bg-[linear-gradient(155deg,#fdf6e8_0%,#f8ebd0_48%,#f3deb7_82%,#ecd09e_100%)] dark:bg-[linear-gradient(155deg,#31281d_0%,#292118_52%,#211b13_100%)]'
         )}
       >
-        {/* Top luminous hairline rim in Dark Mode */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden dark:block absolute inset-x-8 top-0 h-px"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(253,224,138,0.65) 50%, transparent 100%)',
-          }}
-        />
         {/* Subtle diagonal matte highlight matching Hub's studio cards */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 dark:opacity-15"
+          className="pointer-events-none absolute inset-0 dark:opacity-10"
           style={{
             background:
               'linear-gradient(20deg, rgba(255,255,255,0.44) 0%, transparent 48%)',
@@ -84,7 +75,7 @@ export const WhiteboardHeroCard: React.FC<WhiteboardHeroCardProps> = ({
               {isDragOver ? 'Release to open board' : 'Sketch ideas, completely offline'}
             </h2>
 
-            <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/68 mt-1.5 leading-relaxed">
+            <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/75 mt-1.5 leading-relaxed">
               Start an infinite canvas or drop an Excalidraw, tldraw, or JSON board file here. Originals stay safe while Solstice auto-saves your working copy.
             </p>
 
@@ -93,7 +84,7 @@ export const WhiteboardHeroCard: React.FC<WhiteboardHeroCardProps> = ({
                 type="button"
                 onClick={onNewBoard}
                 disabled={isPreparing}
-                className="h-9 px-4 rounded-xl bg-white/92 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                className="h-9 px-4 rounded-xl bg-white/90 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
               >
                 {preparingBlank ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-600" />
@@ -108,9 +99,9 @@ export const WhiteboardHeroCard: React.FC<WhiteboardHeroCardProps> = ({
                 onClick={onOpenFile}
                 disabled={isPreparing}
                 title="Open board file from computer (Ctrl+O)"
-                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#141416] dark:text-[#f5f5f7] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60"
+                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 dark:bg-white/[0.09] dark:hover:bg-white/[0.15] text-[#141416] dark:text-[#f2f2f6] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
+                <FolderOpen className="w-3.5 h-3.5 text-slate-600 dark:text-[#d4d4dc]" />
                 <span>Open File</span>
               </button>
             </div>
@@ -119,7 +110,7 @@ export const WhiteboardHeroCard: React.FC<WhiteboardHeroCardProps> = ({
           {/* Right Layered Canvas Stage */}
           <div className="hidden md:flex items-center justify-center shrink-0 w-52 lg:w-60 relative">
             {isDragOver ? (
-              <div className="w-full h-36 rounded-2xl bg-white/45 dark:bg-white/[0.08] backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-[#141416]/75 dark:text-[#f5f5f7]/85 animate-in fade-in duration-150">
+              <div className="w-full h-36 rounded-2xl bg-white/45 dark:bg-white/[0.08] backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-[#141416]/75 dark:text-[#f5f5f7]/85 animate-in fade-in duration-150">
                 <UploadCloud className="w-6 h-6 stroke-[1.75]" />
                 <span className="text-xs font-medium">Drop board to open</span>
               </div>

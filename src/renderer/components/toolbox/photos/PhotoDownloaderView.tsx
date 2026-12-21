@@ -136,18 +136,18 @@ export const PhotoDownloaderView: React.FC<PhotoDownloaderViewProps> = ({ onBack
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f6f8fb]">
-      <header className="px-6 py-3.5 bg-white border-b border-slate-900/[0.06] flex items-center justify-between gap-4 shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f6f8fb] dark:bg-[#1b1b1e]">
+      <header className="px-6 py-3.5 bg-white dark:bg-[#1b1b1e] border-b border-slate-900/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-xs font-medium text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#252529] hover:bg-slate-900/[0.06] dark:hover:bg-[#2e2e34] text-xs font-medium text-on-surface inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Toolbox</span>
           </button>
-          <h1 className="text-[14px] font-semibold text-[#141416] truncate">Photo Downloader</h1>
+          <h1 className="text-[14px] font-semibold text-on-surface truncate">Photo Downloader</h1>
         </div>
       </header>
 
@@ -178,7 +178,7 @@ export const PhotoDownloaderView: React.FC<PhotoDownloaderViewProps> = ({ onBack
               />
 
               {errorMsg && (
-                <div className="px-4 py-3 rounded-xl bg-rose-50 text-rose-700 text-xs">
+                <div className="px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs">
                   {errorMsg}
                 </div>
               )}

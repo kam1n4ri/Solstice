@@ -32,8 +32,8 @@ export const AppGrid: React.FC<AppGridProps> = ({
 
   if (tools.length === 0 && (!isSearching || recentFiles.length === 0)) {
     return (
-      <div className="h-52 flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-        <div className="h-10 w-10 rounded-full bg-slate-900/[0.045] dark:bg-white/[0.07] flex items-center justify-center text-outline mb-3">
+      <div className="h-52 flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-slate-900/[0.055] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)]">
+        <div className="h-10 w-10 rounded-full bg-slate-900/[0.045] dark:bg-[#313137] flex items-center justify-center text-outline mb-3">
           <SearchX className="h-4 w-4" />
         </div>
         <h3 className="text-xs font-semibold text-on-surface">Nothing matched</h3>
@@ -73,14 +73,14 @@ export const AppGrid: React.FC<AppGridProps> = ({
       )}
 
       {upcomingTools.length > 0 && (
-        <section className="pt-6 border-t border-slate-900/[0.06] dark:border-white/[0.07]">
+        <section className="pt-6 border-t border-slate-900/[0.06] dark:border-white/[0.06]">
           <button
             type="button"
             onClick={() => setShowUpcoming((prev) => !prev)}
             className="inline-flex items-center gap-2 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer outline-none"
           >
             <span>Upcoming studios</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[10.5px] bg-slate-900/[0.045] dark:bg-white/[0.07] text-slate-500 dark:text-slate-400">
+            <span className="px-1.5 py-0.5 rounded-full text-[10.5px] bg-slate-900/[0.045] dark:bg-[#2b2b31] text-slate-500 dark:text-[#9898a6]">
               {upcomingTools.length}
             </span>
             <ChevronDown

@@ -137,7 +137,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
   };
 
   return (
-    <div className="DocsEditor-wrapper flex-1 flex flex-col h-full relative overflow-hidden bg-[#f6f8fb] dark:bg-[#141518] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static">
+    <div className="DocsEditor-wrapper flex-1 flex flex-col h-full relative overflow-hidden bg-[#f6f8fb] dark:bg-[#1b1b1e] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static">
       {/* Floating Contextual Table Toolbar pinned at top of document */}
       <DocsTableToolbar editor={editor} />
 
@@ -145,7 +145,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
         ref={scrollContainerRef}
         onClick={handleContainerClick}
         onContextMenu={handleContextMenu}
-        className="DocsEditor-scroll flex-1 flex flex-col h-full overflow-auto transition-colors select-text relative bg-[#f6f8fb] dark:bg-[#141518] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static"
+        className="DocsEditor-scroll flex-1 flex flex-col h-full overflow-auto transition-colors select-text relative bg-[#f6f8fb] dark:bg-[#1b1b1e] print:h-auto print:overflow-visible print:p-0 print:bg-white print:static"
       >
         {/* Editor Center Container with standard A4 desktop page width (794px) */}
         <div
@@ -184,7 +184,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
                 'DocsEditor-paper w-full transition-all duration-200 outline-none print:shadow-none print:border-none print:m-0 print:p-0 print:w-full print:max-w-none print:min-h-0 print:h-auto print:static relative z-10',
                 isPrintLayout
                   ? 'w-[794px] max-w-[794px] px-[68px] pt-[76px] pb-[76px] bg-transparent text-slate-900'
-                  : 'max-w-5xl px-10 py-9 min-h-full border-x border-outline-variant/20 bg-surface-container-lowest text-on-surface shadow-[0_1px_4px_rgba(15,23,42,0.03)]'
+                  : 'max-w-5xl px-10 py-9 min-h-full border-x border-outline-variant/20 dark:border-transparent bg-surface-container-lowest dark:bg-[#222226] text-on-surface shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.4)]'
               )}
             >
               {isPrintLayout && (
@@ -208,7 +208,7 @@ export const DocsEditor: React.FC<DocsEditorProps> = ({
 
       {/* Floating frosted statistics bar */}
       {showLiveWordCount && (
-        <div className="fixed bottom-4 left-6 z-20 flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white/92 dark:bg-[#1c1d21]/92 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_4px_18px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.4)] text-[11px] text-on-surface-variant font-sans select-none print:hidden">
+        <div className="fixed bottom-4 left-6 z-20 flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent shadow-[0_4px_18px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.48)] text-[11px] text-on-surface-variant font-sans select-none print:hidden">
           {isPrintLayout && (
             <>
               <span className="font-medium text-on-surface">

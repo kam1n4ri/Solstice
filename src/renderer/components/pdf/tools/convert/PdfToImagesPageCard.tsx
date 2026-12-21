@@ -94,18 +94,18 @@ export const PdfToImagesPageCard: React.FC<PdfToImagesPageCardProps> = ({
     >
       <div
         className={cn(
-          'relative w-full aspect-[3/4] rounded-xl bg-white dark:bg-[#1c1d21] overflow-hidden flex items-center justify-center transition-all duration-200 active:scale-[0.988]',
+          'relative w-full aspect-[3/4] rounded-xl bg-white dark:bg-[#252529] overflow-hidden flex items-center justify-center transition-all duration-200 active:scale-[0.988]',
           isSelected
-            ? 'ring-2 ring-[#141416] dark:ring-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.18)]'
-            : 'border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] group-hover:-translate-y-0.5'
+            ? 'ring-2 ring-[#141416] dark:ring-white/85 shadow-[0_10px_24px_-10px_rgba(15,23,42,0.18)]'
+            : 'border border-slate-900/[0.07] dark:border-transparent shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.4)] group-hover:-translate-y-0.5'
         )}
       >
         <div
           className={cn(
             'absolute top-2.5 left-2.5 z-10 w-5 h-5 rounded-full flex items-center justify-center transition-all shadow-xs',
             isSelected
-              ? 'bg-[#141416] dark:bg-white text-white dark:text-[#141416]'
-              : 'bg-white/95 dark:bg-[#24262c] border border-slate-900/[0.15] text-transparent'
+              ? 'bg-[#141416] text-white'
+              : 'bg-white/95 dark:bg-[#2e2e34] border border-slate-900/[0.15] dark:border-transparent text-transparent'
           )}
         >
           <Check className="w-3 h-3 stroke-[2.4]" />

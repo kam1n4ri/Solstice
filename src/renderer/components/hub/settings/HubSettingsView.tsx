@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { CURRENT_APP_VERSION } from '@/lib/hub/updatesService';
+import { HubAppearanceCard } from './HubAppearanceCard';
 import { HubWorkspaceStorageCard, WorkspaceStorageData } from './HubWorkspaceStorageCard';
 import { HubToast, HubToastMessage } from '../HubToast';
 
@@ -9,7 +10,7 @@ interface HubSettingsViewProps {
 }
 
 const ELEVATED_PILL_CLS =
-  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 hover:bg-white active:scale-[0.98] transition-all cursor-pointer';
+  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-[#2c2c32] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#35353d] active:scale-[0.98] transition-all cursor-pointer';
 
 export const HubSettingsView: React.FC<HubSettingsViewProps> = ({ onOpenUpdates }) => {
   const [storageInfo, setStorageInfo] = useState<WorkspaceStorageData | null>(null);
@@ -71,8 +72,22 @@ export const HubSettingsView: React.FC<HubSettingsViewProps> = ({ onOpenUpdates 
         </h1>
       </header>
 
-      {/* Workspace Storage */}
+      {/* Appearance */}
       <section className="pb-9 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-5 lg:gap-10">
+        <div>
+          <h2 className="text-sm font-semibold text-on-surface tracking-[-0.01em]">
+            Appearance
+          </h2>
+          <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+            Choose Light, Matte Graphite Dark, or follow your computer&apos;s theme.
+          </p>
+        </div>
+
+        <HubAppearanceCard />
+      </section>
+
+      {/* Workspace Storage */}
+      <section className="py-9 border-t border-slate-900/[0.06] dark:border-white/[0.06] grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-5 lg:gap-10">
         <div>
           <h2 className="text-sm font-semibold text-on-surface tracking-[-0.01em]">
             Workspace Storage
@@ -93,7 +108,7 @@ export const HubSettingsView: React.FC<HubSettingsViewProps> = ({ onOpenUpdates 
       </section>
 
       {/* About Solstice */}
-      <section className="pt-9 border-t border-slate-900/[0.06] grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-5 lg:gap-10 items-center">
+      <section className="pt-9 border-t border-slate-900/[0.06] dark:border-white/[0.06] grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-5 lg:gap-10 items-center">
         <div>
           <h2 className="text-sm font-semibold text-on-surface tracking-[-0.01em]">
             About Solstice
@@ -106,7 +121,7 @@ export const HubSettingsView: React.FC<HubSettingsViewProps> = ({ onOpenUpdates 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="text-sm font-medium text-on-surface">Solstice</span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg font-mono text-[11px] font-medium bg-slate-900/[0.045] text-slate-600">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg font-mono text-[11px] font-medium bg-slate-900/[0.045] dark:bg-white/[0.07] text-slate-600 dark:text-[#b4b4c0]">
               {CURRENT_APP_VERSION}
             </span>
           </div>

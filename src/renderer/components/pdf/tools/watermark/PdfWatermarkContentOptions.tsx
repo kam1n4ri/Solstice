@@ -121,8 +121,8 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
       <div className="space-y-2">
         <label className="text-xs font-semibold text-on-surface block">Watermark Image</label>
         {options.imageDataUrl ? (
-          <div className="p-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-white dark:bg-[#1c1d21] border border-slate-900/[0.06] p-1 flex items-center justify-center overflow-hidden shrink-0">
+          <div className="p-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] flex items-center gap-3">
+            <div className="w-11 h-11 rounded-lg bg-white dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent p-1 flex items-center justify-center overflow-hidden shrink-0">
               <img
                 src={options.imageDataUrl}
                 alt="Watermark preview"
@@ -171,11 +171,11 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
             className={cn(
               'w-full border border-dashed rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-all',
               isDragOver
-                ? 'border-[#141416]/40 bg-slate-900/[0.04]'
-                : 'border-slate-900/[0.14] dark:border-white/[0.14] bg-[#f6f8fb] dark:bg-[#141518] hover:border-slate-900/[0.25]'
+                ? 'border-[#141416]/40 dark:border-white/30 bg-slate-900/[0.04] dark:bg-[#2e2e34]'
+                : 'border-slate-900/[0.14] dark:border-white/[0.12] bg-[#f6f8fb] dark:bg-[#1c1c20] hover:border-slate-900/[0.25] dark:hover:border-white/[0.22]'
             )}
           >
-            <div className="w-8 h-8 rounded-xl bg-white dark:bg-[#1c1d21] shadow-2xs text-slate-500 flex items-center justify-center mb-1.5">
+            <div className="w-8 h-8 rounded-xl bg-white dark:bg-[#2b2b31] shadow-2xs dark:shadow-none text-slate-500 dark:text-slate-300 flex items-center justify-center mb-1.5">
               <Upload className="w-4 h-4" />
             </div>
             <span className="text-xs font-semibold text-on-surface">Choose PNG, JPG, or WebP</span>
@@ -194,7 +194,7 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
         value={options.text}
         onChange={(e) => onChangeOptions((prev) => ({ ...prev, text: e.target.value }))}
         placeholder="e.g. CONFIDENTIAL"
-        className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
+        className="w-full h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-slate-900/[0.06] dark:border-transparent text-xs font-medium text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#222227] transition-colors"
       />
 
       <div className="flex flex-wrap gap-1.5">
@@ -208,8 +208,8 @@ export const PdfWatermarkContentOptions: React.FC<PdfWatermarkContentOptionsProp
               className={cn(
                 'px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition-all cursor-pointer',
                 isSelected
-                  ? 'bg-[#141416] text-white dark:bg-white dark:text-[#141416] font-semibold'
-                  : 'bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#141416] text-white dark:bg-[#383842] dark:text-[#f4f4f6] font-semibold'
+                  : 'bg-[#f6f8fb] dark:bg-[#1c1c20] hover:bg-slate-200/70 dark:hover:bg-[#2f2f36] text-slate-600 dark:text-slate-300'
               )}
             >
               {preset}

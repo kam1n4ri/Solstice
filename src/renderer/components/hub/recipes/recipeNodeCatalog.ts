@@ -5,25 +5,43 @@ import {
   RecipePortType,
 } from '@shared/types/recipes';
 
+export type RecipeNodeGroup = 'photo' | 'convert' | 'pdf' | 'io';
+
 export interface RecipeNodeSpec {
   kind: RecipeNodeKind;
   label: string;
   shortDesc: string;
-  group: 'io' | 'convert' | 'pdf';
+  group: RecipeNodeGroup;
   inputPort: RecipePortType | null;
   outputPort: RecipePortType | null;
   defaultConfig: Record<string, unknown>;
 }
 
+export const RECIPE_NODE_GROUPS: Array<{ id: RecipeNodeGroup; title: string }> = [
+  { id: 'photo', title: 'Photo & AI' },
+  { id: 'convert', title: 'Convert' },
+  { id: 'pdf', title: 'PDF' },
+  { id: 'io', title: 'Input & Output' },
+];
+
 export const RECIPE_NODE_SPECS: RecipeNodeSpec[] = [
   {
     kind: 'input_files',
     label: 'Input Files',
-    shortDesc: 'Drop or pick PDFs or images to start',
+    shortDesc: 'Drop or pick files or a whole folder',
     group: 'io',
     inputPort: null,
     outputPort: 'any',
     defaultConfig: {},
+  },
+  {
+    kind: 'photo_ai_upscale',
+    label: 'AI Upscale',
+    shortDesc: 'Upscale photos or art with Real-ESRGAN or Waifu2x',
+    group: 'photo',
+    inputPort: 'images',
+    outputPort: 'images',
+    defaultConfig: { engine: 'realesrgan', scale: 2, denoise: 1 },
   },
   {
     kind: 'pdf_to_images',
@@ -109,7 +127,7 @@ export const RECIPE_NODE_SPECS: RecipeNodeSpec[] = [
   {
     kind: 'output_save',
     label: 'Rename & Save',
-    shortDesc: 'Auto-name with counter and save output',
+    shortDesc: 'Smart naming, counter, and save folder',
     group: 'io',
     inputPort: 'any',
     outputPort: null,
@@ -117,6 +135,7 @@ export const RECIPE_NODE_SPECS: RecipeNodeSpec[] = [
       namePattern: '{name}',
       destination: 'solstice',
       exportDir: '',
+      imageFolderMode: 'subfolder',
     },
   },
 ];
@@ -125,6 +144,20 @@ export function getNodeSpec(kind: RecipeNodeKind): RecipeNodeSpec {
   return (
     RECIPE_NODE_SPECS.find((s) => s.kind === kind) ?? RECIPE_NODE_SPECS[0]
   );
+}
+
+/** Subtle matte studio-tinted icon well classes (follows DESIGN_SYSTEM.md: soft stage tints only, zero bright chrome). */
+export function getGroupIconWellClass(group: RecipeNodeGroup): string {
+  switch (group) {
+    case 'photo':
+      return 'bg-[#f5effd] text-[#5e4696] dark:bg-[#2d263b] dark:text-[#c7b5f0]';
+    case 'pdf':
+      return 'bg-[#fdf0f3] text-[#8d455c] dark:bg-[#342329] dark:text-[#e4b3c2]';
+    case 'convert':
+      return 'bg-[#edf4fd] text-[#3b5b8a] dark:bg-[#232b38] dark:text-[#b4ccef]';
+    default:
+      return 'bg-[#f3f5f8] text-[#141416] dark:bg-[#32323a] dark:text-[#e8e8f0]';
+  }
 }
 
 export function canConnectNodeKinds(
@@ -138,6 +171,33 @@ export function canConnectNodeKinds(
   return from === to;
 }
 
+export function getCompatibleNextSpecs(
+  fromKind: RecipeNodeKind,
+  existingNodes: RecipeNode[]
+): RecipeNodeSpec[] {
+  const hasInput = existingNodes.some((n) => n.kind === 'input_files');
+  const hasOutput = existingNodes.some((n) => n.kind === 'output_save');
+  return RECIPE_NODE_SPECS.filter((spec) => {
+    if (spec.kind === 'input_files' && hasInput) return false;
+    if (spec.kind === 'output_save' && hasOutput) return false;
+    return canConnectNodeKinds(fromKind, spec.kind);
+  });
+}
+
+export function getCompatibleSpliceSpecs(
+  fromKind: RecipeNodeKind,
+  toKind: RecipeNodeKind,
+  existingNodes: RecipeNode[]
+): RecipeNodeSpec[] {
+  const hasInput = existingNodes.some((n) => n.kind === 'input_files');
+  const hasOutput = existingNodes.some((n) => n.kind === 'output_save');
+  return RECIPE_NODE_SPECS.filter((spec) => {
+    if (spec.kind === 'input_files' && hasInput) return false;
+    if (spec.kind === 'output_save' && hasOutput) return false;
+    return canConnectNodeKinds(fromKind, spec.kind) && canConnectNodeKinds(spec.kind, toKind);
+  });
+}
+
 export function summarizeNodeConfig(
   node: RecipeNode,
   nextCounter = 1
@@ -145,7 +205,13 @@ export function summarizeNodeConfig(
   const c = node.config || {};
   switch (node.kind) {
     case 'input_files':
-      return 'PDF or images';
+      return 'Files or folder';
+    case 'photo_ai_upscale': {
+      const eng = String(c.engine || 'realesrgan');
+      const scale = Number(c.scale || 2);
+      const label = eng.startsWith('waifu2x') ? 'Waifu2x' : 'Real-ESRGAN';
+      return scale === 1 ? `${label} · 1× Denoise` : `${label} · ${scale}×`;
+    }
     case 'pdf_to_images': {
       const dpi = Number(c.dpi || 220);
       const fmt = String(c.format || 'jpg').toUpperCase();
@@ -183,15 +249,26 @@ export function summarizeNodeConfig(
   }
 }
 
-export function previewNamePattern(pattern: string, counter: number): string {
+export function previewNamePattern(
+  pattern: string,
+  counter: number,
+  sampleName = 'Photo'
+): string {
   const clean = pattern.trim() || '{name}';
   const today = new Date().toISOString().slice(0, 10);
   return clean
     .replace(/\{counter:03\}/g, String(counter).padStart(3, '0'))
     .replace(/\{counter:02\}/g, String(counter).padStart(2, '0'))
     .replace(/\{counter\}/g, String(counter))
-    .replace(/\{name\}/g, 'Document')
+    .replace(/\{name\}/g, sampleName)
     .replace(/\{date\}/g, today);
+}
+
+export function previewBatchNames(pattern: string, counter: number): [string, string] {
+  const usesCounter = pattern.includes('{counter');
+  const first = previewNamePattern(pattern, counter, 'Sunset');
+  const second = previewNamePattern(pattern, usesCounter ? counter + 1 : counter, 'Portrait');
+  return [first, second];
 }
 
 export function createBlankRecipe(): RecipeDefinition {
@@ -202,16 +279,21 @@ export function createBlankRecipe(): RecipeDefinition {
     name: 'Untitled Recipe',
     description: '',
     nodes: [
-      { id: 'n_input', kind: 'input_files', x: 70, y: 170, config: {} },
+      { id: 'n_input', kind: 'input_files', x: 80, y: 180, config: {} },
       {
         id: 'n_output',
         kind: 'output_save',
-        x: 640,
-        y: 170,
-        config: { namePattern: '{name}', destination: 'solstice', exportDir: '' },
+        x: 420,
+        y: 180,
+        config: {
+          namePattern: '{name}',
+          destination: 'solstice',
+          exportDir: '',
+          imageFolderMode: 'subfolder',
+        },
       },
     ],
-    edges: [],
+    edges: [{ id: 'e_n_input_n_output', fromNode: 'n_input', toNode: 'n_output' }],
     nextCounter: 1,
     runCount: 0,
     createdAt: now,

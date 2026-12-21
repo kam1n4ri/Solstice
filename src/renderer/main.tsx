@@ -2,17 +2,13 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { initTauriBridge } from './lib/tauriBridge';
+import { initThemeForCurrentWindow } from './lib/themeService';
 
 // Initialize the native Tauri bridge for window.solsticeAPI
 initTauriBridge();
 
-// Lock Solstice to Light Mode and clear any legacy theme preference
-document.documentElement.classList.remove('dark');
-try {
-  localStorage.removeItem('solstice-theme');
-} catch {
-  // Ignore storage access errors
-}
+// Apply saved Light / Dark / System theme preference across Solstice windows
+initThemeForCurrentWindow();
 
 // Suppress the default browser/webview context menu (Back / Reload / Inspect Element)
 // while keeping custom app context menus and native text-input Copy/Paste working.

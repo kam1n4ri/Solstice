@@ -1,16 +1,15 @@
-use crate::docs_engine::{get_solstice_docs_dir, get_unique_doc_path, sanitize_doc_title};
-use crate::pdf_annotation_store::atomic_write_file;
-use crate::pdf_engine::save_working_pdf;
-use crate::recipes_steps::{execute_recipe_step, RecipeValue};
-use crate::recipes_store::{
-    format_recipe_filename, get_solstice_recipes_dir, save_recipe_in_dir,
+use crate::recipes_io::{
+    expand_input_paths, is_image_path, is_pdf_path, save_recipe_output,
 };
+use crate::recipes_steps::{execute_recipe_step, RecipeImageItem, RecipeValue, StepRunCtx};
+use crate::recipes_store::{get_solstice_recipes_dir, save_recipe_in_dir};
 use crate::recipes_types::{
-    RecipeDefinition, RecipeNode, RecipeProgressEvent, RecipeRunOutput, RecipeRunResult,
+    RecipeDefinition, RecipeNode, RecipeProgressEvent, RecipeRunResult,
 };
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter};
 
@@ -22,6 +21,7 @@ fn emit_progress(
     detail: &str,
     item_index: usize,
     item_total: usize,
+    percent: Option<f64>,
 ) {
     let _ = app.emit(
         "recipe-run-progress",
@@ -32,6 +32,7 @@ fn emit_progress(
             detail: detail.to_string(),
             item_index,
             item_total,
+            percent: percent.map(|p| (p.clamp(0.0, 100.0) * 10.0).round() / 10.0),
         },
     );
 }
@@ -51,7 +52,10 @@ pub fn resolve_execution_chain(recipe: &RecipeDefinition) -> Result<Vec<RecipeNo
 
     loop {
         if !visited.insert(current.id.as_str()) {
-            return Err("Your recipe has a loop in its connections. Remove the cycle to run it.".to_string());
+            return Err(
+                "Your recipe has a loop in its connections. Remove the cycle to run it."
+                    .to_string(),
+            );
         }
         chain.push(current.clone());
         let next_edge = recipe.edges.iter().find(|e| e.from_node == current.id);
@@ -67,154 +71,8 @@ pub fn resolve_execution_chain(recipe: &RecipeDefinition) -> Result<Vec<RecipeNo
     Ok(chain)
 }
 
-fn is_image_path(path: &Path) -> bool {
-    matches!(
-        path.extension()
-            .and_then(|e| e.to_str())
-            .map(|s| s.to_lowercase())
-            .as_deref(),
-        Some("png" | "jpg" | "jpeg" | "webp" | "bmp" | "gif")
-    )
-}
-
-fn is_pdf_path(path: &Path) -> bool {
-    matches!(
-        path.extension()
-            .and_then(|e| e.to_str())
-            .map(|s| s.to_lowercase())
-            .as_deref(),
-        Some("pdf")
-    )
-}
-
-fn save_recipe_output(
-    app: &AppHandle,
-    value: RecipeValue,
-    output_node: Option<&RecipeNode>,
-    counter: u32,
-) -> Result<RecipeRunOutput, String> {
-    let pattern = output_node
-        .and_then(|n| n.config.get("namePattern"))
-        .and_then(|v| v.as_str())
-        .unwrap_or("{name}");
-    let destination = output_node
-        .and_then(|n| n.config.get("destination"))
-        .and_then(|v| v.as_str())
-        .unwrap_or("solstice");
-    let export_dir = output_node
-        .and_then(|n| n.config.get("exportDir"))
-        .and_then(|v| v.as_str())
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty());
-
-    match value {
-        RecipeValue::Pdf { bytes, stem } => {
-            let final_stem = format_recipe_filename(pattern, &stem, counter);
-            let file_name = format!("{}.pdf", final_stem);
-            let file_size = bytes.len() as u64;
-            let mut primary_path = String::new();
-            let mut exported_path = None;
-
-            if destination != "folder" || export_dir.is_none() {
-                let (saved_path, _) =
-                    save_working_pdf(app, None, Some(file_name.clone()), None, &bytes)?;
-                primary_path = saved_path;
-            }
-            if matches!(destination, "folder" | "both") {
-                if let Some(dir_str) = export_dir {
-                    let dir = PathBuf::from(dir_str);
-                    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-                    let target = unique_file_path(&dir, &final_stem, "pdf");
-                    atomic_write_file(&target, &bytes)?;
-                    let exp_str = target.to_string_lossy().to_string();
-                    if primary_path.is_empty() {
-                        primary_path = exp_str.clone();
-                    }
-                    exported_path = Some(exp_str);
-                }
-            }
-
-            Ok(RecipeRunOutput {
-                file_path: primary_path,
-                file_name,
-                tool: "pdf".to_string(),
-                file_size,
-                exported_path,
-            })
-        }
-        RecipeValue::HtmlDoc { html, stem } => {
-            let final_stem = sanitize_doc_title(&format_recipe_filename(pattern, &stem, counter));
-            let docs_dir = get_solstice_docs_dir(app);
-            let doc_path = get_unique_doc_path(&docs_dir, &final_stem, "html", None);
-            atomic_write_file(&doc_path, html.as_bytes())?;
-            let file_name = doc_path
-                .file_name()
-                .map(|n| n.to_string_lossy().to_string())
-                .unwrap_or_else(|| format!("{}.html", final_stem));
-            let file_size = html.len() as u64;
-
-            let mut exported_path = None;
-            if matches!(destination, "folder" | "both") {
-                if let Some(dir_str) = export_dir {
-                    let dir = PathBuf::from(dir_str);
-                    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-                    let target = unique_file_path(&dir, &final_stem, "html");
-                    atomic_write_file(&target, html.as_bytes())?;
-                    exported_path = Some(target.to_string_lossy().to_string());
-                }
-            }
-
-            Ok(RecipeRunOutput {
-                file_path: doc_path.to_string_lossy().to_string(),
-                file_name,
-                tool: "docs".to_string(),
-                file_size,
-                exported_path,
-            })
-        }
-        RecipeValue::Images { files, stem } => {
-            let folder_stem = format_recipe_filename(pattern, &stem, counter);
-            let base_dir = if let Some(dir_str) = export_dir {
-                PathBuf::from(dir_str)
-            } else {
-                get_solstice_recipes_dir(app).join("Outputs")
-            };
-            let target_dir = base_dir.join(&folder_stem);
-            fs::create_dir_all(&target_dir).map_err(|e| e.to_string())?;
-            let mut total_bytes = 0u64;
-            for src in &files {
-                if let Some(name) = src.file_name() {
-                    let dst = target_dir.join(name);
-                    fs::copy(src, &dst).map_err(|e| e.to_string())?;
-                    total_bytes += fs::metadata(&dst).map(|m| m.len()).unwrap_or(0);
-                }
-            }
-            Ok(RecipeRunOutput {
-                file_path: target_dir.to_string_lossy().to_string(),
-                file_name: format!("{} ({} images)", folder_stem, files.len()),
-                tool: "folder".to_string(),
-                file_size: total_bytes,
-                exported_path: Some(target_dir.to_string_lossy().to_string()),
-            })
-        }
-        RecipeValue::PdfBatch { .. } => {
-            Err("Connect a Merge PDFs step before saving multiple PDFs together.".to_string())
-        }
-    }
-}
-
-fn unique_file_path(dir: &Path, stem: &str, ext: &str) -> PathBuf {
-    let first = dir.join(format!("{}.{}", stem, ext));
-    if !first.exists() {
-        return first;
-    }
-    for n in 2..999 {
-        let candidate = dir.join(format!("{} ({}).{}", stem, n, ext));
-        if !candidate.exists() {
-            return candidate;
-        }
-    }
-    first
+fn is_canceled_err(err: &str, cancel_flag: &Arc<AtomicBool>) -> bool {
+    cancel_flag.load(Ordering::SeqCst) || err.eq_ignore_ascii_case("canceled.")
 }
 
 pub fn execute_recipe_sync(
@@ -222,6 +80,7 @@ pub fn execute_recipe_sync(
     mut recipe: RecipeDefinition,
     input_paths: Vec<String>,
     run_id: &str,
+    cancel_flag: Arc<AtomicBool>,
 ) -> RecipeRunResult {
     let chain = match resolve_execution_chain(&recipe) {
         Ok(c) => c,
@@ -230,6 +89,7 @@ pub fn execute_recipe_sync(
                 success: false,
                 outputs: vec![],
                 next_counter: recipe.next_counter,
+                canceled: false,
                 error: Some(err),
             }
         }
@@ -240,34 +100,56 @@ pub fn execute_recipe_sync(
             success: false,
             outputs: vec![],
             next_counter: recipe.next_counter,
-            error: Some("Pick or drop at least one file to run this recipe.".to_string()),
+            canceled: false,
+            error: Some("Pick or drop at least one file or folder to run this recipe.".to_string()),
         };
     }
 
-    let paths: Vec<PathBuf> = input_paths.into_iter().map(PathBuf::from).collect();
-    let has_merge = chain.iter().any(|n| n.kind == "pdf_merge");
-    let all_images = paths.iter().all(|p| is_image_path(p));
+    let (paths, dropped_folder_label) = expand_input_paths(&input_paths);
+    if paths.is_empty() {
+        return RecipeRunResult {
+            success: false,
+            outputs: vec![],
+            next_counter: recipe.next_counter,
+            canceled: false,
+            error: Some("No compatible PDF or image files were found in your selection.".to_string()),
+        };
+    }
 
-    // Build work batches:
-    // - All images -> 1 Images batch (great for Images -> PDF)
-    // - Contains pdf_merge -> 1 PdfBatch
-    // - Otherwise -> 1 run per input PDF (e.g. drop 5 PDFs -> DPP 1..DPP 5!)
-    let batches: Vec<RecipeValue> = if all_images {
-        let stem = paths[0]
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("Images")
-            .to_string();
-        vec![RecipeValue::Images {
-            files: paths.clone(),
-            stem,
-        }]
+    let has_merge = chain.iter().any(|n| n.kind == "pdf_merge");
+    let first_step_kind = chain.get(1).map(|n| n.kind.as_str()).unwrap_or("");
+    let expects_images = matches!(first_step_kind, "photo_ai_upscale" | "images_to_pdf");
+
+    let image_paths: Vec<_> = paths.iter().filter(|p| is_image_path(p)).cloned().collect();
+    let pdf_paths: Vec<_> = paths.iter().filter(|p| is_pdf_path(p)).cloned().collect();
+
+    let batches: Vec<RecipeValue> = if !image_paths.is_empty() && (expects_images || pdf_paths.is_empty()) {
+        let batch_stem = dropped_folder_label.unwrap_or_else(|| {
+            if image_paths.len() == 1 {
+                image_paths[0]
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("Image")
+                    .to_string()
+            } else {
+                recipe.name.trim().to_string()
+            }
+        });
+        let items = image_paths
+            .into_iter()
+            .map(|p| {
+                let orig_stem = p
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("Image")
+                    .to_string();
+                RecipeImageItem { path: p, orig_stem }
+            })
+            .collect();
+        vec![RecipeValue::Images { items, batch_stem }]
     } else if has_merge {
         let mut items = Vec::new();
-        for p in &paths {
-            if !is_pdf_path(p) {
-                continue;
-            }
+        for p in &pdf_paths {
             let bytes = match fs::read(p) {
                 Ok(b) => b,
                 Err(e) => {
@@ -275,6 +157,7 @@ pub fn execute_recipe_sync(
                         success: false,
                         outputs: vec![],
                         next_counter: recipe.next_counter,
+                        canceled: false,
                         error: Some(format!("Failed reading {}: {}", p.display(), e)),
                     }
                 }
@@ -286,29 +169,32 @@ pub fn execute_recipe_sync(
                 .to_string();
             items.push((bytes, stem));
         }
-        vec![RecipeValue::PdfBatch { items }]
+        if items.is_empty() {
+            vec![]
+        } else {
+            vec![RecipeValue::PdfBatch { items }]
+        }
     } else {
         let mut list = Vec::new();
-        for p in &paths {
-            if is_pdf_path(p) {
-                let bytes = match fs::read(p) {
-                    Ok(b) => b,
-                    Err(e) => {
-                        return RecipeRunResult {
-                            success: false,
-                            outputs: vec![],
-                            next_counter: recipe.next_counter,
-                            error: Some(format!("Failed reading {}: {}", p.display(), e)),
-                        }
+        for p in &pdf_paths {
+            let bytes = match fs::read(p) {
+                Ok(b) => b,
+                Err(e) => {
+                    return RecipeRunResult {
+                        success: false,
+                        outputs: vec![],
+                        next_counter: recipe.next_counter,
+                        canceled: false,
+                        error: Some(format!("Failed reading {}: {}", p.display(), e)),
                     }
-                };
-                let stem = p
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("Document")
-                    .to_string();
-                list.push(RecipeValue::Pdf { bytes, stem });
-            }
+                }
+            };
+            let stem = p
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("Document")
+                .to_string();
+            list.push(RecipeValue::Pdf { bytes, stem });
         }
         list
     };
@@ -318,7 +204,12 @@ pub fn execute_recipe_sync(
             success: false,
             outputs: vec![],
             next_counter: recipe.next_counter,
-            error: Some("No compatible PDF or image files were found in your selection.".to_string()),
+            canceled: false,
+            error: Some(if expects_images {
+                "This recipe expects image files (PNG, JPG, WebP, TIFF, BMP, GIF).".to_string()
+            } else {
+                "No compatible PDF or image files were found in your selection.".to_string()
+            }),
         };
     }
 
@@ -334,56 +225,187 @@ pub fn execute_recipe_sync(
     let mut counter = recipe.next_counter.max(1);
 
     for (batch_idx, initial_val) in batches.into_iter().enumerate() {
+        if cancel_flag.load(Ordering::SeqCst) {
+            let _ = fs::remove_dir_all(&temp_work);
+            return RecipeRunResult {
+                success: false,
+                outputs,
+                next_counter: counter,
+                canceled: true,
+                error: None,
+            };
+        }
+
         let item_work = temp_work.join(format!("item-{}", batch_idx));
         let _ = fs::create_dir_all(&item_work);
 
-        emit_progress(app, run_id, &chain[0].id, "done", "Loaded input", batch_idx + 1, total_batches);
+        let loaded_detail = match &initial_val {
+            RecipeValue::Images { items, .. } => format!(
+                "{} {}",
+                items.len(),
+                if items.len() == 1 { "image" } else { "images" }
+            ),
+            RecipeValue::PdfBatch { items } => format!("{} PDFs", items.len()),
+            RecipeValue::Pdf { stem, .. } => stem.clone(),
+            RecipeValue::HtmlDoc { stem, .. } => stem.clone(),
+        };
+        emit_progress(
+            app,
+            run_id,
+            &chain[0].id,
+            "done",
+            &loaded_detail,
+            batch_idx + 1,
+            total_batches,
+            Some(100.0),
+        );
 
         let mut current_val = initial_val;
         let mut output_node: Option<&RecipeNode> = None;
 
         for node in chain.iter().skip(1) {
+            if cancel_flag.load(Ordering::SeqCst) {
+                let _ = fs::remove_dir_all(&temp_work);
+                return RecipeRunResult {
+                    success: false,
+                    outputs,
+                    next_counter: counter,
+                    canceled: true,
+                    error: None,
+                };
+            }
+
             if node.kind == "output_save" {
                 output_node = Some(node);
-                emit_progress(app, run_id, &node.id, "running", "Saving file...", batch_idx + 1, total_batches);
+                emit_progress(
+                    app,
+                    run_id,
+                    &node.id,
+                    "running",
+                    "Saving output...",
+                    batch_idx + 1,
+                    total_batches,
+                    Some(95.0),
+                );
                 break;
             }
-            emit_progress(app, run_id, &node.id, "running", "Running...", batch_idx + 1, total_batches);
-            match execute_recipe_step(Some(app), &node.kind, &node.config, current_val, &item_work) {
+
+            emit_progress(
+                app,
+                run_id,
+                &node.id,
+                "running",
+                "Working...",
+                batch_idx + 1,
+                total_batches,
+                Some(5.0),
+            );
+
+            let app_cb = app.clone();
+            let run_id_cb = run_id.to_string();
+            let node_id_cb = node.id.clone();
+            let ctx = StepRunCtx {
+                app: Some(app),
+                cancel_flag: &cancel_flag,
+                on_progress: Arc::new(move |pct, detail| {
+                    emit_progress(
+                        &app_cb,
+                        &run_id_cb,
+                        &node_id_cb,
+                        "running",
+                        detail,
+                        batch_idx + 1,
+                        total_batches,
+                        Some(pct),
+                    );
+                }),
+            };
+
+            match execute_recipe_step(&ctx, &node.kind, &node.config, current_val, &item_work) {
                 Ok(next_val) => {
                     current_val = next_val;
-                    emit_progress(app, run_id, &node.id, "done", "Done", batch_idx + 1, total_batches);
+                    emit_progress(
+                        app,
+                        run_id,
+                        &node.id,
+                        "done",
+                        "Done",
+                        batch_idx + 1,
+                        total_batches,
+                        Some(100.0),
+                    );
                 }
                 Err(err) => {
-                    emit_progress(app, run_id, &node.id, "error", &err, batch_idx + 1, total_batches);
+                    let canceled = is_canceled_err(&err, &cancel_flag);
+                    emit_progress(
+                        app,
+                        run_id,
+                        &node.id,
+                        if canceled { "canceled" } else { "error" },
+                        if canceled { "Canceled" } else { &err },
+                        batch_idx + 1,
+                        total_batches,
+                        None,
+                    );
                     let _ = fs::remove_dir_all(&temp_work);
                     return RecipeRunResult {
                         success: false,
                         outputs,
                         next_counter: counter,
-                        error: Some(err),
+                        canceled,
+                        error: if canceled { None } else { Some(err) },
                     };
                 }
             }
         }
 
+        if cancel_flag.load(Ordering::SeqCst) {
+            let _ = fs::remove_dir_all(&temp_work);
+            return RecipeRunResult {
+                success: false,
+                outputs,
+                next_counter: counter,
+                canceled: true,
+                error: None,
+            };
+        }
+
         match save_recipe_output(app, current_val, output_node, counter) {
-            Ok(out) => {
+            Ok((out, next_counter)) => {
                 if let Some(on) = output_node {
-                    emit_progress(app, run_id, &on.id, "done", &out.file_name, batch_idx + 1, total_batches);
+                    emit_progress(
+                        app,
+                        run_id,
+                        &on.id,
+                        "done",
+                        &out.file_name,
+                        batch_idx + 1,
+                        total_batches,
+                        Some(100.0),
+                    );
                 }
                 outputs.push(out);
-                counter += 1;
+                counter = next_counter;
             }
             Err(err) => {
                 if let Some(on) = output_node {
-                    emit_progress(app, run_id, &on.id, "error", &err, batch_idx + 1, total_batches);
+                    emit_progress(
+                        app,
+                        run_id,
+                        &on.id,
+                        "error",
+                        &err,
+                        batch_idx + 1,
+                        total_batches,
+                        None,
+                    );
                 }
                 let _ = fs::remove_dir_all(&temp_work);
                 return RecipeRunResult {
                     success: false,
                     outputs,
                     next_counter: counter,
+                    canceled: false,
                     error: Some(err),
                 };
             }
@@ -403,6 +425,7 @@ pub fn execute_recipe_sync(
         success: true,
         outputs,
         next_counter: counter,
+        canceled: false,
         error: None,
     }
 }

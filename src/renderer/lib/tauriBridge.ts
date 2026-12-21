@@ -10,6 +10,8 @@ import { tauriFontBridge } from './hub/tauriFontBridge';
 import { tauriHubBridge } from './hub/tauriHubBridge';
 import { tauriRecipesBridge } from './hub/tauriRecipesBridge';
 import { tauriToolboxBridge } from './toolbox/tauriToolboxBridge';
+import { tauriPhotoBridge } from './photo/tauriPhotoBridge';
+import { tauriPhotoAiBridge } from './photo/tauriPhotoAiBridge';
 
 /**
  * Native Tauri v2 bridge for Solstice.
@@ -203,6 +205,10 @@ export function initTauriBridge(): void {
 
     // Solstice Toolbox IPC
     ...tauriToolboxBridge,
+
+    // Solstice Photo IPC
+    ...tauriPhotoBridge,
+    ...tauriPhotoAiBridge,
 
     revealInFolder: async (filePath: string) => {
       try {

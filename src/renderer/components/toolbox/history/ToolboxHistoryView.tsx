@@ -85,12 +85,12 @@ export const ToolboxHistoryView: React.FC = () => {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-baseline gap-2.5">
-            <h1 className="text-[22px] font-semibold text-[#141416] tracking-[-0.02em]">
+            <h1 className="text-[22px] font-semibold text-on-surface tracking-[-0.02em]">
               History
             </h1>
-            <span className="text-xs text-slate-400">{items.length}</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500">{items.length}</span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Remembers where your Toolbox downloads and exports were saved — no extra copies are kept.
           </p>
         </div>
@@ -100,7 +100,7 @@ export const ToolboxHistoryView: React.FC = () => {
             type="button"
             onClick={handleRefresh}
             aria-label="Refresh history"
-            className="h-8 w-8 rounded-xl bg-white border border-slate-900/[0.06] text-slate-500 hover:text-[#141416] inline-flex items-center justify-center cursor-pointer"
+            className="h-8 w-8 rounded-xl bg-white dark:bg-[#252529] dark:hover:bg-[#2e2e34] border border-slate-900/[0.06] dark:border-transparent text-slate-500 dark:text-slate-400 hover:text-on-surface inline-flex items-center justify-center cursor-pointer"
           >
             <RefreshCw className={cn('h-3.5 w-3.5', spinning && 'animate-spin')} />
           </button>
@@ -108,7 +108,7 @@ export const ToolboxHistoryView: React.FC = () => {
             <button
               type="button"
               onClick={handleClearAll}
-              className="h-8 px-3 rounded-xl bg-white border border-slate-900/[0.06] hover:bg-slate-50 text-xs font-medium text-slate-600 hover:text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3 rounded-xl bg-white dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent hover:bg-slate-50 dark:hover:bg-[#2e2e34] text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-on-surface inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Clear List</span>
@@ -118,7 +118,7 @@ export const ToolboxHistoryView: React.FC = () => {
       </header>
 
       {/* Filter strip */}
-      <div className="inline-flex items-center bg-white rounded-xl p-1 border border-slate-900/[0.06]">
+      <div className="inline-flex items-center bg-white dark:bg-[#252529] rounded-xl p-1 border border-slate-900/[0.06] dark:border-transparent">
         {[
           { id: 'all' as const, label: 'All' },
           { id: 'video-downloader' as const, label: 'Videos' },
@@ -131,7 +131,9 @@ export const ToolboxHistoryView: React.FC = () => {
             onClick={() => setFilter(tab.id)}
             className={cn(
               'px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer',
-              filter === tab.id ? 'bg-[#141416] text-white' : 'text-slate-500 hover:text-[#141416]'
+              filter === tab.id
+                ? 'bg-[#141416] dark:bg-[#f2f2f6] text-white dark:text-[#141416]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
             )}
           >
             {tab.label}
@@ -140,12 +142,12 @@ export const ToolboxHistoryView: React.FC = () => {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl bg-white border border-slate-900/[0.06] p-12 text-center space-y-2">
-          <div className="h-10 w-10 rounded-xl bg-[#f6f8fb] text-slate-400 flex items-center justify-center mx-auto">
+        <div className="rounded-2xl bg-white dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] p-12 text-center space-y-2">
+          <div className="h-10 w-10 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] text-slate-400 flex items-center justify-center mx-auto">
             <Clock className="h-5 w-5" />
           </div>
-          <p className="text-sm font-medium text-[#141416]">Nothing in Toolbox history yet</p>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-sm font-medium text-on-surface">Nothing in Toolbox history yet</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
             Videos you download or lecture PDFs you build will show up here for quick access.
           </p>
         </div>
@@ -158,11 +160,11 @@ export const ToolboxHistoryView: React.FC = () => {
               <div
                 key={item.id}
                 className={cn(
-                  'rounded-2xl bg-white border border-slate-900/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.03)] px-4 py-3 flex items-center gap-4',
+                  'rounded-2xl bg-white dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] px-4 py-3 flex items-center gap-4',
                   !item.exists && 'opacity-60'
                 )}
               >
-                <div className="h-12 w-20 rounded-xl bg-[#edf8f4] overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="h-12 w-20 rounded-xl bg-[#edf8f4] dark:bg-[#1d2d26] overflow-hidden shrink-0 flex items-center justify-center">
                   {item.thumbnailUrl ? (
                     <img
                       src={item.thumbnailUrl}
@@ -171,17 +173,17 @@ export const ToolboxHistoryView: React.FC = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : isPdf ? (
-                    <Clapperboard className="h-4.5 w-4.5 text-slate-600" />
+                    <Clapperboard className="h-4.5 w-4.5 text-slate-600 dark:text-slate-300" />
                   ) : isPhoto ? (
-                    <ImageDown className="h-4.5 w-4.5 text-slate-600" />
+                    <ImageDown className="h-4.5 w-4.5 text-slate-600 dark:text-slate-300" />
                   ) : (
-                    <Download className="h-4.5 w-4.5 text-slate-600" />
+                    <Download className="h-4.5 w-4.5 text-slate-600 dark:text-slate-300" />
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-[#141416] truncate">{item.title}</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                  <p className="text-[13px] font-semibold text-on-surface truncate">{item.title}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                     {[
                       item.formatLabel,
                       formatBytes(item.fileSize) || null,
@@ -199,7 +201,7 @@ export const ToolboxHistoryView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleOpenItem(item)}
-                        className="h-8 px-3 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-xs font-medium text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+                        className="h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] hover:bg-slate-900/[0.06] dark:hover:bg-[#383842] text-xs font-medium text-on-surface inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         {isPdf ? (
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -212,7 +214,7 @@ export const ToolboxHistoryView: React.FC = () => {
                         type="button"
                         title="Show in folder"
                         onClick={() => void window.solsticeAPI?.revealInFolder?.(item.filePath)}
-                        className="h-8 w-8 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-slate-600 hover:text-[#141416] inline-flex items-center justify-center cursor-pointer"
+                        className="h-8 w-8 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] hover:bg-slate-900/[0.06] dark:hover:bg-[#383842] text-slate-600 dark:text-slate-300 hover:text-on-surface inline-flex items-center justify-center cursor-pointer"
                       >
                         <FolderOpen className="h-3.5 w-3.5" />
                       </button>
@@ -222,7 +224,7 @@ export const ToolboxHistoryView: React.FC = () => {
                     type="button"
                     title="Remove from history (keeps the file on disk)"
                     onClick={() => void handleRemove(item.id)}
-                    className="h-8 w-8 rounded-xl hover:bg-slate-900/[0.05] text-slate-400 hover:text-[#141416] inline-flex items-center justify-center cursor-pointer"
+                    className="h-8 w-8 rounded-xl hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.08] text-slate-400 hover:text-on-surface inline-flex items-center justify-center cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

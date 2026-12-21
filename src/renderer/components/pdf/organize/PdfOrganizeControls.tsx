@@ -89,7 +89,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
 
   return (
     <div
-      className="sticky top-4 z-30 w-full max-w-7xl mx-auto px-3 py-2 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] flex flex-wrap items-center justify-between gap-3 select-none"
+      className="sticky top-4 z-30 w-full max-w-7xl mx-auto px-3 py-2 rounded-2xl bg-white/95 dark:bg-[#252529]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-transparent shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.48)] flex flex-wrap items-center justify-between gap-3 select-none"
       onClick={(e) => e.stopPropagation()}
     >
       {/* Left: Selection Batch Strip or Page Summary + Add PDF */}
@@ -102,7 +102,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
             <button
               type="button"
               onClick={() => onBatchRotate(-90)}
-              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-xs font-medium text-on-surface hover:bg-slate-200/70 inline-flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#313138] text-xs font-medium text-on-surface hover:bg-slate-200/70 dark:hover:bg-[#3b3b44] inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Left</span>
@@ -110,7 +110,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
             <button
               type="button"
               onClick={() => onBatchRotate(90)}
-              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-xs font-medium text-on-surface hover:bg-slate-200/70 inline-flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#313138] text-xs font-medium text-on-surface hover:bg-slate-200/70 dark:hover:bg-[#3b3b44] inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <RotateCw className="w-3.5 h-3.5" />
               <span>Right</span>
@@ -118,7 +118,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
             <button
               type="button"
               onClick={onBatchDuplicate}
-              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-xs font-medium text-on-surface hover:bg-slate-200/70 inline-flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#313138] text-xs font-medium text-on-surface hover:bg-slate-200/70 dark:hover:bg-[#3b3b44] inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Duplicate</span>
@@ -126,7 +126,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
             <button
               type="button"
               onClick={onBatchDelete}
-              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-xs font-medium text-rose-600/90 dark:text-rose-400 hover:bg-slate-200/70 dark:hover:bg-[#2c2e36] inline-flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#313138] text-xs font-medium text-rose-600/90 dark:text-rose-400 hover:bg-slate-200/70 dark:hover:bg-rose-500/15 inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>
@@ -192,7 +192,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
         </button>
 
         {/* S | M | L Density Toggle */}
-        <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] text-[11px] font-medium">
+        <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] text-[11px] font-medium">
           {(['small', 'medium', 'large'] as const).map((size) => (
             <button
               key={size}
@@ -201,7 +201,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
               className={cn(
                 'px-2 py-1 rounded-lg transition-all cursor-pointer uppercase',
                 cardSize === size
-                  ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
+                  ? 'bg-white dark:bg-[#35353d] text-on-surface font-semibold shadow-2xs dark:shadow-none'
                   : 'text-slate-400 hover:text-on-surface'
               )}
               title={`${size} cards`}
@@ -223,7 +223,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
           </button>
 
           {isSortMenuOpen && (
-            <div className="absolute right-0 top-10 w-48 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-slate-900/[0.08] dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.2)] p-1.5 z-40 animate-in fade-in zoom-in-95 duration-100 text-xs">
+            <div className="absolute right-0 top-10 w-48 rounded-2xl bg-white/95 dark:bg-[#28282d]/95 backdrop-blur-xl border border-slate-900/[0.08] dark:border-transparent shadow-[0_18px_40px_-10px_rgba(15,23,42,0.2)] dark:shadow-[0_18px_44px_rgba(0,0,0,0.56)] p-1.5 z-40 animate-in fade-in zoom-in-95 duration-100 text-xs">
               {[
                 { label: 'Reverse Order', Icon: ArrowUpDown, action: onReverseOrder },
                 { label: 'Rotate All 90° CW', Icon: RotateCw, action: () => onRotateAll(90) },
@@ -273,7 +273,7 @@ export const PdfOrganizeControls: React.FC<PdfOrganizeControlsProps> = ({
           type="button"
           disabled={totalPages === 0 || isProcessing}
           onClick={onOrganize}
-          className="h-8 px-3.5 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 active:scale-[0.98]"
+          className="h-8 px-3.5 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-[#442b35] dark:hover:bg-[#523440] text-[#141416] dark:text-[#f8dce5] font-medium text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 active:scale-[0.98]"
         >
           {isProcessing ? (
             <>

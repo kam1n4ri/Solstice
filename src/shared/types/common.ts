@@ -3,6 +3,7 @@ export type ToolId =
   | 'sheets'
   | 'slides'
   | 'whiteboard'
+  | 'photo'
   | 'video'
   | 'audio'
   | 'pdf'

@@ -53,6 +53,24 @@ import {
   PdfRedactPayload,
   PdfRedactResult,
 } from './pdf';
+import {
+  PhotoAssetInfo,
+  PhotoExportFormat,
+  PhotoOpenResult,
+  PhotoRecentItem,
+  PhotoSaveResult,
+} from './photo';
+import {
+  PhotoAiActionResult,
+  PhotoAiAssetResult,
+  PhotoAiCapabilities,
+  PhotoAiJobProgressEvent,
+  PhotoAiModelProgressEvent,
+  PhotoAiRembgModelId,
+  PhotoAiRembgOutputMode,
+  PhotoAiUpscaleEngine,
+  PhotoAiUpscaleScale,
+} from './photoAi';
 import { InstalledFont } from './fonts';
 import {
   RecipeDefinition,
@@ -80,7 +98,7 @@ import {
 
 export interface FilePreviewResult {
   success: boolean;
-  kind: 'docs' | 'pdf' | 'whiteboard' | 'unknown';
+  kind: 'docs' | 'pdf' | 'whiteboard' | 'photo' | 'unknown';
   format?: string;
   textTitle?: string;
   textLines?: string[];
@@ -196,7 +214,9 @@ export interface SolsticeAPI {
   recipesSave?: (recipe: RecipeDefinition) => Promise<RecipeDefinition[]>;
   recipesDelete?: (recipeId: string) => Promise<RecipeDefinition[]>;
   recipesPickInputFiles?: () => Promise<string[]>;
+  recipesPickInputFolder?: () => Promise<string | null>;
   recipesPickExportFolder?: () => Promise<string | null>;
+  recipesCancelRun?: () => Promise<boolean>;
   recipesRun?: (
     recipe: RecipeDefinition,
     inputPaths: string[],
@@ -232,6 +252,69 @@ export interface SolsticeAPI {
   toolboxDownloadGallery?: (payload: DownloadGalleryPayload) => Promise<DownloadGalleryResult>;
   toolboxCancelGalleryDownload?: () => Promise<boolean>;
   onGalleryDownloadProgress?: (callback: (payload: GalleryProgressEvent) => void) => () => void;
+  // Solstice Photo Native IPC
+  photoPickImageFiles?: (multiple?: boolean) => Promise<string[]>;
+  photoOpenFile?: (filePath?: string) => Promise<PhotoOpenResult>;
+  photoImportLayerImage?: (filePath?: string) => Promise<PhotoAssetInfo | null>;
+  photoReadAssetRaw?: (assetId: string) => Promise<Uint8Array>;
+  photoSaveAssetRaw?: (assetId: string, bytes: Uint8Array) => Promise<string | null>;
+  photoSaveRgbaAssetRaw?: (
+    assetId: string,
+    rgba: Uint8Array,
+    width: number,
+    height: number
+  ) => Promise<string | null>;
+  photoCreateProject?: (title: string, projectJson: string) => Promise<PhotoSaveResult>;
+  photoSaveProject?: (
+    filePath: string,
+    projectJson: string,
+    previewBase64?: string
+  ) => Promise<PhotoSaveResult>;
+  photoListRecent?: () => Promise<PhotoRecentItem[]>;
+  photoRenameProject?: (oldPath: string, newTitle: string) => Promise<PhotoSaveResult>;
+  photoExportRgbaRaw?: (payload: {
+    rgba: Uint8Array;
+    width: number;
+    height: number;
+    format: PhotoExportFormat;
+    quality: number;
+    defaultName: string;
+  }) => Promise<PhotoSaveResult>;
+  // Solstice Photo Local AI IPC
+  photoAiGetCapabilities?: () => Promise<PhotoAiCapabilities>;
+  photoAiDownloadModel?: (modelId: string) => Promise<PhotoAiActionResult>;
+  photoAiCancelDownload?: (modelId: string) => Promise<void>;
+  photoAiCancelJob?: () => Promise<void>;
+  photoAiDiscardAsset?: (assetId: string) => Promise<void>;
+  photoAiDeleteModel?: (modelId: string) => Promise<PhotoAiActionResult>;
+  photoAiOnModelProgress?: (callback: (event: PhotoAiModelProgressEvent) => void) => () => void;
+  photoAiOnJobProgress?: (callback: (event: PhotoAiJobProgressEvent) => void) => () => void;
+  photoAiUpscaleAsset?: (payload: {
+    assetId: string;
+    engine: PhotoAiUpscaleEngine;
+    scale: PhotoAiUpscaleScale;
+    denoise?: number;
+  }) => Promise<PhotoAiAssetResult>;
+  photoAiUpscaleRgbaRaw?: (payload: {
+    rgba: Uint8Array;
+    width: number;
+    height: number;
+    engine: PhotoAiUpscaleEngine;
+    scale: PhotoAiUpscaleScale;
+    denoise?: number;
+  }) => Promise<PhotoAiAssetResult>;
+  photoAiRemoveBgAsset?: (payload: {
+    assetId: string;
+    modelId: PhotoAiRembgModelId;
+    outputMode: PhotoAiRembgOutputMode;
+  }) => Promise<PhotoAiAssetResult>;
+  photoAiRemoveBgRgbaRaw?: (payload: {
+    rgba: Uint8Array;
+    width: number;
+    height: number;
+    modelId: PhotoAiRembgModelId;
+    outputMode: PhotoAiRembgOutputMode;
+  }) => Promise<PhotoAiAssetResult>;
 }
 
 declare global {

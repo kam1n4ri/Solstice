@@ -9,7 +9,7 @@ use crate::lecture_vision::{
 use crate::pdf_build_engine::load_image_for_pdf;
 use crate::pdf_engine::save_working_pdf;
 use crate::pdf_writer::serialize_images_pdf;
-use crate::recipes_steps::{execute_recipe_step, RecipeValue};
+use crate::recipes_steps::{execute_recipe_step, RecipeValue, StepRunCtx};
 use crate::toolbox_history::record_history_item;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use serde::{Deserialize, Serialize};
@@ -438,8 +438,14 @@ pub async fn toolbox_build_lecture_pdf(
         if payload.make_searchable {
             let work = std::env::temp_dir().join(format!("solstice-lec-ocr-{}", std::process::id()));
             let _ = fs::create_dir_all(&work);
+            let cancel_flag = Arc::new(AtomicBool::new(false));
+            let ctx = StepRunCtx {
+                app: Some(&app_clone),
+                cancel_flag: &cancel_flag,
+                on_progress: Arc::new(|_, _| {}),
+            };
             if let Ok(RecipeValue::Pdf { bytes, .. }) = execute_recipe_step(
-                Some(&app_clone),
+                &ctx,
                 "pdf_ocr",
                 &serde_json::json!({ "lang": "eng", "skipTextPages": false }),
                 RecipeValue::Pdf {

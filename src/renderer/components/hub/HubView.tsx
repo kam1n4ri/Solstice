@@ -196,7 +196,7 @@ export const HubView: React.FC = () => {
       {/* Inset Rounded Workspace Canvas */}
       <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
         <div
-          className="solstice-inset-canvas flex-1 flex flex-col min-w-0 rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden bg-[#f6f8fb] dark:bg-[#141518]"
+          className="solstice-inset-canvas flex-1 flex flex-col min-w-0 rounded-2xl border border-outline-variant/25 dark:border-transparent shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_2px_20px_rgba(0,0,0,0.42)] overflow-hidden bg-[#f6f8fb] dark:bg-[#1b1b1e]"
         >
           <HubHeader
             searchQuery={searchQuery}
@@ -207,7 +207,7 @@ export const HubView: React.FC = () => {
 
           <div className="relative flex-1 min-h-0 flex flex-col">
             <div
-              className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#f6f8fb] dark:bg-[#141518] ${
+              className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#f6f8fb] dark:bg-[#1b1b1e] ${
                 viewLoading
                   ? 'opacity-100 transition-none'
                   : 'opacity-0 transition-opacity duration-200 ease-out'
@@ -219,7 +219,7 @@ export const HubView: React.FC = () => {
                 gap={4}
                 speed={1.15}
                 bloom
-                className="text-slate-600/80 dark:text-slate-300/85"
+                className="text-slate-600/80 dark:text-[#a2a2ae]"
               />
             </div>
 

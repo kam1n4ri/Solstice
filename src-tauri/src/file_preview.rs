@@ -51,6 +51,7 @@ fn is_allowed_workspace_path(app: &AppHandle, path: &Path) -> Option<PathBuf> {
         crate::pdf_engine::get_solstice_pdf_dir(app),
         crate::docs_engine::get_solstice_docs_dir(app),
         crate::whiteboard_engine::get_solstice_whiteboards_dir(app),
+        crate::photo_engine::get_solstice_photos_dir(app),
     ];
     let allowed = allowed_dirs.iter().any(|dir| {
         let canon_dir = dir.canonicalize().unwrap_or_else(|_| dir.clone());
@@ -206,6 +207,13 @@ pub fn get_file_preview(app: AppHandle, file_path: String) -> FilePreviewRespons
             }
             Err(e) => FilePreviewResponse::err(e.to_string()),
         };
+    }
+
+    if ext == "solphoto" {
+        let previews_dir = crate::photo_engine::get_photo_previews_dir(&app);
+        let mut res = FilePreviewResponse::ok("photo", "PHOTO".to_string());
+        res.image_data_url = crate::photo_engine::read_preview_data_url(&previews_dir, &canon_path);
+        return res;
     }
 
     FilePreviewResponse::err("Unsupported preview format")

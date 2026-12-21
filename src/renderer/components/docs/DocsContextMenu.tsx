@@ -100,7 +100,7 @@ export const DocsContextMenu: React.FC<DocsContextMenuProps> = ({
         left: coords ? `${coords.x}px` : `${position.x}px`,
         visibility: coords ? 'visible' : 'hidden',
       }}
-      className="fixed z-50 min-w-[210px] max-w-[250px] p-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] text-xs text-on-surface select-none animate-in fade-in zoom-in-95 duration-100"
+      className="fixed z-50 min-w-[210px] max-w-[250px] p-1.5 rounded-2xl bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.6)] text-xs text-on-surface select-none animate-in fade-in zoom-in-95 duration-100"
     >
       {isEditable ? (
         <>

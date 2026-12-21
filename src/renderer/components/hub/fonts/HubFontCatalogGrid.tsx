@@ -85,8 +85,8 @@ export const HubFontCatalogGrid: React.FC<HubFontCatalogGridProps> = ({
 
   if (!hasResults) {
     return (
-      <div className="py-16 text-center rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/20 dark:border-white/[0.06] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]">
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+      <div className="py-16 text-center rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-outline-variant/20 dark:border-transparent shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)]">
+        <p className="text-xs text-slate-500 dark:text-[#9696a2]">
           No fonts match your current search or filter.
         </p>
         {hasActiveFilter && (

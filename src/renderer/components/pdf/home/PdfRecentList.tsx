@@ -59,19 +59,19 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
   const actionProps = { onOpenItem, onToggleStar, onRevealFolder, onDeleteItem };
 
   return (
-    <section className="pt-6 border-t border-slate-900/[0.06] dark:border-white/[0.07] select-none">
+    <section className="pt-6 border-t border-slate-900/[0.06] dark:border-white/[0.06] select-none">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <h2 className="text-xs font-semibold text-on-surface">Recent PDFs</h2>
           {filteredItems.length > 0 && (
-            <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            <span className="text-[11px] text-slate-400 dark:text-[#7a7a86]">
               {filteredItems.length}
             </span>
           )}
         </div>
 
         <div
-          className="inline-flex items-center p-1 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+          className="inline-flex items-center p-1 rounded-xl bg-surface-container-lowest dark:bg-[#252529] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.24)]"
           role="group"
           aria-label="PDF layout"
         >
@@ -88,7 +88,7 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
                 className={cn(
                   'p-1.5 rounded-lg transition-colors cursor-pointer',
                   viewMode === mode
-                    ? 'bg-[#f6f8fb] dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.05)]'
+                    ? 'bg-[#f6f8fb] dark:bg-[#34343c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-none'
                     : 'text-outline hover:text-on-surface'
                 )}
               >
@@ -100,14 +100,14 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
       </div>
 
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-6 py-12 flex flex-col items-center justify-center text-center">
-          <div className="w-10 h-10 rounded-xl bg-[#f6f8fb] dark:bg-white/[0.05] text-slate-400 flex items-center justify-center mb-3">
+        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-slate-900/[0.055] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)] px-6 py-12 flex flex-col items-center justify-center text-center">
+          <div className="w-10 h-10 rounded-xl bg-[#f6f8fb] dark:bg-[#313138] text-slate-400 dark:text-[#9898a6] flex items-center justify-center mb-3">
             <BookOpen className="w-4 h-4" />
           </div>
           <p className="text-xs font-semibold text-on-surface">
             {q ? `No PDFs matching "${searchQuery}"` : 'No recent PDFs yet'}
           </p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-xs">
+          <p className="text-xs text-slate-400 dark:text-[#868692] mt-1 max-w-xs">
             {q
               ? 'Try another keyword or clear your search.'
               : 'PDFs you open or create will appear here with live page previews.'}
@@ -123,7 +123,7 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
               key={item.id}
               onClick={() => onOpenItem(item)}
               className={cn(
-                'group relative flex flex-col sm:flex-row rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] transition-all duration-200 cursor-pointer',
+                'group relative flex flex-col sm:flex-row rounded-2xl bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2a2a2f] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] transition-all duration-200 cursor-pointer',
                 openMenuId === item.id ? 'z-40' : 'hover:-translate-y-0.5 active:scale-[0.992]'
               )}
             >
@@ -163,7 +163,7 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
                     onMenuOpenChange={(open) => setOpenMenuId(open ? item.id : null)}
                     {...actionProps}
                   />
-                  <span className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-xs font-medium text-on-surface group-hover:bg-slate-900/[0.05] dark:group-hover:bg-[#2c2e36] transition-colors">
+                  <span className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#f6f8fb] dark:bg-[#313138] text-xs font-medium text-on-surface group-hover:bg-slate-900/[0.05] dark:group-hover:bg-[#3b3b44] transition-colors">
                     <span>Resume</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>
@@ -185,7 +185,7 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
                 key={item.id}
                 onClick={() => onOpenItem(item)}
                 className={cn(
-                  'group relative rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_26px_-10px_rgba(15,23,42,0.11)] transition-all duration-200 cursor-pointer flex flex-col justify-between',
+                  'group relative rounded-2xl bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2a2a2f] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_26px_-10px_rgba(15,23,42,0.11)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] transition-all duration-200 cursor-pointer flex flex-col justify-between',
                   openMenuId === item.id ? 'z-40' : 'hover:-translate-y-0.5 active:scale-[0.985]'
                 )}
               >
@@ -231,7 +231,7 @@ export const PdfRecentList: React.FC<PdfRecentListProps> = ({
       ) : (
         <div
           key="list"
-          className="rounded-2xl border border-slate-900/[0.055] dark:border-white/[0.06] bg-surface-container-lowest dark:bg-[#1c1d21] shadow-[0_1px_3px_rgba(15,23,42,0.03)] px-2 py-1.5 divide-y divide-slate-900/[0.045] dark:divide-white/[0.06] animate-in fade-in duration-150"
+          className="rounded-2xl border border-slate-900/[0.055] dark:border-transparent bg-surface-container-lowest dark:bg-[#252529] shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)] px-2 py-1.5 divide-y divide-slate-900/[0.045] dark:divide-white/[0.06] animate-in fade-in duration-150"
         >
           {filteredItems.map((item) => {
             const fileName = displayFileName(item.title);

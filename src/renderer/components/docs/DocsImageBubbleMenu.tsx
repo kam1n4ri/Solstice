@@ -44,7 +44,7 @@ export const DocsImageBubbleMenu: React.FC<DocsImageBubbleMenuProps> = ({ editor
         offset: 8,
       }}
     >
-      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.48)] text-xs text-on-surface-variant z-50 animate-in fade-in duration-100 select-none">
+      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.6)] text-xs text-on-surface-variant z-50 animate-in fade-in duration-100 select-none">
         {/* Size Presets */}
         <div className="flex items-center gap-0.5">
           {SIZE_PRESETS.map((preset) => {

@@ -81,8 +81,8 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#141518] p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-200">
-      <div className="w-full max-w-2xl rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] p-7 text-center">
+    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#1b1b1e] p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-200">
+      <div className="w-full max-w-2xl rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_rgba(0,0,0,0.48)] p-7 text-center">
         <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2">
           <Check className="w-3.5 h-3.5 stroke-[2.25]" />
           <span>Split into {files.length} {files.length === 1 ? 'PDF' : 'PDFs'}</span>
@@ -106,7 +106,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
             type="button"
             onClick={handleDownloadAll}
             disabled={isExportingAll}
-            className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
+            className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-[#442b35] dark:hover:bg-[#523440] text-[#141416] dark:text-[#f8dce5] font-medium text-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
           >
             {isExportingAll ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -117,7 +117,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
           </button>
 
           {savedFolder && (
-            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] text-xs text-slate-600 dark:text-slate-300">
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] text-xs text-slate-600 dark:text-[#c4c4d0]">
               <span className="truncate text-[11px]">Saved to {savedFolder}</span>
               <button
                 type="button"
@@ -136,7 +136,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
           {files.map((file, idx) => (
             <div
               key={`${file.fileName}-${idx}`}
-              className="flex items-center justify-between p-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] gap-3"
+              className="flex items-center justify-between p-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <PdfPageThumb
@@ -160,7 +160,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
                   type="button"
                   onClick={() => handleDownloadSingle(file, idx)}
                   disabled={downloadingIndex === idx}
-                  className="h-8 px-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] text-xs font-medium text-on-surface hover:bg-white inline-flex items-center gap-1 cursor-pointer transition-colors"
+                  className="h-8 px-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#313138] border border-outline-variant/25 dark:border-transparent text-xs font-medium text-on-surface hover:bg-white dark:hover:bg-[#3b3b44] inline-flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   {downloadingIndex === idx ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -176,7 +176,7 @@ export const PdfSplitResultView: React.FC<PdfSplitResultViewProps> = ({
                     onClick={() =>
                       onOpenDocument(file.filePath, file.data!, file.fileName)
                     }
-                    className="h-8 px-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] text-xs font-medium text-on-surface hover:bg-white inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    className="h-8 px-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#313138] border border-outline-variant/25 dark:border-transparent text-xs font-medium text-on-surface hover:bg-white dark:hover:bg-[#3b3b44] inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <span>Open</span>
                     <ArrowUpRight className="w-3 h-3 text-slate-500" />

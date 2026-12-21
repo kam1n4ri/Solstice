@@ -89,7 +89,7 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
             </svg>
           </div>
           {/* Overlapping crisp dark sheet */}
-          <div className="w-14 h-[72px] rounded-xl bg-white dark:bg-[#24262c] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_8px_20px_-6px_rgba(15,23,42,0.14)] translate-x-5 translate-y-2 p-2.5 flex flex-col justify-center gap-1.5 transition-transform duration-300 group-hover:translate-x-6">
+          <div className="w-14 h-[72px] rounded-xl bg-white dark:bg-[#313138] border border-slate-900/[0.08] dark:border-transparent shadow-[0_8px_20px_-6px_rgba(15,23,42,0.14)] translate-x-5 translate-y-2 p-2.5 flex flex-col justify-center gap-1.5 transition-transform duration-300 group-hover:translate-x-6">
             <div className="h-1.5 w-6 rounded-full bg-[#141416]/80 dark:bg-white/75" />
             <div className="h-1.5 w-full rounded-full bg-slate-900/[0.10] dark:bg-white/[0.16]" />
             <div className="h-1.5 w-4/5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12]" />
@@ -113,7 +113,7 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
               01
             </span>
           </div>
-          <div className="w-12 h-16 rounded-xl bg-white dark:bg-[#24262c] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] p-2 flex flex-col justify-between transition-transform duration-300 group-hover:-translate-y-1">
+          <div className="w-12 h-16 rounded-xl bg-white dark:bg-[#313138] border border-slate-900/[0.08] dark:border-transparent shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] p-2 flex flex-col justify-between transition-transform duration-300 group-hover:-translate-y-1">
             <div className="space-y-1">
               <div className="h-1 w-full rounded-full bg-slate-900/[0.10] dark:bg-white/[0.16]" />
               <div className="h-1 w-3/4 rounded-full bg-slate-900/[0.07] dark:bg-white/[0.12]" />
@@ -137,7 +137,7 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
             <div className="h-1.5 w-4/5 rounded-full bg-slate-900/[0.07] dark:bg-white/[0.10]" />
           </div>
           {/* Clean frosted diagonal stamp overlay */}
-          <div className="pointer-events-none absolute -inset-x-4 top-1/2 -translate-y-1/2 h-5 -rotate-12 bg-white/80 dark:bg-[#24262c]/85 backdrop-blur-[2px] border-y border-slate-900/[0.07] dark:border-white/[0.10] flex items-center justify-center transition-transform duration-300 group-hover:-rotate-8">
+          <div className="pointer-events-none absolute -inset-x-4 top-1/2 -translate-y-1/2 h-5 -rotate-12 bg-white/80 dark:bg-[#313138]/90 backdrop-blur-[2px] border-y border-slate-900/[0.07] dark:border-white/[0.08] flex items-center justify-center transition-transform duration-300 group-hover:-rotate-8">
             <div className="h-1 w-10 rounded-full bg-[#141416]/70 dark:bg-white/65" />
           </div>
         </div>
@@ -163,7 +163,7 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
             ))}
           </div>
           {/* Elevated frosted lock seal */}
-          <div className="absolute -right-2 -top-2 w-9 h-9 rounded-xl bg-white dark:bg-[#24262c] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_8px_18px_-6px_rgba(15,23,42,0.16)] flex items-center justify-center text-on-surface transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105">
+          <div className="absolute -right-2 -top-2 w-9 h-9 rounded-xl bg-white dark:bg-[#313138] border border-slate-900/[0.08] dark:border-transparent shadow-[0_8px_18px_-6px_rgba(15,23,42,0.16)] flex items-center justify-center text-on-surface transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105">
             <Lock className="w-3.5 h-3.5 stroke-[2]" />
           </div>
         </div>
@@ -176,7 +176,7 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
       <div className={cn('w-full flex items-center justify-center', stageHeight)}>
         <div className="flex items-center gap-1.5">
           <div className="w-2.5 h-10 rounded-full bg-slate-900/[0.10] dark:bg-white/[0.15] transition-transform duration-300 group-hover:translate-x-1" />
-          <div className="w-12 h-16 rounded-xl bg-white dark:bg-[#24262c] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] p-2 flex flex-col justify-center gap-1.5 transition-transform duration-300 group-hover:scale-95">
+          <div className="w-12 h-16 rounded-xl bg-white dark:bg-[#313138] border border-slate-900/[0.08] dark:border-transparent shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] p-2 flex flex-col justify-center gap-1.5 transition-transform duration-300 group-hover:scale-95">
             <div className="h-1.5 w-6 rounded-full bg-[#141416]/75 dark:bg-white/75" />
             <div className="h-1 w-full rounded-full bg-slate-900/[0.10] dark:bg-white/[0.16]" />
             <div className="h-1 w-4/5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12]" />
@@ -190,7 +190,7 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
   if (toolId === 'ocr') {
     return (
       <div className={cn('w-full flex items-center justify-center', stageHeight)}>
-        <div className="relative w-16 h-[74px] rounded-xl bg-white dark:bg-[#24262c] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] p-2.5 flex flex-col justify-between overflow-hidden">
+        <div className="relative w-16 h-[74px] rounded-xl bg-white dark:bg-[#313138] border border-slate-900/[0.08] dark:border-transparent shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] p-2.5 flex flex-col justify-between overflow-hidden">
           <div className="space-y-1.5">
             <div className="h-1.5 w-7 rounded-full bg-[#141416]/75 dark:bg-white/75" />
             <div className="h-1 w-full rounded-full bg-slate-900/[0.12] dark:bg-white/[0.18]" />
@@ -229,7 +229,7 @@ export const PdfToolIllustration: React.FC<PdfToolIllustrationProps> = ({
               <div className="h-1 w-4/5 rounded-full bg-slate-900/[0.08] dark:bg-white/[0.12]" />
             </div>
           </div>
-          <div className="w-14 h-[70px] rounded-xl bg-white dark:bg-[#24262c] border border-slate-900/[0.08] dark:border-white/[0.12] shadow-[0_8px_20px_-6px_rgba(15,23,42,0.14)] translate-x-4 p-2.5 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-5">
+          <div className="w-14 h-[70px] rounded-xl bg-white dark:bg-[#313138] border border-slate-900/[0.08] dark:border-transparent shadow-[0_8px_20px_-6px_rgba(15,23,42,0.14)] translate-x-4 p-2.5 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-5">
             <div className="h-2 w-7 rounded-full bg-[#141416]/80 dark:bg-white/80" />
             <div className="space-y-1.5">
               <div className="h-1 w-full rounded-full bg-slate-900/[0.12] dark:bg-white/[0.18]" />

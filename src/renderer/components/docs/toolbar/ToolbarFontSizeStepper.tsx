@@ -63,7 +63,7 @@ export const ToolbarFontSizeStepper: React.FC<ToolbarFontSizeStepperProps> = ({
             handleStepSize(-1);
           }
         }}
-        className="w-8 text-center text-xs font-medium text-on-surface bg-transparent hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] focus:bg-[#f6f8fb] dark:focus:bg-[#141518] rounded-lg py-0.5 focus:outline-none border border-transparent focus:border-outline-variant/40 transition-colors"
+        className="w-8 text-center text-xs font-medium text-on-surface bg-transparent hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.07] focus:bg-[#f6f8fb] dark:focus:bg-[#1c1c20] rounded-lg py-0.5 focus:outline-none border border-transparent focus:border-outline-variant/40 dark:focus:border-transparent transition-colors"
         title="Font size (type number & press Enter)"
       />
 

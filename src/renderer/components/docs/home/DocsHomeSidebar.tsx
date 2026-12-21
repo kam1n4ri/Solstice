@@ -58,7 +58,7 @@ export const DocsHomeSidebar: React.FC<DocsHomeSidebarProps> = ({
             <span
               aria-hidden="true"
               style={{ top: indicator.top, height: indicator.height }}
-              className="solstice-sidebar-pill pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              className="solstice-sidebar-pill pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#2a2a30] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
             />
           )}
 

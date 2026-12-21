@@ -103,14 +103,14 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
             type="button"
             onClick={() => setSortOrder((p) => (p === 'recent' ? 'alphabetical' : 'recent'))}
             title={sortOrder === 'recent' ? 'Sort: Last Modified' : 'Sort: Alphabetical'}
-            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-[#1c1d21] text-on-surface-variant hover:text-on-surface border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors cursor-pointer"
+            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2e2e34] text-on-surface-variant hover:text-on-surface border border-outline-variant/25 dark:border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-colors cursor-pointer"
           >
             <ArrowUpDown className="h-3 w-3 text-slate-400" />
             <span>{sortOrder === 'recent' ? 'Recent' : 'A–Z'}</span>
           </button>
 
           <div
-            className="inline-flex items-center p-1 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+            className="inline-flex items-center p-1 rounded-xl bg-surface-container-lowest dark:bg-[#252529] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
             role="group"
             aria-label="Board layout"
           >
@@ -127,7 +127,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
                   className={cn(
                     'p-1.5 rounded-lg transition-colors cursor-pointer',
                     viewMode === mode
-                      ? 'bg-[#f6f8fb] dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.05)]'
+                      ? 'bg-[#f6f8fb] dark:bg-[#32323a] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-none'
                       : 'text-outline hover:text-on-surface'
                   )}
                 >
@@ -140,7 +140,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-6 py-12 flex flex-col items-center justify-center text-center">
+        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-slate-900/[0.055] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] px-6 py-12 flex flex-col items-center justify-center text-center">
           <div className="w-10 h-10 rounded-xl bg-[#f6f8fb] dark:bg-white/[0.05] text-slate-400 flex items-center justify-center mb-3">
             <PenTool className="w-4 h-4" />
           </div>
@@ -156,7 +156,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
             <button
               type="button"
               onClick={onClearSearch}
-              className="mt-4 h-8 px-3.5 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#24262c] text-on-surface hover:bg-slate-200/70 dark:hover:bg-[#2c2e36] transition-colors cursor-pointer"
+              className="mt-4 h-8 px-3.5 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#2e2e34] text-on-surface hover:bg-slate-200/70 dark:hover:bg-[#383842] transition-colors cursor-pointer"
             >
               Clear search
             </button>
@@ -172,7 +172,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
               key={board.id}
               onClick={() => !isPreparing && onOpenBoard(board)}
               className={cn(
-                'group relative flex flex-col sm:flex-row rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] transition-all duration-200 cursor-pointer',
+                'group relative flex flex-col sm:flex-row rounded-2xl bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2b2b31] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] transition-all duration-200 cursor-pointer',
                 openMenuId === board.id ? 'z-40' : 'hover:-translate-y-0.5 active:scale-[0.992]',
                 isPreparing && 'cursor-wait'
               )}
@@ -219,7 +219,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
                     onMenuOpenChange={(open) => setOpenMenuId(open ? board.id : null)}
                     {...actionProps}
                   />
-                  <span className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#f6f8fb] dark:bg-[#24262c] text-xs font-medium text-on-surface group-hover:bg-slate-900/[0.05] dark:group-hover:bg-[#2c2e36] transition-colors">
+                  <span className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] text-xs font-medium text-on-surface group-hover:bg-slate-900/[0.05] dark:group-hover:bg-[#383842] transition-colors">
                     <span>Resume</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>
@@ -241,7 +241,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
                 key={board.id}
                 onClick={() => !isPreparing && onOpenBoard(board)}
                 className={cn(
-                  'group relative rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_26px_-10px_rgba(15,23,42,0.11)] transition-all duration-200 cursor-pointer flex flex-col justify-between',
+                  'group relative rounded-2xl bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2b2b31] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_10px_26px_-10px_rgba(15,23,42,0.11)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] transition-all duration-200 cursor-pointer flex flex-col justify-between',
                   openMenuId === board.id ? 'z-40' : 'hover:-translate-y-0.5 active:scale-[0.985]',
                   isPreparing && 'cursor-wait'
                 )}
@@ -260,7 +260,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
                     </div>
                   )}
                   {isItemOpening && (
-                    <div className="absolute inset-0 bg-white/70 dark:bg-[#141518]/70 backdrop-blur-[1px] flex items-center justify-center">
+                    <div className="absolute inset-0 bg-white/70 dark:bg-[#1b1b1e]/70 backdrop-blur-[1px] flex items-center justify-center">
                       <Loader2 className="h-5 w-5 animate-spin text-slate-500" />
                     </div>
                   )}
@@ -293,7 +293,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
       ) : (
         <div
           key="list"
-          className="rounded-2xl border border-slate-900/[0.055] dark:border-white/[0.06] bg-surface-container-lowest dark:bg-[#1c1d21] shadow-[0_1px_3px_rgba(15,23,42,0.03)] px-2 py-1.5 divide-y divide-slate-900/[0.045] dark:divide-white/[0.06] animate-in fade-in duration-150"
+          className="rounded-2xl border border-slate-900/[0.055] dark:border-transparent bg-surface-container-lowest dark:bg-[#252529] shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] px-2 py-1.5 divide-y divide-slate-900/[0.045] dark:divide-white/[0.06] animate-in fade-in duration-150"
         >
           {filtered.map((board) => {
             const isItemOpening = isPreparing && preparingId === board.id;
@@ -308,7 +308,7 @@ export const WhiteboardRecentList: React.FC<WhiteboardRecentListProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   {isItemOpening ? (
-                    <div className="w-11 h-9 rounded-lg bg-[#fdfaf5] dark:bg-[#23201b] flex items-center justify-center shrink-0">
+                    <div className="w-11 h-9 rounded-lg bg-[#fdfaf5] dark:bg-[#26221b] flex items-center justify-center shrink-0">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
                     </div>
                   ) : (

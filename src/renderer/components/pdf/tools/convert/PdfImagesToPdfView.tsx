@@ -50,7 +50,7 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
 
   return (
     <div
-      className="flex-1 flex flex-col bg-[#f6f8fb] dark:bg-[#141518] overflow-hidden"
+      className="flex-1 flex flex-col bg-[#f6f8fb] dark:bg-[#1b1b1e] overflow-hidden"
       onDragOver={(e) => {
         if (draggedIdx !== null) return;
         e.preventDefault();
@@ -73,7 +73,7 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
             <button
               type="button"
               onClick={handleSelectImages}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2e2e34] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#f6f8fb] dark:hover:bg-[#383842] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
               <Plus className="w-3.5 h-3.5 text-slate-500" />
               <span>Add Images</span>
@@ -86,20 +86,17 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
         <div className="flex-1 overflow-y-auto px-6 sm:px-10 pt-2 pb-10">
           <div className="max-w-3xl w-full mx-auto">
             <div
-              style={{
-                backgroundImage: isDragOver
-                  ? 'linear-gradient(155deg, #fae8ee 0%, #f7d6e0 55%, #f0c2d0 100%)'
-                  : 'linear-gradient(155deg, #fdf0f3 0%, #fae0e7 48%, #f5ced9 82%, #eebcc9 100%)',
-              }}
               className={cn(
-                'group relative w-full rounded-2xl overflow-hidden transition-all duration-200',
-                'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)]',
-                isDragOver && 'scale-[0.996]'
+                'solstice-stage-rose group relative w-full rounded-2xl overflow-hidden transition-all duration-200',
+                'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.52)]',
+                isDragOver
+                  ? 'scale-[0.996] bg-[linear-gradient(155deg,#fae8ee_0%,#f7d6e0_55%,#f0c2d0_100%)] dark:bg-[linear-gradient(155deg,#3d2a33_0%,#33232b_55%,#291c22_100%)]'
+                  : 'bg-[linear-gradient(155deg,#fdf0f3_0%,#fae0e7_48%,#f5ced9_82%,#eebcc9_100%)] dark:bg-[linear-gradient(155deg,#33242b_0%,#2b1f25_52%,#23191e_100%)]'
               )}
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
+                className="pointer-events-none absolute inset-0 dark:opacity-10"
                 style={{
                   background: 'linear-gradient(20deg, rgba(255,255,255,0.42) 0%, transparent 48%)',
                 }}
@@ -107,15 +104,15 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
 
               <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 px-7 py-7 sm:px-9 sm:py-8">
                 <div className="flex-1 flex flex-col items-start text-left max-w-md">
-                  <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#141416] tracking-[-0.02em] leading-snug">
+                  <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#141416] dark:text-[#f5f5f7] tracking-[-0.02em] leading-snug">
                     {isDragOver ? 'Release to add images' : 'Turn photos & scans into a PDF'}
                   </h2>
-                  <p className="text-xs text-[#141416]/65 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/75 mt-1.5 leading-relaxed">
                     Select PNG, JPG, or WebP images or drop them anywhere here. Rearrange their order and choose page sizing before saving.
                   </p>
 
                   {error && (
-                    <div className="mt-3.5 px-3 py-2 rounded-xl bg-white/75 text-xs text-rose-700">
+                    <div className="mt-3.5 px-3 py-2 rounded-xl bg-white/75 dark:bg-rose-950/60 text-xs text-rose-700 dark:text-rose-200">
                       {error}
                     </div>
                   )}
@@ -124,31 +121,31 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
                     <button
                       type="button"
                       onClick={handleSelectImages}
-                      className="h-9 px-4 rounded-xl bg-white/92 hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer"
+                      className="h-9 px-4 rounded-xl bg-white/90 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer"
                     >
                       <FolderOpen className="w-3.5 h-3.5 text-slate-600" />
                       <span>Select Images</span>
                     </button>
-                    <span className="text-[11px] text-[#141416]/50">PNG, JPG, WebP</span>
+                    <span className="text-[11px] text-[#141416]/50 dark:text-[#f5f5f7]/65">PNG, JPG, WebP</span>
                   </div>
                 </div>
 
                 {/* Geometric Picture + Sheet Illustration */}
                 <div className="hidden md:flex items-center justify-center shrink-0 w-44 h-32">
                   <div className="relative w-36 h-28 flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-xl bg-white/75 -translate-x-4 -translate-y-1 p-3 flex flex-col justify-between shadow-xs transition-transform duration-300 group-hover:-translate-x-5">
-                      <div className="w-3 h-3 rounded-full bg-[#e6a4b7] self-end" />
+                    <div className="w-20 h-20 rounded-xl bg-white/75 dark:bg-[#d5d8e0]/80 -translate-x-4 -translate-y-1 p-3 flex flex-col justify-between shadow-xs dark:shadow-[0_10px_24px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:-translate-x-5">
+                      <div className="w-3 h-3 rounded-full bg-[#e6a4b7] dark:bg-[#d87290] self-end" />
                       <svg viewBox="0 0 48 22" className="w-full h-5" fill="none" aria-hidden="true">
-                        <path d="M0 22 L15 7 L26 16 L35 10 L48 22 Z" className="fill-[#e6a4b7]/70" />
+                        <path d="M0 22 L15 7 L26 16 L35 10 L48 22 Z" className="fill-[#e6a4b7]/70 dark:fill-[#d87290]/75" />
                       </svg>
                     </div>
-                    <div className="w-20 h-24 rounded-xl bg-white shadow-[0_12px_26px_-10px_rgba(15,23,42,0.16)] translate-x-5 translate-y-1 p-3 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-6">
+                    <div className="w-20 h-24 rounded-xl bg-white dark:bg-[#e8eaef] shadow-[0_12px_26px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.75)] translate-x-5 translate-y-1 p-3 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-6">
                       <div className="space-y-1.5">
-                        <div className="h-1.5 w-7 rounded-full bg-[#e6a4b7]" />
-                        <div className="h-1.5 w-full rounded-full bg-slate-200/85" />
-                        <div className="h-1.5 w-4/5 rounded-full bg-slate-200/65" />
+                        <div className="h-1.5 w-7 rounded-full bg-[#e6a4b7] dark:bg-[#d87290]" />
+                        <div className="h-1.5 w-full rounded-full bg-slate-200/85 dark:bg-slate-400/45" />
+                        <div className="h-1.5 w-4/5 rounded-full bg-slate-200/65 dark:bg-slate-400/35" />
                       </div>
-                      <div className="h-1 w-5 rounded-full bg-slate-200/70 self-end" />
+                      <div className="h-1 w-5 rounded-full bg-slate-200/70 dark:bg-slate-400/35 self-end" />
                     </div>
                   </div>
                 </div>
@@ -218,7 +215,7 @@ export const PdfImagesToPdfView: React.FC<PdfImagesToPdfViewProps> = ({
             <button
               type="button"
               onClick={handleSelectImages}
-              className="h-48 rounded-2xl border border-dashed border-slate-900/[0.12] dark:border-white/[0.14] hover:border-slate-900/[0.24] bg-white/55 dark:bg-[#1c1d21]/60 hover:bg-white dark:hover:bg-[#1c1d21] flex flex-col items-center justify-center text-slate-500 hover:text-on-surface transition-all cursor-pointer group"
+              className="h-48 rounded-2xl border border-dashed border-slate-900/[0.12] dark:border-white/[0.12] hover:border-slate-900/[0.24] dark:hover:border-white/[0.22] bg-white/55 dark:bg-[#222226]/70 hover:bg-white dark:hover:bg-[#27272c] flex flex-col items-center justify-center text-slate-500 hover:text-on-surface transition-all cursor-pointer group"
             >
               <div className="w-10 h-10 rounded-xl bg-[#f6f8fb] dark:bg-white/[0.06] flex items-center justify-center mb-2 transition-transform group-hover:scale-105">
                 <Plus className="w-4 h-4" />

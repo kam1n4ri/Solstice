@@ -51,9 +51,9 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
   }, [activeView]);
 
   const utilityActiveCls =
-    'solstice-sidebar-pill bg-surface-container-lowest dark:bg-[#1c1d21] text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-outline-variant/25 dark:border-white/[0.09] active:scale-[0.98]';
+    'solstice-sidebar-pill bg-surface-container-lowest dark:bg-[#26262b] text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] border border-outline-variant/25 dark:border-transparent active:scale-[0.98]';
   const utilityInactiveCls =
-    'text-on-surface-variant hover:bg-surface-container/60 dark:hover:bg-white/[0.05] hover:text-on-surface border border-transparent active:scale-[0.98]';
+    'text-on-surface-variant hover:bg-surface-container/60 dark:hover:bg-white/[0.045] hover:text-on-surface border border-transparent active:scale-[0.98]';
 
   return (
     <aside className="w-60 shrink-0 h-screen flex flex-col justify-between px-3 py-4 select-none">
@@ -70,7 +70,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
             <span
               aria-hidden="true"
               style={{ top: indicator.top, height: indicator.height }}
-              className="solstice-sidebar-pill pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              className="solstice-sidebar-pill pointer-events-none absolute left-0 right-0 rounded-xl bg-surface-container-lowest dark:bg-[#26262b] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.3)] transition-all duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
             />
           )}
 
@@ -89,7 +89,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
                   'relative z-10 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 text-xs cursor-pointer active:scale-[0.98]',
                   active
                     ? 'text-on-surface font-medium'
-                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/50'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/50 dark:hover:bg-white/[0.045]'
                 )}
               >
                 <IconComp className="h-4 w-4 shrink-0" />
@@ -101,7 +101,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
       </div>
 
       {/* Bottom Utility Links: Updates & Settings */}
-      <div className="pt-3 border-t border-outline-variant/15 space-y-1">
+      <div className="pt-3 border-t border-outline-variant/15 dark:border-white/[0.06] space-y-1">
         <button
           type="button"
           onClick={() => onSelectView('updates')}

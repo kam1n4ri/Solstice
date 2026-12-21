@@ -204,18 +204,18 @@ export const VideoDownloaderView: React.FC<VideoDownloaderViewProps> = ({ onBack
           : `${videoQuality}p`;
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f6f8fb]">
-      <header className="px-6 py-3.5 bg-white border-b border-slate-900/[0.06] flex items-center justify-between gap-4 shrink-0">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f6f8fb] dark:bg-[#1b1b1e]">
+      <header className="px-6 py-3.5 bg-white dark:bg-[#1b1b1e] border-b border-slate-900/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-xs font-medium text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#252529] hover:bg-slate-900/[0.06] dark:hover:bg-[#2e2e34] text-xs font-medium text-on-surface inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Toolbox</span>
           </button>
-          <h1 className="text-[14px] font-semibold text-[#141416] truncate">Video Downloader</h1>
+          <h1 className="text-[14px] font-semibold text-on-surface truncate">Video Downloader</h1>
         </div>
       </header>
 
@@ -252,12 +252,12 @@ export const VideoDownloaderView: React.FC<VideoDownloaderViewProps> = ({ onBack
               />
 
               {errorMsg && (
-                <div className="px-4 py-3 rounded-xl bg-rose-50 text-rose-700 text-xs">
+                <div className="px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs">
                   {errorMsg}
                 </div>
               )}
 
-              <div className="rounded-2xl bg-white border border-slate-900/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 space-y-5">
+              <div className="rounded-2xl bg-white dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] p-5 space-y-5">
                 <DownloaderFormatPanel
                   mode={mode}
                   availableHeights={mediaInfo.availableHeights}
@@ -285,11 +285,11 @@ export const VideoDownloaderView: React.FC<VideoDownloaderViewProps> = ({ onBack
                 />
 
                 {/* Footer: Save location + Download / Progress */}
-                <div className="pt-3 border-t border-slate-900/[0.06]">
+                <div className="pt-3 border-t border-slate-900/[0.06] dark:border-white/[0.06]">
                   {isDownloading ? (
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="font-medium text-[#141416] inline-flex items-center gap-2 min-w-0 truncate">
+                        <span className="font-medium text-on-surface inline-flex items-center gap-2 min-w-0 truncate">
                           <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
                           <span className="truncate">
                             {progress?.detail || 'Downloading...'}
@@ -300,14 +300,14 @@ export const VideoDownloaderView: React.FC<VideoDownloaderViewProps> = ({ onBack
                         <button
                           type="button"
                           onClick={() => void window.solsticeAPI?.toolboxCancelMediaDownload?.()}
-                          className="h-7 px-2.5 rounded-lg bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-[11px] font-medium text-[#141416] cursor-pointer shrink-0"
+                          className="h-7 px-2.5 rounded-lg bg-[#f6f8fb] dark:bg-[#2e2e34] hover:bg-slate-900/[0.06] dark:hover:bg-[#383842] text-[11px] font-medium text-on-surface cursor-pointer shrink-0"
                         >
                           Cancel
                         </button>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#f6f8fb] overflow-hidden">
+                      <div className="h-1.5 w-full rounded-full bg-[#f6f8fb] dark:bg-[#1c1c20] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#141416] transition-all duration-200"
+                          className="h-full rounded-full bg-[#141416] dark:bg-[#6dc4a6] transition-all duration-200"
                           style={{ width: `${Math.max(4, progress?.percent ?? 4)}%` }}
                         />
                       </div>
@@ -317,7 +317,7 @@ export const VideoDownloaderView: React.FC<VideoDownloaderViewProps> = ({ onBack
                       <button
                         type="button"
                         onClick={handlePickFolder}
-                        className="h-9 px-3 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-xs text-slate-600 hover:text-[#141416] inline-flex items-center gap-2 max-w-[340px] cursor-pointer"
+                        className="h-9 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] hover:bg-slate-900/[0.06] dark:hover:bg-[#383842] text-xs text-slate-600 dark:text-slate-300 hover:text-on-surface inline-flex items-center gap-2 max-w-[340px] cursor-pointer"
                       >
                         <FolderOpen className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                         <span className="truncate">{outputDir || 'Downloads/Solstice'}</span>
@@ -326,7 +326,7 @@ export const VideoDownloaderView: React.FC<VideoDownloaderViewProps> = ({ onBack
                       <button
                         type="button"
                         onClick={handleStartDownload}
-                        className="h-9 px-5 rounded-xl bg-[#141416] hover:bg-slate-800 text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        className="h-9 px-5 rounded-xl bg-[#141416] hover:bg-slate-800 dark:bg-[#f2f2f6] dark:hover:bg-white text-white dark:text-[#141416] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>

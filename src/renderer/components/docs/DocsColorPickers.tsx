@@ -105,7 +105,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
         </button>
 
         {showColorPicker && (
-          <div className="absolute top-full left-0 mt-1.5 p-2 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)] z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-2 bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.6)] z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center gap-1">
               {TEXT_COLORS.map((c) => {
                 const isSelected =
@@ -138,14 +138,14 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
               })}
             </div>
 
-            <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
+            <div className="h-4 w-px bg-slate-200 dark:bg-white/[0.08] mx-0.5 shrink-0" />
 
             {/* Custom Color Input */}
             <label
               title="Custom color"
               className="h-5 w-5 rounded-full border border-dashed border-slate-400 hover:border-slate-600 dark:hover:border-slate-200 flex items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-white/10 transition-colors shadow-2xs relative shrink-0"
             >
-              <Plus className="h-3 w-3 text-slate-600" />
+              <Plus className="h-3 w-3 text-slate-600 dark:text-slate-300" />
               <input
                 type="color"
                 value={activeDisplayColor.startsWith('#') ? activeDisplayColor : '#0f172a'}
@@ -190,7 +190,7 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
         </button>
 
         {showHighlightPicker && (
-          <div className="absolute top-full left-0 mt-1.5 p-2 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)] z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-2 bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.6)] z-50 flex items-center gap-1.5 animate-in fade-in zoom-in-95 duration-100">
             <div className="flex items-center gap-1">
               {HIGHLIGHT_COLORS.map((h) => {
                 const isSelected =
@@ -221,14 +221,14 @@ export const DocsColorPickers: React.FC<ColorPickerProps> = ({
               })}
             </div>
 
-            <div className="h-4 w-px bg-slate-200 mx-0.5 shrink-0" />
+            <div className="h-4 w-px bg-slate-200 dark:bg-white/[0.08] mx-0.5 shrink-0" />
 
             {/* Custom Highlight Color Input */}
             <label
               title="Custom highlight color"
               className="h-5 w-5 rounded-full border border-dashed border-slate-400 hover:border-slate-600 dark:hover:border-slate-200 flex items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-white/10 transition-colors shadow-2xs relative shrink-0"
             >
-              <Plus className="h-3 w-3 text-slate-600" />
+              <Plus className="h-3 w-3 text-slate-600 dark:text-slate-300" />
               <input
                 type="color"
                 value={currentHighlight.startsWith('#') ? currentHighlight : '#fef08a'}

@@ -68,7 +68,7 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Segmented Discover / Installed Switcher */}
         <div
-          className="inline-flex items-center p-1 rounded-xl bg-slate-200/55 dark:bg-white/[0.05] self-start"
+          className="inline-flex items-center p-1 rounded-xl bg-slate-200/55 dark:bg-[#252529] self-start"
           role="tablist"
           aria-label="Fonts view"
         >
@@ -80,8 +80,8 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
             className={cn(
               'px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer border',
               activeTab === 'catalog'
-                ? 'bg-surface-container-lowest dark:bg-surface-container text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] border-outline-variant/25 dark:border-white/[0.09]'
-                : 'bg-transparent text-slate-500 dark:text-slate-400 border-transparent hover:text-on-surface'
+                ? 'bg-surface-container-lowest dark:bg-[#34343c] text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-none border-outline-variant/25 dark:border-transparent'
+                : 'bg-transparent text-slate-500 dark:text-[#9696a2] border-transparent hover:text-on-surface'
             )}
           >
             Discover
@@ -95,23 +95,23 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
             className={cn(
               'inline-flex items-baseline gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer border',
               activeTab === 'installed'
-                ? 'bg-surface-container-lowest dark:bg-surface-container text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] border-outline-variant/25 dark:border-white/[0.09]'
-                : 'bg-transparent text-slate-500 dark:text-slate-400 border-transparent hover:text-on-surface'
+                ? 'bg-surface-container-lowest dark:bg-[#34343c] text-on-surface font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-none border-outline-variant/25 dark:border-transparent'
+                : 'bg-transparent text-slate-500 dark:text-[#9696a2] border-transparent hover:text-on-surface'
             )}
           >
             <span>Installed</span>
-            <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+            <span className="text-[10px] font-mono text-slate-400 dark:text-[#868692]">
               {totalSuiteAvailable}
             </span>
           </button>
         </div>
 
         {/* Sleek Search / Preview Bar with Minimal Icon Switch */}
-        <div className="flex items-center w-full md:w-80 lg:w-96 h-10 pl-1.5 pr-2.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.05)] border border-outline-variant/25 dark:border-white/[0.09] focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:ring-white/[0.08] transition-all">
+        <div className="flex items-center w-full md:w-80 lg:w-96 h-10 pl-1.5 pr-2.5 rounded-xl bg-surface-container-lowest dark:bg-[#252529] shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-transparent focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:bg-[#2b2b31] dark:focus-within:ring-white/[0.10] transition-all">
           <div
             role="group"
             aria-label="Input mode"
-            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100/90 dark:bg-white/[0.05] shrink-0"
+            className="inline-flex items-center p-0.5 rounded-lg bg-slate-100/90 dark:bg-[#1c1c20] shrink-0"
           >
             <button
               type="button"
@@ -122,8 +122,8 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
               className={cn(
                 'relative h-7 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer',
                 inputMode === 'search'
-                  ? 'bg-surface-container-lowest dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
-                  : 'text-slate-400 dark:text-slate-500 hover:text-on-surface'
+                  ? 'bg-surface-container-lowest dark:bg-[#34343c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-none'
+                  : 'text-slate-400 dark:text-[#7c7c88] hover:text-on-surface'
               )}
             >
               <Search className="h-3.5 w-3.5" />
@@ -141,8 +141,8 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
               className={cn(
                 'relative h-7 w-7 rounded-md flex items-center justify-center transition-all cursor-pointer',
                 inputMode === 'preview'
-                  ? 'bg-surface-container-lowest dark:bg-[#24262c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
-                  : 'text-slate-400 dark:text-slate-500 hover:text-on-surface'
+                  ? 'bg-surface-container-lowest dark:bg-[#34343c] text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-none'
+                  : 'text-slate-400 dark:text-[#7c7c88] hover:text-on-surface'
               )}
             >
               <Type className="h-3.5 w-3.5" />
@@ -165,7 +165,7 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
             aria-label={
               inputMode === 'search' ? 'Search fonts' : 'Global font preview text'
             }
-            className="flex-1 min-w-0 h-full px-3 text-xs bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none"
+            className="flex-1 min-w-0 h-full px-3 text-xs bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-[#7a7a86] outline-none"
           />
 
           {activeValue && (
@@ -189,7 +189,7 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
         {pillStyle.ready && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.09] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+            className="pointer-events-none absolute top-0 bottom-0 rounded-lg bg-slate-900/[0.06] dark:bg-[#2c2c33] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
             style={{ left: pillStyle.left, width: pillStyle.width }}
           />
         )}
@@ -207,7 +207,7 @@ export const HubFontFilters: React.FC<HubFontFiltersProps> = ({
                 'relative z-10 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap cursor-pointer',
                 isSelected
                   ? 'text-on-surface font-medium'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
+                  : 'text-slate-500 dark:text-[#9696a2] hover:text-on-surface'
               )}
             >
               {c.label}

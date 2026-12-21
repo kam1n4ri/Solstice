@@ -34,9 +34,20 @@ pub mod pdfium_to_docs;
 pub mod pdfium_to_docs_html;
 #[cfg(test)]
 mod pdfium_text_tests;
+pub mod photo_ai_commands;
+pub mod photo_ai_models;
+pub mod photo_ai_progress;
+pub mod photo_ai_rembg;
+pub mod photo_ai_upscale;
+pub mod photo_cleanup;
+pub mod photo_commands;
+pub mod photo_engine;
+pub mod photo_export;
+pub mod photo_types;
 pub mod preview_cache;
 pub mod qpdf_engine;
 pub mod recipes_commands;
+pub mod recipes_io;
 pub mod recipes_runner;
 pub mod recipes_steps;
 pub mod recipes_store;
@@ -67,8 +78,14 @@ use pdf_pdfium_commands::*;
 use pdf_qpdf_commands::*;
 use pdf_raw_commands::*;
 use pdf_tool_commands::*;
+use photo_ai_commands::*;
+use photo_ai_models::PhotoAiDownloadState;
+use photo_ai_progress::PhotoAiJobState;
+use photo_commands::*;
+use photo_export::*;
 use preview_cache::*;
 use recipes_commands::*;
+use recipes_io::RecipesCancelState;
 use toolbox_commands::*;
 use whiteboard_commands::*;
 use window_close::{cancel_close, close_window, handle_window_event, CloseHandshakeState};
@@ -85,6 +102,9 @@ pub fn run() {
         .manage(ToolboxCancelState::default())
         .manage(YtdlpCancelState::default())
         .manage(GalleryDlCancelState::default())
+        .manage(PhotoAiDownloadState::default())
+        .manage(PhotoAiJobState::default())
+        .manage(RecipesCancelState::default())
         .on_window_event(|window, event| {
             handle_window_event(window, event);
         })
@@ -149,6 +169,27 @@ pub fn run() {
             whiteboard_save_file,
             whiteboard_auto_save,
             whiteboard_export_file,
+            photo_pick_image_files,
+            photo_open_file,
+            photo_import_layer_image,
+            photo_read_asset_raw,
+            photo_save_asset_raw,
+            photo_save_rgba_asset_raw,
+            photo_create_project,
+            photo_save_project,
+            photo_list_recent,
+            photo_rename_project,
+            photo_export_rgba_raw,
+            photo_ai_get_capabilities,
+            photo_ai_download_model,
+            photo_ai_cancel_download,
+            photo_ai_cancel_job,
+            photo_ai_discard_asset,
+            photo_ai_delete_model,
+            photo_ai_upscale_asset,
+            photo_ai_upscale_rgba_raw,
+            photo_ai_remove_bg_asset,
+            photo_ai_remove_bg_rgba_raw,
             save_installed_font,
             import_local_font,
             delete_installed_font,
@@ -156,7 +197,9 @@ pub fn run() {
             recipes_save,
             recipes_delete,
             recipes_pick_input_files,
+            recipes_pick_input_folder,
             recipes_pick_export_folder,
+            recipes_cancel_run,
             recipes_run,
             toolbox_pick_video,
             toolbox_probe_video,

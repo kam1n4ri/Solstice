@@ -71,7 +71,7 @@ export const DocsTemplatesStrip: React.FC<DocsTemplatesStripProps> = ({
               type="button"
               disabled={isPreparing}
               onClick={() => onSelectTemplate(tmpl)}
-              className="solstice-glass-elevated group p-4 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-60"
+              className="solstice-glass-elevated group p-4 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2b2b31] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-60"
             >
               <div className="flex items-center justify-center pb-3">
                 <DocsTemplateIllustration

@@ -11,7 +11,7 @@ interface HubUpdatesViewProps {
 }
 
 const SOFT_BUTTON_CLS =
-  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-55';
+  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-[#2a2a30] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#34343c] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-55';
 
 const SOFT_BLUE_BUTTON_CLS =
   'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl text-xs font-medium bg-blue-500/[0.1] dark:bg-blue-400/[0.16] text-blue-600/90 dark:text-blue-300 hover:bg-blue-500/[0.16] dark:hover:bg-blue-400/[0.24] active:scale-[0.98] transition-all cursor-pointer';
@@ -24,6 +24,7 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
     isChecking,
     lastCheckedTime,
     checkError,
+    inAppError,
     inAppUpdate,
     inAppVersion,
     installState,
@@ -31,6 +32,7 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
     installError,
     failedLinkUrl,
     copiedLink,
+    downloadCooldown,
     toast,
     dismissToast,
     dismissFailedLink,
@@ -38,6 +40,7 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
     handleInstallInApp,
     handleRestartApp,
     handleOpenUrl,
+    handleManualDownload,
     handleCopyFallbackUrl,
   } = useHubUpdates(onUpdateSeen);
 
@@ -77,20 +80,29 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
               </button>
 
               {inAppUpdate && targetVersion ? (
-                <button type="button" onClick={handleInstallInApp} className={SOFT_BLUE_BUTTON_CLS}>
+                <button
+                  type="button"
+                  disabled={isChecking}
+                  onClick={handleInstallInApp}
+                  className={cn(SOFT_BLUE_BUTTON_CLS, isChecking && 'opacity-55 cursor-wait')}
+                >
                   <Download className="h-3.5 w-3.5" />
                   <span>Update to {targetVersion}</span>
                 </button>
               ) : (
+                !isChecking &&
                 hasUpdate &&
                 targetVersion &&
                 releaseTargetUrl && (
                   <button
                     type="button"
-                    onClick={() => handleOpenUrl(releaseTargetUrl)}
-                    className={SOFT_BLUE_BUTTON_CLS}
+                    disabled={downloadCooldown}
+                    onClick={() => handleManualDownload(releaseTargetUrl)}
+                    className={cn(SOFT_BLUE_BUTTON_CLS, downloadCooldown && 'opacity-65 cursor-default')}
                   >
-                    <span>Download {targetVersion}</span>
+                    <span>
+                      {downloadCooldown ? 'Download started...' : `Download ${targetVersion}`}
+                    </span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 )
@@ -104,17 +116,21 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
         latestRelease={latestRelease}
         hasUpdate={hasUpdate}
         hasInAppUpdate={Boolean(inAppUpdate)}
+        isChecking={isChecking}
         inAppVersion={inAppVersion}
+        inAppError={inAppError}
         installState={installState}
         downloadProgress={downloadProgress}
         installError={installError}
         lastCheckedTime={lastCheckedTime}
         checkError={checkError}
+        onRetryCheck={() => loadReleases(true)}
         onOpenReleaseUrl={handleOpenUrl}
+        onManualDownload={handleManualDownload}
       />
 
       {failedLinkUrl && (
-        <div className="mb-6 px-4 py-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/50 text-xs text-blue-900 dark:text-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="mb-6 px-4 py-3 rounded-xl bg-blue-50/70 dark:bg-[#252529] border border-blue-200/70 dark:border-transparent text-xs text-blue-900 dark:text-[#d4d4dc] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="font-medium">Could not open your browser automatically.</p>
             <p className="text-[11px] opacity-80 truncate font-mono mt-0.5">{failedLinkUrl}</p>
@@ -123,7 +139,7 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
             <button
               type="button"
               onClick={handleCopyFallbackUrl}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface-container-lowest border border-blue-200/80 dark:border-blue-700/60 text-blue-700 dark:text-blue-200 hover:bg-blue-100/60 dark:hover:bg-blue-900/50 text-[11px] font-medium cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-surface-container-lowest dark:bg-[#32323a] border border-blue-200/80 dark:border-transparent text-blue-700 dark:text-[#f2f2f6] hover:bg-blue-100/60 dark:hover:bg-[#3c3c46] text-[11px] font-medium cursor-pointer"
             >
               {copiedLink ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               <span>{copiedLink ? 'Copied!' : 'Copy link'}</span>
@@ -132,7 +148,7 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
               type="button"
               onClick={dismissFailedLink}
               aria-label="Dismiss notice"
-              className="p-1 rounded-lg hover:bg-blue-100/60 dark:hover:bg-blue-900/40 cursor-pointer"
+              className="p-1 rounded-lg hover:bg-blue-100/60 dark:hover:bg-white/[0.07] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -140,14 +156,14 @@ export const HubUpdatesView: React.FC<HubUpdatesViewProps> = ({ onUpdateSeen }) 
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-7 pt-5 border-t border-slate-900/[0.06] dark:border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-7 pt-5 border-t border-slate-900/[0.06] dark:border-white/[0.06]">
         <div className="flex items-center gap-2.5">
           <h2 className="text-xs font-semibold text-on-surface">Release History</h2>
-          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+          <span className="text-[11px] text-slate-400 dark:text-[#7a7a86]">
             {releases.length}
           </span>
         </div>
-        <p className="text-[11.5px] text-slate-400 dark:text-slate-500">
+        <p className="text-[11.5px] text-slate-400 dark:text-[#7a7a86]">
           What&apos;s been added, improved, and fixed in each release.
         </p>
       </div>

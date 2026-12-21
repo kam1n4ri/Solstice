@@ -53,7 +53,7 @@ export const WhiteboardExportMenu: React.FC<WhiteboardExportMenuProps> = ({
         onClick={() => setOpen((prev) => !prev)}
         title="Export or save copy"
         aria-expanded={open}
-        className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+        className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#252529] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.34)] border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#2e2e34] active:scale-[0.98] inline-flex items-center gap-1.5 transition-all cursor-pointer"
       >
         <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
         <span>Export</span>
@@ -63,7 +63,7 @@ export const WhiteboardExportMenu: React.FC<WhiteboardExportMenuProps> = ({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-1.5 w-52 p-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] z-50 animate-in fade-in zoom-in-95 duration-100 select-none"
+          className="absolute right-0 top-full mt-1.5 w-52 p-1.5 rounded-2xl bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.6)] z-50 animate-in fade-in zoom-in-95 duration-100 select-none"
         >
           <button
             type="button"

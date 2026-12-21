@@ -1,0 +1,137 @@
+/* Solstice Photo — Native Matte Graphite Studio Theme (Ref #1 & #2 Exact Fidelity) */
+
+.photo-studio-root {
+  --photo-pasteboard: #1b1b1e;
+  --photo-chrome: #242427;
+  --photo-panel: #28282c;
+  --photo-panel-header: #2c2c30;
+  --photo-input: #1d1d20;
+  --photo-control: #323237;
+  --photo-control-hover: #3b3b41;
+  --photo-seam: #141416;
+  --photo-hairline: rgba(255, 255, 255, 0.06);
+  --photo-text: #ececf0;
+  --photo-text-muted: #9898a2;
+  --photo-text-dim: #6e6e78;
+  --photo-accent: #8f74c9;
+  --photo-accent-hover: #9f86d6;
+  --photo-accent-row: #624e94;
+  --photo-accent-soft: #baa4eb;
+
+  background-color: var(--photo-pasteboard);
+  color: var(--photo-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.photo-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Borderless matte dark recessed input (Ref #1 & #2 exact tactile look — zero white rings) */
+.photo-input-field {
+  background-color: #1c1c1f;
+  border: 1px solid transparent;
+  color: #f0f0f4;
+  border-radius: 6px;
+  outline: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.photo-input-field:hover {
+  background-color: #18181b;
+}
+
+.photo-input-field:focus {
+  background-color: #151518;
+  border-color: rgba(143, 116, 201, 0.85);
+}
+
+/* Borderless matte dark control pill (dropdowns, secondary buttons — zero web outlines) */
+.photo-pill-control {
+  background-color: #323237;
+  border: none;
+  border-radius: 7px;
+  outline: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.photo-pill-control:hover {
+  background-color: #3c3c42;
+}
+
+/* Transparent range overlay paired with PhotoSlider custom blue progress bar */
+.photo-slider-input {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 16px;
+  outline: none;
+  cursor: pointer;
+  margin: 0;
+}
+
+.photo-slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #f0f0f4;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: transform 100ms ease, background-color 100ms ease;
+}
+
+.photo-slider-input:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+  background: #ffffff;
+}
+
+.photo-slider-input:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+  background: #ffffff;
+}
+
+.photo-slider-input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #f0f0f4;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+/* Quiet dark scrollbars */
+.photo-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.photo-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.photo-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.photo-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Dark transparency checkerboard */
+.photo-checker {
+  background-color: #242428;
+  background-image:
+    linear-gradient(45deg, #323238 25%, transparent 25%),
+    linear-gradient(-45deg, #323238 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #323238 75%),
+    linear-gradient(-45deg, transparent 75%, #323238 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+}

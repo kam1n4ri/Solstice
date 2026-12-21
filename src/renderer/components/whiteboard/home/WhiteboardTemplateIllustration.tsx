@@ -16,7 +16,7 @@ export const WhiteboardTemplateIllustration: React.FC<WhiteboardTemplateIllustra
   const heightClass = compact ? 'h-16' : 'h-24';
 
   const boardClass = cn(
-    'rounded-xl bg-white dark:bg-[#141518] border border-slate-900/[0.08] dark:border-white/[0.09] shadow-[0_6px_16px_-8px_rgba(15,23,42,0.14)] p-2 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5',
+    'rounded-xl bg-white dark:bg-[#1c1c20] border border-slate-900/[0.08] dark:border-transparent shadow-[0_6px_16px_-8px_rgba(15,23,42,0.14)] dark:shadow-[0_8px_18px_rgba(0,0,0,0.45)] p-2 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5',
     compact ? 'w-[76px] h-[52px]' : 'w-[116px] h-[74px] p-2.5'
   );
 
@@ -110,9 +110,9 @@ export const WhiteboardTemplateIllustration: React.FC<WhiteboardTemplateIllustra
         return (
           <div className={boardClass}>
             <div className="flex items-center justify-center gap-1.5 w-full">
-              <div className="w-4 h-4 rounded-[3px] bg-[#f8ebd0] dark:bg-[#4d3d24] -rotate-3 shadow-2xs" />
-              <div className="w-4 h-4 rounded-[3px] bg-slate-100 dark:bg-white/12 rotate-2 shadow-2xs" />
-              <div className="w-4 h-4 rounded-[3px] bg-[#f3deb7] dark:bg-[#3f3320] -rotate-2 shadow-2xs" />
+              <div className="w-4 h-4 rounded-[3px] bg-[#f8ebd0] dark:bg-[#4d3d24] -rotate-3 shadow-sm" />
+              <div className="w-4 h-4 rounded-[3px] bg-slate-100 dark:bg-white/[0.12] rotate-2 shadow-sm" />
+              <div className="w-4 h-4 rounded-[3px] bg-[#f3deb7] dark:bg-[#3f3320] -rotate-2 shadow-sm" />
             </div>
           </div>
         );

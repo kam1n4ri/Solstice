@@ -11,7 +11,7 @@ import {
 
 const GROUP_BADGE_CLS: Record<ChangeCategoryKey, string> = {
   new: 'bg-blue-500/[0.08] dark:bg-blue-400/[0.14] text-blue-600/90 dark:text-blue-300',
-  updates: 'bg-slate-900/[0.045] dark:bg-white/[0.08] text-slate-600 dark:text-slate-300',
+  updates: 'bg-slate-900/[0.045] dark:bg-[#313138] text-slate-600 dark:text-[#d4d4dc]',
   fixes: 'bg-rose-500/[0.08] dark:bg-rose-400/[0.14] text-rose-600/90 dark:text-rose-300',
 };
 
@@ -24,7 +24,7 @@ const ChangeGroupAccordion: React.FC<ChangeGroupAccordionProps> = ({ group, defa
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-t border-slate-900/[0.06] dark:border-white/[0.07] last:border-b">
+    <div className="border-t border-slate-900/[0.06] dark:border-white/[0.06] last:border-b">
       <button
         type="button"
         aria-expanded={open}
@@ -104,12 +104,12 @@ export const HubUpdateTimeline: React.FC<HubUpdateTimelineProps> = ({ releases, 
                     'inline-flex items-center px-2.5 py-0.5 rounded-lg font-mono text-[11px] font-semibold whitespace-nowrap',
                     isCurrent || isNewer
                       ? 'bg-blue-500/[0.08] dark:bg-blue-400/[0.14] text-blue-600/90 dark:text-blue-300'
-                      : 'bg-slate-900/[0.045] dark:bg-white/[0.07] text-slate-600 dark:text-slate-300'
+                      : 'bg-slate-900/[0.045] dark:bg-[#2b2b31] text-slate-600 dark:text-[#c4c4d0]'
                   )}
                 >
                   {release.version}
                 </span>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                <span className="text-[11px] text-slate-400 dark:text-[#7c7c88]">
                   {release.releaseDate}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export const HubUpdateTimeline: React.FC<HubUpdateTimelineProps> = ({ releases, 
                     {release.title}
                   </h3>
                   {isCurrent && (
-                    <span className="hidden sm:inline-flex text-[11px] font-medium text-slate-500 dark:text-slate-400 px-2.5 py-0.5 rounded-full bg-slate-900/[0.045] dark:bg-white/[0.07] shrink-0">
+                    <span className="hidden sm:inline-flex text-[11px] font-medium text-slate-500 dark:text-[#b4b4c0] px-2.5 py-0.5 rounded-full bg-slate-900/[0.045] dark:bg-[#2b2b31] shrink-0">
                       Installed
                     </span>
                   )}

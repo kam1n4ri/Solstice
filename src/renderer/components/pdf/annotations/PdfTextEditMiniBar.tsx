@@ -67,13 +67,13 @@ export const PdfTextEditMiniBar: React.FC<PdfTextEditMiniBarProps> = ({
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        'no-print absolute z-40 flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#1c1d21] border border-slate-900/[0.08] dark:border-white/[0.1] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.22)] text-xs select-none whitespace-nowrap',
+        'no-print absolute z-40 flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#28282d] border border-slate-900/[0.08] dark:border-transparent shadow-[0_10px_28px_-6px_rgba(15,23,42,0.22)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.58)] text-xs select-none whitespace-nowrap',
         alignRight ? 'right-0' : 'left-0',
         placeBelow ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
       )}
     >
       {/* Font Family Switcher */}
-      <div className="flex items-center p-0.5 rounded-lg bg-[#f6f8fb] dark:bg-[#141518]">
+      <div className="flex items-center p-0.5 rounded-lg bg-[#f6f8fb] dark:bg-[#1c1c20]">
         {(['sans', 'serif', 'mono'] as const).map((fam) => (
           <button
             key={fam}
@@ -82,7 +82,7 @@ export const PdfTextEditMiniBar: React.FC<PdfTextEditMiniBarProps> = ({
             className={cn(
               'px-1.5 h-5 rounded-md text-[10px] font-medium capitalize transition-colors cursor-pointer',
               fontFamily === fam
-                ? 'bg-white dark:bg-[#24262c] text-[#141416] dark:text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                ? 'bg-white dark:bg-[#35353d] text-[#141416] dark:text-[#f2f2f6] shadow-[0_1px_2px_rgba(15,23,42,0.08)] dark:shadow-none'
                 : 'text-slate-500 hover:text-on-surface'
             )}
           >

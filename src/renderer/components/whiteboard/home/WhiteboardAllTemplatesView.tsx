@@ -100,7 +100,7 @@ export const WhiteboardAllTemplatesView: React.FC<WhiteboardAllTemplatesViewProp
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] dark:border-white/[0.06] px-6 py-14 text-center">
+        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-slate-900/[0.055] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] px-6 py-14 text-center">
           <p className="text-xs font-semibold text-on-surface">
             No templates matching &ldquo;{searchQuery}&rdquo;
           </p>
@@ -121,11 +121,11 @@ export const WhiteboardAllTemplatesView: React.FC<WhiteboardAllTemplatesViewProp
                 disabled={isPreparing}
                 onClick={() => onSelectTemplate(tmpl)}
                 className={cn(
-                  'group p-5 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] hover:shadow-[0_12px_30px_-12px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-60',
+                  'group p-5 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2b2b31] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:shadow-[0_12px_30px_-12px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-60',
                   span
                 )}
               >
-                <div className="rounded-xl bg-[#fdfaf5] dark:bg-[#23201b] py-4 mb-4 flex items-center justify-center">
+                <div className="rounded-xl bg-[#fdfaf5] dark:bg-[#26221b] py-4 mb-4 flex items-center justify-center">
                   <WhiteboardTemplateIllustration
                     templateId={tmpl.id}
                     FallbackIcon={Icon}

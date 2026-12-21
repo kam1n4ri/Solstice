@@ -56,7 +56,7 @@ export const PdfTextOptionsPanel: React.FC<PdfTextOptionsPanelProps> = ({
           <span className="font-medium text-slate-600 dark:text-slate-300">Size</span>
           <span className="font-mono">{textSize}pt</span>
         </div>
-        <div className="grid grid-cols-4 gap-0.5 p-0.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-xl relative">
+        <div className="grid grid-cols-4 gap-0.5 p-0.5 bg-[#f6f8fb] dark:bg-[#1c1c20] rounded-xl relative">
           {TEXT_FONT_SIZES.map((sz) => {
             const isSelected = textSize === sz;
             return (
@@ -73,7 +73,7 @@ export const PdfTextOptionsPanel: React.FC<PdfTextOptionsPanelProps> = ({
                   <motion.span
                     layoutId="pdf-text-size-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#24262c] shadow-[0_1px_3px_rgba(15,23,42,0.08)] -z-10"
+                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#35353d] shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:shadow-none -z-10"
                   />
                 )}
                 {sz}pt

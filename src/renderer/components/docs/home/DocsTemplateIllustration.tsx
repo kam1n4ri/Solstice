@@ -18,7 +18,7 @@ export const DocsTemplateIllustration: React.FC<DocsTemplateIllustrationProps> =
   const heightClass = compact ? 'h-16' : tall ? 'h-32' : 'h-24';
 
   const sheetClass = cn(
-    'rounded-xl bg-white dark:bg-[#141518] border border-slate-900/[0.08] dark:border-white/[0.09] shadow-[0_6px_16px_-8px_rgba(15,23,42,0.14)] p-2.5 flex flex-col justify-between transition-transform duration-300 group-hover:-translate-y-0.5',
+    'rounded-xl bg-white dark:bg-[#1c1c20] border border-slate-900/[0.08] dark:border-transparent shadow-[0_6px_16px_-8px_rgba(15,23,42,0.14)] dark:shadow-[0_8px_18px_rgba(0,0,0,0.45)] p-2.5 flex flex-col justify-between transition-transform duration-300 group-hover:-translate-y-0.5',
     compact ? 'w-12 h-14' : tall ? 'w-20 h-26 p-3' : 'w-16 h-20'
   );
 
@@ -95,7 +95,7 @@ export const DocsTemplateIllustration: React.FC<DocsTemplateIllustrationProps> =
               </div>
               <div className="space-y-1 pt-0.5">
                 <div className="h-1 w-full rounded-full bg-slate-200 dark:bg-white/15" />
-                <div className="h-1 w-5/6 rounded-full bg-slate-200/80 dark:bg-white/12" />
+                <div className="h-1 w-5/6 rounded-full bg-slate-200/80 dark:bg-white/[0.12]" />
                 <div className="h-1 w-2/3 rounded-full bg-slate-200/60 dark:bg-white/10" />
               </div>
             </div>

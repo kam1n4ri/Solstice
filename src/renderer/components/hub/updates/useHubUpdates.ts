@@ -19,11 +19,13 @@ import { HubToastMessage } from '../HubToast';
 /** Manages update polling, in-app installer state, release history, and link fallbacks. */
 export function useHubUpdates(onUpdateSeen?: () => void) {
   const [releases, setReleases] = useState<ReleaseNote[]>(() => getCachedOrInitialReleases());
-  const [isChecking, setIsChecking] = useState(false);
+  const [isChecking, setIsChecking] = useState(true);
   const [lastCheckedTime, setLastCheckedTime] = useState<string | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
+  const [inAppError, setInAppError] = useState<string | null>(null);
   const [failedLinkUrl, setFailedLinkUrl] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [downloadCooldown, setDownloadCooldown] = useState(false);
   const [toast, setToast] = useState<HubToastMessage | null>(null);
 
   const [inAppUpdate, setInAppUpdate] = useState<Update | null>(null);
@@ -34,6 +36,9 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
 
   const activeUpdateRef = useRef<Update | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
+  const requestSeqRef = useRef(0);
 
   const latestRelease = releases[0] || null;
   const hasUpdate = Boolean(
@@ -46,7 +51,7 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
       toastTimerRef.current = null;
-    }, 3400);
+    }, 4200);
   }, []);
 
   const dismissToast = useCallback(() => {
@@ -58,9 +63,13 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       activeUpdateRef.current?.close().catch(() => {});
+      activeUpdateRef.current = null;
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (cooldownTimerRef.current) clearTimeout(cooldownTimerRef.current);
     };
   }, []);
 
@@ -73,6 +82,7 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
 
   const loadReleases = useCallback(
     async (manual = false) => {
+      const seq = ++requestSeqRef.current;
       setIsChecking(true);
       setInstallError(null);
       const startedAt = Date.now();
@@ -89,15 +99,26 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
           }
         }
 
+        if (!mountedRef.current || seq !== requestSeqRef.current) {
+          nativeCheck.update?.close().catch(() => {});
+          return;
+        }
+
         setReleases(notesResult.releases);
         setCheckError(notesResult.error || null);
 
-        if (activeUpdateRef.current && activeUpdateRef.current !== nativeCheck.update) {
-          activeUpdateRef.current.close().catch(() => {});
+        // Preserve an already-working in-app update if a recheck hit a transient error
+        if (nativeCheck.error && activeUpdateRef.current) {
+          setInAppError(null);
+        } else {
+          if (activeUpdateRef.current && activeUpdateRef.current !== nativeCheck.update) {
+            activeUpdateRef.current.close().catch(() => {});
+          }
+          activeUpdateRef.current = nativeCheck.update;
+          setInAppUpdate(nativeCheck.update);
+          setInAppVersion(nativeCheck.version);
+          setInAppError(nativeCheck.error || null);
         }
-        activeUpdateRef.current = nativeCheck.update;
-        setInAppUpdate(nativeCheck.update);
-        setInAppVersion(nativeCheck.version);
 
         if (!notesResult.error) {
           setLastCheckedTime(
@@ -107,8 +128,9 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
 
         if (manual) {
           const top = notesResult.releases[0];
+          const resolvedUpdate = activeUpdateRef.current;
           const updateAvailable = Boolean(
-            nativeCheck.update ||
+            resolvedUpdate ||
               (top && compareVersions(top.version, CURRENT_APP_VERSION) > 0)
           );
           if (notesResult.error) {
@@ -123,7 +145,9 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
           }
         }
       } finally {
-        setIsChecking(false);
+        if (mountedRef.current && seq === requestSeqRef.current) {
+          setIsChecking(false);
+        }
       }
     },
     [showToast]
@@ -156,20 +180,45 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
     }
   };
 
-  const handleOpenUrl = async (url: string) => {
+  const handleOpenUrl = async (url: string): Promise<boolean> => {
     setFailedLinkUrl(null);
     setCopiedLink(false);
     try {
       if (window.solsticeAPI?.openExternalUrl) {
         const opened = await window.solsticeAPI.openExternalUrl(url);
-        if (!opened) setFailedLinkUrl(url);
-      } else {
-        const win = window.open(url, '_blank', 'noopener,noreferrer');
-        if (!win) setFailedLinkUrl(url);
+        if (!opened) {
+          setFailedLinkUrl(url);
+          return false;
+        }
+        return true;
       }
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        setFailedLinkUrl(url);
+        return false;
+      }
+      return true;
     } catch {
       setFailedLinkUrl(url);
+      return false;
     }
+  };
+
+  const handleManualDownload = async (url: string) => {
+    if (downloadCooldown) return;
+    setDownloadCooldown(true);
+    const opened = await handleOpenUrl(url);
+    if (opened) {
+      showToast(
+        'Installer download started in your browser — open it from your Downloads folder.',
+        'success'
+      );
+    }
+    if (cooldownTimerRef.current) clearTimeout(cooldownTimerRef.current);
+    cooldownTimerRef.current = setTimeout(() => {
+      if (mountedRef.current) setDownloadCooldown(false);
+      cooldownTimerRef.current = null;
+    }, 3500);
   };
 
   const handleCopyFallbackUrl = async () => {
@@ -189,6 +238,7 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
     isChecking,
     lastCheckedTime,
     checkError,
+    inAppError,
     inAppUpdate,
     inAppVersion,
     installState,
@@ -196,6 +246,7 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
     installError,
     failedLinkUrl,
     copiedLink,
+    downloadCooldown,
     toast,
     dismissToast,
     dismissFailedLink: () => setFailedLinkUrl(null),
@@ -203,6 +254,7 @@ export function useHubUpdates(onUpdateSeen?: () => void) {
     handleInstallInApp,
     handleRestartApp,
     handleOpenUrl,
+    handleManualDownload,
     handleCopyFallbackUrl,
   };
 }

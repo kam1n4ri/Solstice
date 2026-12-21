@@ -4,16 +4,19 @@
 
 ---
 
-## 1. Core Surface Hierarchy (Light Mode — Dark Mode Paused for Future Redesign)
+## 1. Core Surface Hierarchy (Light Mode & Native Matte Graphite Dark Mode)
 
-| Layer | Light Mode | Usage |
-| :--- | :--- | :--- |
-| **Outer App Rail / Sidebar** | `bg-surface-container-low` (`#f3f4f6` family) | Left navigation rail behind the inset canvas |
-| **Inset Workspace Canvas** | `#f6f8fb` | Rounded inset container (`rounded-2xl`, whisper border `border-outline-variant/25`) |
-| **Elevated Cards & Controls** | `#ffffff` (`bg-surface-container-lowest`) | Content cards, search inputs, preview containers, white buttons |
-| **Hover / Secondary Surface** | `#f6f8fb` or `rgba(15,23,42,0.045)` | Subtle hover lift, secondary borderless actions |
-| **Primary Ink** | `#141416` (`text-on-surface`) | Headings, active navigation labels, card titles |
-| **Muted Text & Counts** | `text-slate-500` / `text-slate-400` | Subtitles, counts, file sizes, timestamps |
+> **Dark Mode Blueprint (Solstice Photo Discipline)**: Never put faint white outlines (`border-white/10`) around cards, buttons, or inputs in Dark Mode. Separate layers purely through crisp neutral matte graphite luminance steps (`#141416` -> `#1b1b1e` -> `#252529` -> `#2f2f36`) plus soft dark shadows.
+
+| Layer | Light Mode | Dark Mode (Matte Graphite) | Usage |
+| :--- | :--- | :--- | :--- |
+| **Outer App Rail / Sidebar** | `bg-surface-container-low` (`#f3f4f6` family) | `#141416` | Left navigation rail behind the inset canvas |
+| **Inset Workspace Canvas** | `#f6f8fb` (`border-outline-variant/25`) | `#1b1b1e` (`dark:border-transparent`) | Rounded inset container (`rounded-2xl`) |
+| **Elevated Cards & Controls** | `#ffffff` (`bg-surface-container-lowest`) | `#252529` (`dark:border-transparent`) | Content cards, search inputs, preview containers, modals |
+| **Pill Buttons & Active Pills** | `#ffffff` / `rgba(15,23,42,0.045)` | `#2a2a30` -> hover `#34343c` | Active sidebar pill, toolbar actions, segmented active tabs |
+| **Recessed Wells & Tracks** | `#f6f8fb` | `#1c1c20` | Recessed inputs, specimen trays, segmented control tracks |
+| **Primary Ink** | `#141416` (`text-on-surface`) | `#f2f2f6` (`text-on-surface`) | Headings, active navigation labels, card titles |
+| **Muted Text & Counts** | `text-slate-500` / `text-slate-400` | `#9a9aa6` / `#7a7a86` | Subtitles, counts, file sizes, timestamps |
 
 ---
 

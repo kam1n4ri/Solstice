@@ -80,7 +80,7 @@ export const WhiteboardHeader: React.FC<WhiteboardHeaderProps> = ({
   const isSaving = statusText === 'Saving...' || statusText === 'Unsaved changes';
 
   return (
-    <header className="h-12 bg-[#f6f8fb] dark:bg-[#0e0f12] border-b border-slate-900/[0.06] dark:border-white/[0.06] px-3.5 flex items-center justify-between gap-3 select-none shrink-0 z-40 relative">
+    <header className="h-12 bg-[#f6f8fb] dark:bg-[#141416] border-b border-slate-900/[0.06] dark:border-transparent px-3.5 flex items-center justify-between gap-3 select-none shrink-0 z-40 relative">
       {/* Left: Return, Wordmark, Title, Folder, Quiet Status */}
       <div className="flex items-center gap-2 min-w-0">
         {onBackToHome && (
@@ -139,7 +139,7 @@ export const WhiteboardHeader: React.FC<WhiteboardHeaderProps> = ({
             }
           }}
           placeholder="Untitled whiteboard"
-          className="h-7 text-[14px] font-semibold tracking-[-0.01em] text-on-surface bg-transparent hover:bg-slate-900/[0.045] dark:hover:bg-white/[0.06] focus:bg-surface-container-lowest dark:focus:bg-[#1c1d21] px-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/[0.07] dark:focus:ring-white/[0.10] transition-colors w-44 sm:w-64 truncate"
+          className="h-7 text-[14px] font-semibold tracking-[-0.01em] text-on-surface bg-transparent hover:bg-slate-900/[0.045] dark:hover:bg-white/[0.06] focus:bg-surface-container-lowest dark:focus:bg-[#252529] px-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/[0.07] dark:focus:ring-white/[0.10] transition-colors w-44 sm:w-64 truncate"
           title="Click to rename board"
         />
 
@@ -171,7 +171,7 @@ export const WhiteboardHeader: React.FC<WhiteboardHeaderProps> = ({
       <WhiteboardExportMenu onExport={onExport} onSaveAs={onSaveAs} />
 
       {toastMessage && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] text-xs text-on-surface shadow-[0_12px_30px_-8px_rgba(15,23,42,0.18)] rounded-xl animate-in fade-in duration-150">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent text-xs text-on-surface shadow-[0_12px_30px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.55)] rounded-xl animate-in fade-in duration-150">
           <Info className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
           <span>{toastMessage}</span>
           <button

@@ -251,19 +251,19 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f6f8fb]">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f6f8fb] dark:bg-[#1b1b1e]">
       {/* Header */}
-      <header className="px-6 py-3.5 bg-white border-b border-slate-900/[0.06] flex items-center justify-between gap-4 shrink-0">
+      <header className="px-6 py-3.5 bg-white dark:bg-[#1b1b1e] border-b border-slate-900/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-xs font-medium text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-8 px-2.5 rounded-xl bg-[#f6f8fb] dark:bg-[#252529] hover:bg-slate-900/[0.06] dark:hover:bg-[#2e2e34] text-xs font-medium text-on-surface inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Toolbox</span>
           </button>
-          <h1 className="text-[14px] font-semibold text-[#141416] truncate">Lecture Capture</h1>
+          <h1 className="text-[14px] font-semibold text-on-surface truncate">Lecture Capture</h1>
         </div>
 
         {video && slides.length > 0 && !buildResult && (
@@ -271,7 +271,7 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
             <button
               type="button"
               onClick={() => setScrubber({ initialSec: slides[0]?.timestampSec ?? 0, editingSlideId: null })}
-              className="h-8 px-3 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-xs font-medium text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#252529] hover:bg-slate-900/[0.06] dark:hover:bg-[#2e2e34] text-xs font-medium text-on-surface inline-flex items-center gap-1.5 cursor-pointer"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Scrub Video</span>
@@ -282,7 +282,7 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
                 setSlides([]);
                 setSelectedMap({});
               }}
-              className="h-8 px-3 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] text-xs font-medium text-[#141416] inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#252529] hover:bg-slate-900/[0.06] dark:hover:bg-[#2e2e34] text-xs font-medium text-on-surface inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Rescan</span>
@@ -292,7 +292,7 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
       </header>
 
       {errorMsg && (
-        <div className="mx-8 mt-4 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs">
+        <div className="mx-8 mt-4 px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs">
           {errorMsg}
         </div>
       )}
@@ -335,19 +335,21 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
             <div className="max-w-6xl mx-auto space-y-4">
               {/* Review Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-slate-500">
-                  <span className="font-semibold text-[#141416]">{slides.length} potential pages</span>
-                  {' · '}Click the clean pages you want in your PDF, or hit <span className="font-medium text-[#141416]">Scrub</span> to fine-tune any moment.
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-semibold text-on-surface">{slides.length} potential pages</span>
+                  {' · '}Click the clean pages you want in your PDF, or hit <span className="font-medium text-on-surface">Scrub</span> to fine-tune any moment.
                 </p>
 
                 <div className="flex items-center gap-2">
-                  <div className="inline-flex items-center bg-white rounded-xl p-0.5 border border-slate-900/[0.06]">
+                  <div className="inline-flex items-center bg-white dark:bg-[#252529] rounded-xl p-0.5 border border-slate-900/[0.06] dark:border-transparent">
                     <button
                       type="button"
                       onClick={() => setViewFilter('all')}
                       className={cn(
                         'px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer',
-                        viewFilter === 'all' ? 'bg-[#141416] text-white' : 'text-slate-500 hover:text-[#141416]'
+                        viewFilter === 'all'
+                          ? 'bg-[#141416] dark:bg-[#f2f2f6] text-white dark:text-[#141416]'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
                       )}
                     >
                       All ({slides.length})
@@ -357,7 +359,9 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
                       onClick={() => setViewFilter('selected')}
                       className={cn(
                         'px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer',
-                        viewFilter === 'selected' ? 'bg-[#141416] text-white' : 'text-slate-500 hover:text-[#141416]'
+                        viewFilter === 'selected'
+                          ? 'bg-[#141416] dark:bg-[#f2f2f6] text-white dark:text-[#141416]'
+                          : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
                       )}
                     >
                       Picked ({selectedPaths.length})
@@ -372,7 +376,7 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
                       if (!allSelected) slides.forEach((s) => (next[s.id] = true));
                       setSelectedMap(next);
                     }}
-                    className="h-7 px-2.5 rounded-lg text-[11.5px] font-medium text-slate-600 hover:text-[#141416] hover:bg-slate-900/[0.05] cursor-pointer"
+                    className="h-7 px-2.5 rounded-lg text-[11.5px] font-medium text-slate-600 dark:text-slate-300 hover:text-on-surface hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
                   >
                     {selectedPaths.length === slides.length ? 'Clear All' : 'Select All'}
                   </button>
@@ -380,9 +384,9 @@ export const LectureCaptureView: React.FC<LectureCaptureViewProps> = ({ onBack }
               </div>
 
               {visibleSlides.length === 0 ? (
-                <div className="rounded-2xl bg-white border border-slate-900/[0.06] p-10 text-center space-y-2">
-                  <p className="text-sm font-medium text-[#141416]">No pages picked yet</p>
-                  <p className="text-xs text-slate-500">
+                <div className="rounded-2xl bg-white dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent p-10 text-center space-y-2">
+                  <p className="text-sm font-medium text-on-surface">No pages picked yet</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Switch back to All and click any slide to add it to your PDF.
                   </p>
                 </div>

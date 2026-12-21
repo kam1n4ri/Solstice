@@ -37,7 +37,7 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-3 right-6 z-40 w-80 rounded-2xl border border-outline-variant/25 dark:border-white/[0.08] bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl p-3 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] text-xs text-on-surface animate-in fade-in slide-in-from-top-2 duration-150 print:hidden">
+    <div className="absolute top-3 right-6 z-40 w-80 rounded-2xl border border-outline-variant/25 dark:border-transparent bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl p-3 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.6)] text-xs text-on-surface animate-in fade-in slide-in-from-top-2 duration-150 print:hidden">
       {/* Top Header & Search Input */}
       <div className="flex items-center gap-2 mb-2">
         <div className="relative flex-1 flex items-center">
@@ -59,7 +59,7 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
               }
             }}
             placeholder="Find in document..."
-            className="w-full pl-8 pr-16 py-1.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-outline-variant/25 dark:border-white/[0.07] text-on-surface text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/[0.08] transition-all"
+            className="w-full pl-8 pr-16 py-1.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-outline-variant/25 dark:border-transparent text-on-surface text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/[0.10] transition-all"
           />
           {searchTerm && (
             <span className="absolute right-2 text-[10px] font-mono text-outline">
@@ -131,7 +131,7 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
                 }
               }}
               placeholder="Replace with..."
-              className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-outline-variant/25 dark:border-white/[0.07] text-on-surface text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/[0.08] transition-all"
+              className="w-full pl-8 pr-2 py-1.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-outline-variant/25 dark:border-transparent text-on-surface text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/[0.10] transition-all"
             />
           </div>
 
@@ -139,7 +139,7 @@ export const DocsFindReplace: React.FC<DocsFindReplaceProps> = ({
             type="button"
             onClick={handleReplaceCurrent}
             disabled={matches.length === 0}
-            className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#141518] hover:bg-slate-200/70 dark:hover:bg-[#24262c] text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#f6f8fb] dark:bg-[#2e2e34] hover:bg-slate-200/70 dark:hover:bg-[#383842] text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             Replace
           </button>

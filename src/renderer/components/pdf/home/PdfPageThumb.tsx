@@ -49,7 +49,7 @@ export const PdfPageThumb: React.FC<PdfPageThumbProps> = ({
 
   if (variant === 'mini') {
     return (
-      <div className="w-9 h-11 shrink-0 rounded-lg overflow-hidden bg-[#fcf7f9] dark:bg-[#121319] border border-slate-900/[0.06] dark:border-white/[0.08] flex items-center justify-center p-1">
+      <div className="w-9 h-11 shrink-0 rounded-lg overflow-hidden bg-[#fcf7f9] dark:bg-[#251f22] border border-slate-900/[0.06] dark:border-transparent flex items-center justify-center p-1">
         {preview?.imageDataUrl ? (
           <img
             src={preview.imageDataUrl}
@@ -67,12 +67,12 @@ export const PdfPageThumb: React.FC<PdfPageThumbProps> = ({
   return (
     <div
       className={cn(
-        'relative w-full h-full overflow-hidden flex items-center justify-center bg-[#fcf7f9] dark:bg-[radial-gradient(ellipse_90%_65%_at_50%_0%,rgba(251,113,133,0.12),transparent_72%),linear-gradient(180deg,#121319_0%,#0e0f14_100%)]',
+        'relative w-full h-full overflow-hidden flex items-center justify-center bg-[#fcf7f9] dark:bg-[#251f22]',
         variant === 'hero' ? 'p-3.5' : 'p-3'
       )}
     >
       {preview?.imageDataUrl ? (
-        <div className="h-full max-w-full aspect-[3/4] rounded-lg overflow-hidden bg-white dark:bg-[#e5e7ec] shadow-[0_6px_18px_-6px_rgba(15,23,42,0.18)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.75)] border border-slate-900/[0.06] dark:border-white/15 transition-transform duration-500 group-hover:scale-[1.03]">
+        <div className="h-full max-w-full aspect-[3/4] rounded-lg overflow-hidden bg-white dark:bg-[#e5e7ec] shadow-[0_6px_18px_-6px_rgba(15,23,42,0.18)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)] border border-slate-900/[0.06] dark:border-transparent transition-transform duration-500 group-hover:scale-[1.03]">
           <img
             src={preview.imageDataUrl}
             alt={fileName}

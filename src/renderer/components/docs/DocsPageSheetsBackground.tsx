@@ -27,7 +27,7 @@ export const DocsPageSheetsBackground: React.FC<DocsPageSheetsBackgroundProps> =
             height: `${A4_PAGE_HEIGHT_PX}px`,
             marginBottom: i < pageCount - 1 ? `${PAGE_GAP_PX}px` : 0,
           }}
-          className="bg-white rounded-[2px] border border-[#e3e6e6] dark:border-white/10 shadow-[0_1px_3px_1px_rgba(60,64,67,0.15)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.48)] relative pointer-events-none select-none transition-all duration-200"
+          className="bg-white rounded-[2px] border border-[#e3e6e6] dark:border-transparent shadow-[0_1px_3px_1px_rgba(60,64,67,0.15)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.52)] relative pointer-events-none select-none transition-all duration-200"
         >
           {/* Subtle Page Number Footer Marker */}
           <div className="absolute bottom-5 right-8 text-[11px] font-mono text-slate-300/90 select-none pointer-events-none">
@@ -44,7 +44,7 @@ export const DocsPageSheetsBackground: React.FC<DocsPageSheetsBackgroundProps> =
               className="absolute left-0 right-0 flex items-center justify-between px-6 z-10 pointer-events-none select-none"
             >
               <div className="h-px flex-1 border-b border-dashed border-slate-300/70 dark:border-white/10 mr-3" />
-              <span className="px-2.5 py-0.5 rounded-lg bg-white/92 dark:bg-[#1c1d21]/95 border border-outline-variant/25 dark:border-white/[0.08] text-[10px] font-medium text-slate-500 dark:text-slate-400 font-sans shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-lg bg-white/90 dark:bg-[#252529]/95 border border-outline-variant/25 dark:border-transparent text-[10px] font-medium text-slate-500 dark:text-slate-400 font-sans shadow-sm">
                 Page {i + 2} of {pageCount}
               </span>
               <div className="h-px flex-1 border-b border-dashed border-slate-300/70 dark:border-white/10 ml-3" />

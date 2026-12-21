@@ -28,16 +28,16 @@ export const PdfConvertTool: React.FC<PdfConvertToolProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1b1b1e] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       {!isWorkspaceActive && (
         <>
           <PdfToolHeader title="Images & PDF" onClose={onClose} />
 
-          <div className="shrink-0 flex justify-center px-6 pt-6 pb-2 bg-[#f6f8fb] dark:bg-[#141518]">
+          <div className="shrink-0 flex justify-center px-6 pt-6 pb-2 bg-[#f6f8fb] dark:bg-[#1b1b1e]">
             <div
               role="tablist"
               aria-label="Conversion mode"
-              className="inline-flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#1c1d21] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]"
+              className="inline-flex items-center p-1 rounded-xl bg-slate-200/70 dark:bg-[#252529] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none"
             >
               {[
                 { id: 'images-to-pdf' as const, label: 'Images to PDF' },
@@ -52,8 +52,8 @@ export const PdfConvertTool: React.FC<PdfConvertToolProps> = ({
                   className={cn(
                     'px-4 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap',
                     activeTab === tab.id
-                      ? 'bg-white dark:bg-[#323642] text-[#141416] dark:text-white font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08)]'
-                      : 'text-slate-500 hover:text-[#141416] dark:hover:text-slate-200 font-medium'
+                      ? 'bg-white dark:bg-[#35353d] text-[#141416] dark:text-[#f2f2f6] font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:shadow-none'
+                      : 'text-slate-500 dark:text-[#9696a2] hover:text-[#141416] dark:hover:text-[#f2f2f6] font-medium'
                   )}
                 >
                   {tab.label}

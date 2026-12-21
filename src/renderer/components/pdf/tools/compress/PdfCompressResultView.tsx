@@ -98,8 +98,8 @@ export const PdfCompressResultView: React.FC<PdfCompressResultViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#141518] p-6 sm:p-10 animate-in fade-in duration-200 overflow-y-auto">
-      <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] overflow-hidden">
+    <div className="flex-1 flex flex-col items-center justify-center bg-[#f6f8fb] dark:bg-[#1b1b1e] p-6 sm:p-10 animate-in fade-in duration-200 overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_rgba(0,0,0,0.44)] overflow-hidden">
         <div className="h-44 w-full overflow-hidden border-b border-slate-900/[0.05] dark:border-white/[0.06]">
           <PdfPageThumb
             filePath={result.filePath}
@@ -139,7 +139,7 @@ export const PdfCompressResultView: React.FC<PdfCompressResultViewProps> = ({
           )}
 
           {downloadedPath && (
-            <div className="mt-4 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] text-xs text-slate-600 dark:text-slate-300">
+            <div className="mt-4 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] text-xs text-slate-600 dark:text-slate-300">
               <span className="truncate text-[11px]">Exported to {downloadedPath}</span>
               <button
                 type="button"
@@ -156,7 +156,7 @@ export const PdfCompressResultView: React.FC<PdfCompressResultViewProps> = ({
               type="button"
               onClick={handleOpenInReader}
               disabled={isOpening}
-              className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
+              className="w-full h-10 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-[#442b35] dark:hover:bg-[#523440] text-[#141416] dark:text-[#f8dce5] font-medium text-xs transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
             >
               {isOpening ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
               <span>Open in Reader</span>
@@ -168,12 +168,12 @@ export const PdfCompressResultView: React.FC<PdfCompressResultViewProps> = ({
                 type="button"
                 onClick={handleExportCopy}
                 disabled={isExporting}
-                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2e2e34] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#f6f8fb] dark:hover:bg-[#383842] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
               >
                 {isExporting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Download className="w-3.5 h-3.5 text-slate-500" />
+                  <Download className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 )}
                 <span>{downloadedPath ? 'Export Again' : 'Export Copy'}</span>
               </button>
@@ -181,9 +181,9 @@ export const PdfCompressResultView: React.FC<PdfCompressResultViewProps> = ({
               <button
                 type="button"
                 onClick={handleReveal}
-                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="h-9 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2e2e34] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#f6f8fb] dark:hover:bg-[#383842] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
+                <FolderOpen className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span>Show in Folder</span>
               </button>
             </div>

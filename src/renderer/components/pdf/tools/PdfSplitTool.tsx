@@ -62,7 +62,7 @@ export const PdfSplitTool: React.FC<PdfSplitToolProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#f6f8fb] dark:bg-[#1b1b1e] flex flex-col font-sans select-none animate-in fade-in duration-150 overflow-hidden">
       <PdfToolHeader
         title="Split PDF"
         fileName={
@@ -76,7 +76,7 @@ export const PdfSplitTool: React.FC<PdfSplitToolProps> = ({
             <button
               type="button"
               onClick={handleSelectFile}
-              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#24262c] border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-[#f6f8fb] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+              className="h-8 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2e2e34] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none hover:bg-[#f6f8fb] dark:hover:bg-[#383842] text-xs font-medium text-on-surface flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
             >
               <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
               <span>Change PDF</span>
@@ -143,7 +143,7 @@ export const PdfSplitTool: React.FC<PdfSplitToolProps> = ({
                   activeGroups.slice(0, 8).map((g) => (
                     <span
                       key={`${g.index}-${g.fromPage}-${g.toPage}`}
-                      className="px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#1c1d21] border border-slate-900/[0.06] dark:border-white/[0.07] text-[11px] font-medium text-on-surface"
+                      className="px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent text-[11px] font-medium text-on-surface"
                     >
                       Part {g.index} · {g.label}
                     </span>

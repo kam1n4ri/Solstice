@@ -27,17 +27,17 @@ export const HubToast: React.FC<HubToastProps> = ({ toast, onDismiss }) => {
       <div
         className={cn(
           'flex items-center gap-3 pl-3.5 pr-2.5 py-2.5 rounded-2xl border backdrop-blur-md',
-          'bg-surface-container-lowest/95 dark:bg-[#1c1d21]/95 text-on-surface',
-          'border-outline-variant/25 dark:border-white/[0.08]',
-          'shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.42)]'
+          'bg-surface-container-lowest/95 dark:bg-[#28282d]/95 text-on-surface',
+          'border-outline-variant/25 dark:border-transparent',
+          'shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.52)]'
         )}
       >
         <span
           className={cn(
             'h-6 w-6 rounded-full flex items-center justify-center shrink-0',
             isError
-              ? 'bg-rose-50/90 dark:bg-rose-950/60 text-rose-500 dark:text-rose-300'
-              : 'bg-slate-100 dark:bg-white/[0.08] text-slate-600 dark:text-slate-300'
+              ? 'bg-rose-50/90 dark:bg-rose-500/15 text-rose-500 dark:text-rose-300'
+              : 'bg-slate-100 dark:bg-white/[0.08] text-slate-600 dark:text-[#d4d4dc]'
           )}
         >
           {isError ? <AlertCircle className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}

@@ -9,13 +9,17 @@ interface HubUpdateStatusBarProps {
   latestRelease: ReleaseNote | null;
   hasUpdate: boolean;
   hasInAppUpdate: boolean;
+  isChecking: boolean;
   inAppVersion?: string;
+  inAppError?: string | null;
   installState: UpdateInstallState;
   downloadProgress: number | null;
   installError: string | null;
   lastCheckedTime: string | null;
   checkError?: string | null;
+  onRetryCheck: () => void;
   onOpenReleaseUrl: (url: string) => void;
+  onManualDownload: (url: string) => void;
 }
 
 /** Calm elevated status strip displaying the installed version, check state, and download progress. */
@@ -23,13 +27,17 @@ export const HubUpdateStatusBar: React.FC<HubUpdateStatusBarProps> = ({
   latestRelease,
   hasUpdate,
   hasInAppUpdate,
+  isChecking,
   inAppVersion,
+  inAppError,
   installState,
   downloadProgress,
   installError,
   lastCheckedTime,
   checkError,
+  onRetryCheck,
   onOpenReleaseUrl,
+  onManualDownload,
 }) => {
   const versionNum = CURRENT_APP_VERSION.replace(/^v/, '');
   const releaseTargetUrl = latestRelease?.downloadUrl || latestRelease?.htmlUrl;
@@ -38,7 +46,7 @@ export const HubUpdateStatusBar: React.FC<HubUpdateStatusBarProps> = ({
   const isAccent = installState !== 'idle' || showUpdateAvailable;
 
   return (
-    <section className="mb-7 rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.26)] px-5 py-4 space-y-3">
+    <section className="mb-7 rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)] px-5 py-4 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           <div
@@ -46,7 +54,7 @@ export const HubUpdateStatusBar: React.FC<HubUpdateStatusBarProps> = ({
               'h-10 w-10 rounded-xl flex items-center justify-center shrink-0',
               isAccent
                 ? 'bg-blue-500/[0.08] dark:bg-blue-400/[0.14] text-blue-600/90 dark:text-blue-300'
-                : 'bg-slate-900/[0.04] dark:bg-white/[0.06] text-slate-500 dark:text-slate-400'
+                : 'bg-slate-900/[0.04] dark:bg-[#313138] text-slate-500 dark:text-[#b4b4c0]'
             )}
           >
             {installState === 'downloading' ? (
@@ -81,17 +89,17 @@ export const HubUpdateStatusBar: React.FC<HubUpdateStatusBarProps> = ({
                   {targetVersion} available
                 </span>
               ) : checkError ? (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-900/[0.045] dark:bg-white/[0.07] text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-900/[0.045] dark:bg-[#313138] text-slate-500 dark:text-[#9898a6]">
                   Offline cache
                 </span>
               ) : (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-900/[0.045] dark:bg-white/[0.07] text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-900/[0.045] dark:bg-[#313138] text-slate-600 dark:text-[#d4d4dc]">
                   Up to date
                 </span>
               )}
             </div>
 
-            <p className="text-[11.5px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
+            <p className="text-[11.5px] text-slate-400 dark:text-[#868692] mt-0.5 truncate">
               {checkError
                 ? `Could not reach GitHub (${checkError})`
                 : lastCheckedTime
@@ -127,13 +135,28 @@ export const HubUpdateStatusBar: React.FC<HubUpdateStatusBarProps> = ({
         </div>
       )}
 
+      {!isChecking && hasUpdate && !hasInAppUpdate && inAppError && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900/[0.03] dark:bg-[#1e1e22] text-xs text-slate-600 dark:text-[#b4b4c0]">
+          <span>
+            Automatic in-app update check couldn&apos;t finish ({inAppError}).
+          </span>
+          <button
+            type="button"
+            onClick={onRetryCheck}
+            className="inline-flex items-center gap-1 font-medium text-on-surface underline underline-offset-2 shrink-0 cursor-pointer"
+          >
+            <span>Retry automatic check</span>
+          </button>
+        </div>
+      )}
+
       {installError && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50/85 dark:bg-rose-950/45 border border-rose-200/70 dark:border-rose-800/45 text-xs text-rose-700/90 dark:text-rose-300">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50/85 dark:bg-rose-500/15 border border-rose-200/70 dark:border-transparent text-xs text-rose-700/90 dark:text-rose-300">
           <span>Could not finish automatic install ({installError}).</span>
           {releaseTargetUrl && (
             <button
               type="button"
-              onClick={() => onOpenReleaseUrl(releaseTargetUrl)}
+              onClick={() => onManualDownload(releaseTargetUrl)}
               className="inline-flex items-center gap-1 font-medium underline underline-offset-2 shrink-0 cursor-pointer"
             >
               <span>Download installer instead</span>

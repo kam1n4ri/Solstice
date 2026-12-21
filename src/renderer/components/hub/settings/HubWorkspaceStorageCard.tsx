@@ -27,7 +27,7 @@ interface HubWorkspaceStorageCardProps {
 }
 
 const SMALL_PILL_CLS =
-  'h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-[11.5px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.24)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer';
+  'h-8 inline-flex items-center gap-1.5 px-3 rounded-xl bg-surface-container-lowest dark:bg-[#2f2f35] text-on-surface text-[11.5px] font-medium shadow-[0_1px_2px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.25)] border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#383840] active:scale-[0.98] transition-all cursor-pointer';
 
 /** Connects live Solstice workspace storage stats to the motion-powered UsageMeter component. */
 export const HubWorkspaceStorageCard: React.FC<HubWorkspaceStorageCardProps> = ({
@@ -45,6 +45,7 @@ export const HubWorkspaceStorageCard: React.FC<HubWorkspaceStorageCardProps> = (
           { id: 'docs', label: 'Documents', bytes: 0, fileCount: 0 },
           { id: 'pdf', label: 'PDFs', bytes: 0, fileCount: 0 },
           { id: 'whiteboard', label: 'Whiteboards', bytes: 0, fileCount: 0 },
+          { id: 'photo', label: 'Photos', bytes: 0, fileCount: 0 },
           { id: 'recipes', label: 'Recipes', bytes: 0, fileCount: 0 },
           { id: 'fonts', label: 'Fonts', bytes: 0, fileCount: 0 },
         ];
@@ -85,7 +86,7 @@ export const HubWorkspaceStorageCard: React.FC<HubWorkspaceStorageCardProps> = (
           onClick={onRefresh}
           title="Refresh storage breakdown"
           aria-label="Refresh storage breakdown"
-          className="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-surface-container-lowest dark:bg-surface-container text-on-surface-variant hover:text-on-surface border border-outline-variant/25 dark:border-white/[0.09] active:scale-[0.97] transition-all cursor-pointer"
+          className="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-surface-container-lowest dark:bg-[#2f2f35] text-on-surface-variant hover:text-on-surface border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#383840] active:scale-[0.97] transition-all cursor-pointer"
         >
           <RefreshCw className={cn('h-3.5 w-3.5', isSpinning && 'animate-spin')} />
         </button>
@@ -93,7 +94,7 @@ export const HubWorkspaceStorageCard: React.FC<HubWorkspaceStorageCardProps> = (
       footer={
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Folder className="h-4 w-4 text-slate-400 dark:text-slate-500 shrink-0" />
+            <Folder className="h-4 w-4 text-slate-400 dark:text-[#7c7c88] shrink-0" />
             <span className="text-xs font-medium text-on-surface truncate">
               Documents / Solstice
             </span>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, PenTool } from 'lucide-react';
+import { Aperture, BookOpen, PenTool } from 'lucide-react';
 import { RecentFileRecord } from '@shared/types';
 import {
   FilePreviewData,
@@ -14,9 +14,10 @@ interface HubFilePreviewStageProps {
 }
 
 const STAGE_BG: Record<string, string> = {
-  docs: 'bg-[#f4f7fc]',
-  pdf: 'bg-[#fcf7f9]',
-  whiteboard: 'bg-[#fdfaf5]',
+  docs: 'bg-[#f4f7fc] dark:bg-[#1e2128]',
+  pdf: 'bg-[#fcf7f9] dark:bg-[#251f22]',
+  whiteboard: 'bg-[#fdfaf5] dark:bg-[#24211b]',
+  photo: 'bg-[#f6f3fc] dark:bg-[#211e28]',
 };
 
 export const HubFilePreviewStage: React.FC<HubFilePreviewStageProps> = ({
@@ -42,14 +43,14 @@ export const HubFilePreviewStage: React.FC<HubFilePreviewStageProps> = ({
     };
   }, [file]);
 
-  const bgCls = STAGE_BG[file.tool] || 'bg-slate-100/70';
+  const bgCls = STAGE_BG[file.tool] || 'bg-slate-100/70 dark:bg-[#1e1e22]';
 
   // PDF real Page 1 sheet preview
   if (file.tool === 'pdf') {
     return (
       <div className={cn('relative w-full h-full overflow-hidden flex items-center justify-center p-3.5', bgCls)}>
         {preview?.imageDataUrl ? (
-          <div className="h-full max-w-full aspect-[3/4] rounded-lg overflow-hidden bg-white dark:bg-[#e5e7ec] shadow-[0_6px_18px_-6px_rgba(15,23,42,0.18)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.75)] border border-slate-900/[0.06] dark:border-white/15 transition-transform duration-500 group-hover:scale-[1.03]">
+          <div className="h-full max-w-full aspect-[3/4] rounded-lg overflow-hidden bg-white dark:bg-[#e5e7ec] shadow-[0_6px_18px_-6px_rgba(15,23,42,0.18)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)] border border-slate-900/[0.06] dark:border-transparent transition-transform duration-500 group-hover:scale-[1.03]">
             <img
               src={preview.imageDataUrl}
               alt={file.fileName}
@@ -76,7 +77,7 @@ export const HubFilePreviewStage: React.FC<HubFilePreviewStageProps> = ({
   if (file.tool === 'whiteboard') {
     return (
       <div className={cn('relative w-full h-full overflow-hidden flex items-center justify-center p-3', bgCls)}>
-        <div className="w-full h-full rounded-xl bg-white dark:bg-[#ebeae5] border border-slate-900/[0.06] dark:border-white/15 shadow-[0_6px_18px_-8px_rgba(15,23,42,0.14)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.75)] flex items-center justify-center overflow-hidden p-2.5 transition-transform duration-500 group-hover:scale-[1.02]">
+        <div className="w-full h-full rounded-xl bg-white dark:bg-[#ebeae5] border border-slate-900/[0.06] dark:border-transparent shadow-[0_6px_18px_-8px_rgba(15,23,42,0.14)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)] flex items-center justify-center overflow-hidden p-2.5 transition-transform duration-500 group-hover:scale-[1.02]">
           {preview?.imageDataUrl ? (
             <img
               src={preview.imageDataUrl}
@@ -92,14 +93,34 @@ export const HubFilePreviewStage: React.FC<HubFilePreviewStageProps> = ({
     );
   }
 
+  // Photo project thumbnail preview
+  if (file.tool === 'photo') {
+    return (
+      <div className={cn('relative w-full h-full overflow-hidden flex items-center justify-center p-3', bgCls)}>
+        <div className="w-full h-full rounded-xl bg-[#1b1b1e] border border-slate-900/[0.08] dark:border-transparent shadow-[0_6px_18px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)] flex items-center justify-center overflow-hidden transition-transform duration-500 group-hover:scale-[1.02]">
+          {preview?.imageDataUrl ? (
+            <img
+              src={preview.imageDataUrl}
+              alt={file.fileName}
+              className="w-full h-full object-cover"
+              draggable={false}
+            />
+          ) : (
+            <Aperture className="h-5 w-5 text-slate-400" />
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // Docs mini live document sheet on softly dimmed physical ivory paper
   const hasRealLines = Boolean(preview?.textTitle || (preview?.textLines && preview.textLines.length > 0));
   return (
     <div className={cn('relative w-full h-full overflow-hidden px-4 pt-3.5 pb-0 flex justify-center', bgCls)}>
       <div
         className={cn(
-          'w-full h-full rounded-t-xl bg-white dark:bg-[#e5e7ec] border border-b-0 border-slate-900/[0.06] dark:border-white/15',
-          'shadow-[0_6px_20px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.75)] transition-transform duration-500 group-hover:-translate-y-0.5',
+          'w-full h-full rounded-t-xl bg-white dark:bg-[#e5e7ec] border border-b-0 border-slate-900/[0.06] dark:border-transparent',
+          'shadow-[0_6px_20px_-8px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:-translate-y-0.5',
           isHero ? 'p-5' : 'p-3.5'
         )}
       >

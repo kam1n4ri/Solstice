@@ -38,7 +38,7 @@ export const PdfToolsStrip: React.FC<PdfToolsStripProps> = ({
           <h2 className="text-xs font-semibold text-on-surface">
             {q ? 'Matching Tools' : 'Quick Tools'}
           </h2>
-          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+          <span className="text-[11px] text-slate-400 dark:text-[#7a7a86]">
             {q ? visibleTools.length : PDF_TOOLS.length}
           </span>
         </div>
@@ -60,7 +60,7 @@ export const PdfToolsStrip: React.FC<PdfToolsStripProps> = ({
               key={tool.id}
               type="button"
               onClick={() => onOpenTool(tool.id)}
-              className="group p-4 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] hover:-translate-y-0.5 active:scale-[0.99]"
+              className="group p-4 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2b2b31] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] hover:-translate-y-0.5 active:scale-[0.99]"
             >
               <div className="flex items-center justify-center pb-3">
                 <PdfToolIllustration
@@ -73,14 +73,14 @@ export const PdfToolsStrip: React.FC<PdfToolsStripProps> = ({
               <div className="space-y-0.5 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 stroke-[1.85]" />
+                    <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-[#9898a6] shrink-0 stroke-[1.85]" />
                     <h3 className="text-[13px] font-semibold text-on-surface tracking-[-0.01em] truncate">
                       {tool.name}
                     </h3>
                   </div>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-all shrink-0" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 dark:text-[#666672] opacity-0 group-hover:opacity-100 group-hover:text-slate-600 dark:group-hover:text-[#d4d4dc] transition-all shrink-0" />
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-2">
+                <p className="text-[11px] text-slate-500 dark:text-[#9696a2] leading-snug line-clamp-2">
                   {tool.shortHint}
                 </p>
               </div>

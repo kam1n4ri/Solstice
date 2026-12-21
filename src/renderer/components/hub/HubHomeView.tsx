@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { BookOpen, FileText, PenTool, Search, Wrench, X } from 'lucide-react';
+import { Aperture, BookOpen, FileText, PenTool, Search, Wrench, X } from 'lucide-react';
 import { RecentFileRecord, ToolDefinition, ToolId } from '@shared/types';
 import { SpinRingStats, RingStudioItem } from '@/components/ui/spin-ring-stats';
 import { AppGrid } from './AppGrid';
@@ -39,7 +39,7 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
         detail: 'docs',
         icon: FileText,
         lightTones: ['#edf4fd', '#dfebfb', '#cedff8', '#bfd4f5'],
-        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
+        darkTones: ['#242b36', '#202630', '#1b2029', '#171b23'],
         light: {
           angle: 168,
           glow: 'linear-gradient(64deg, transparent 30%, rgba(255,255,255,0.28) 48%, transparent 64%)',
@@ -54,7 +54,7 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
         detail: 'pdf',
         icon: BookOpen,
         lightTones: ['#fdf0f3', '#fae0e7', '#f5ced9', '#eebcc9'],
-        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
+        darkTones: ['#32242a', '#2c2026', '#261b20', '#20171b'],
         light: {
           angle: 205,
           glow: 'linear-gradient(20deg, rgba(255,255,255,0.32) 0%, transparent 40%)',
@@ -69,7 +69,7 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
         detail: 'whiteboard',
         icon: PenTool,
         lightTones: ['#fdf6e8', '#f8ebd0', '#f3deb7', '#ecd09e'],
-        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
+        darkTones: ['#302a20', '#2a251c', '#242018', '#1e1b14'],
         light: {
           angle: 180,
           glow: 'linear-gradient(180deg, transparent 52%, rgba(255,255,255,0.25) 78%, transparent 100%)',
@@ -78,13 +78,28 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
         isOpen: activeTools.includes('whiteboard'),
       },
       {
+        id: 'photo',
+        title: 'Photo',
+        note: 'Layers & GPU photo studio',
+        detail: 'photo',
+        icon: Aperture,
+        lightTones: ['#f5effd', '#eadffb', '#ddd0f8', '#cfbef4'],
+        darkTones: ['#2a2436', '#252030', '#201c2a', '#1b1824'],
+        light: {
+          angle: 174,
+          glow: 'linear-gradient(45deg, rgba(255,255,255,0.32) 0%, transparent 48%)',
+        },
+        glow: '#a855f7',
+        isOpen: activeTools.includes('photo'),
+      },
+      {
         id: 'toolbox',
         title: 'Toolbox',
         note: 'Everyday offline utilities',
         detail: 'toolbox',
         icon: Wrench,
         lightTones: ['#edf8f4', '#dcf2ea', '#c7e8dc', '#b1dccd'],
-        darkTones: ['#1b1d24', '#16181e', '#121318', '#0e0f13'],
+        darkTones: ['#202e29', '#1c2824', '#18221e', '#141d1a'],
         light: {
           angle: 196,
           glow: 'linear-gradient(24deg, rgba(255,255,255,0.34) 0%, transparent 44%)',
@@ -112,15 +127,15 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
           </p>
         </div>
 
-        <div className="solstice-glass-elevated group/search w-full sm:w-80 lg:w-96 relative flex items-center h-10 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.09] shadow-[0_1px_3px_rgba(15,23,42,0.05)] focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:ring-white/[0.12] transition-all overflow-hidden">
-          <Search className="ml-3.5 text-slate-400 dark:text-slate-500 group-focus-within/search:text-on-surface transition-colors pointer-events-none h-3.5 w-3.5 shrink-0" />
+        <div className="solstice-glass-elevated group/search w-full sm:w-80 lg:w-96 relative flex items-center h-10 rounded-xl bg-surface-container-lowest dark:bg-[#252529] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.28)] focus-within:ring-2 focus-within:ring-slate-900/[0.05] dark:focus-within:bg-[#2b2b31] dark:focus-within:ring-white/[0.10] transition-all overflow-hidden">
+          <Search className="ml-3.5 text-slate-400 dark:text-[#7c7c88] group-focus-within/search:text-on-surface transition-colors pointer-events-none h-3.5 w-3.5 shrink-0" />
           <input
             ref={searchInputRef}
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search studios or recent files..."
-            className="flex-1 h-full px-3 bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs outline-none"
+            className="flex-1 h-full px-3 bg-transparent text-on-surface placeholder:text-slate-400 dark:placeholder:text-[#7a7a86] text-xs outline-none"
           />
           {searchQuery ? (
             <button
@@ -132,7 +147,7 @@ export const HubHomeView: React.FC<HubHomeViewProps> = ({
               <X className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <kbd className="pointer-events-none mr-3 px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-900/[0.045] dark:bg-white/[0.07]">
+            <kbd className="pointer-events-none mr-3 px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-500 dark:text-[#9898a6] bg-slate-900/[0.045] dark:bg-[#323238]">
               /
             </kbd>
           )}

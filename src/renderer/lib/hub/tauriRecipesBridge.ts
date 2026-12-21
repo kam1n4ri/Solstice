@@ -61,11 +61,27 @@ export const tauriRecipesBridge = {
     }
   },
 
+  recipesPickInputFolder: async (): Promise<string | null> => {
+    try {
+      return await invoke<string | null>('recipes_pick_input_folder');
+    } catch {
+      return null;
+    }
+  },
+
   recipesPickExportFolder: async (): Promise<string | null> => {
     try {
       return await invoke<string | null>('recipes_pick_export_folder');
     } catch {
       return null;
+    }
+  },
+
+  recipesCancelRun: async (): Promise<boolean> => {
+    try {
+      return await invoke<boolean>('recipes_cancel_run');
+    } catch {
+      return false;
     }
   },
 

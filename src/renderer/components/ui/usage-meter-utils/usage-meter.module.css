@@ -12,10 +12,10 @@
 }
 
 :global(.dark) .meter {
-  background: #1c1d21;
-  border-color: rgba(255, 255, 255, 0.06);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
-  color: #f1f2f5;
+  background: #252529;
+  border-color: transparent;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+  color: #f2f2f6;
 }
 
 .top {
@@ -39,7 +39,7 @@
 }
 
 :global(.dark) .title {
-  color: #f1f5f9;
+  color: #f2f2f6;
 }
 
 .badge {
@@ -57,8 +57,8 @@
 }
 
 :global(.dark) .badge {
-  background: rgba(255, 255, 255, 0.07);
-  color: #cbd5e1;
+  background: #303036;
+  color: #c2c2cc;
 }
 
 .badge[data-status="near"] {
@@ -117,7 +117,7 @@
 }
 
 :global(.dark) .caption {
-  color: #94a3b8;
+  color: #9696a2;
 }
 
 .swap {
@@ -182,7 +182,7 @@
 }
 
 :global(.dark) .track {
-  background: rgba(255, 255, 255, 0.06);
+  background: #1b1b1f;
 }
 
 .segment {
@@ -227,32 +227,32 @@
 
 :global(.dark) .segment[data-index="0"],
 :global(.dark) .swatch[data-index="0"] {
-  background: #94a3b8;
+  background: #9c9ca8;
 }
 
 :global(.dark) .segment[data-index="1"],
 :global(.dark) .swatch[data-index="1"] {
-  background: #cbd5e1;
+  background: #c8c8d2;
 }
 
 :global(.dark) .segment[data-index="2"],
 :global(.dark) .swatch[data-index="2"] {
-  background: #64748b;
+  background: #6c6c78;
 }
 
 :global(.dark) .segment[data-index="3"],
 :global(.dark) .swatch[data-index="3"] {
-  background: #7aa2d8;
+  background: #9a86c8;
 }
 
 :global(.dark) .segment[data-index="4"],
 :global(.dark) .swatch[data-index="4"] {
-  background: #475569;
+  background: #52525d;
 }
 
 :global(.dark) .segment[data-index="5"],
 :global(.dark) .swatch[data-index="5"] {
-  background: #334155;
+  background: #3d3d46;
 }
 
 .swatch[data-index="free"] {
@@ -335,7 +335,7 @@
 
 :global(.dark) .item:hover,
 :global(.dark) .item[data-highlight="on"] {
-  background: rgba(255, 255, 255, 0.07);
+  background: #2f2f35;
 }
 
 .item[data-highlight="off"] {
@@ -375,7 +375,7 @@
 }
 
 :global(.dark) .itemLabel {
-  color: #cbd5e1;
+  color: #b4b4c0;
 }
 
 .itemValue {
@@ -390,7 +390,7 @@
 }
 
 :global(.dark) .itemValue {
-  color: #f1f5f9;
+  color: #f2f2f6;
 }
 
 .itemUnit {
@@ -405,7 +405,7 @@
 }
 
 :global(.dark) .footer {
-  border-top-color: rgba(255, 255, 255, 0.07);
+  border-top-color: rgba(255, 255, 255, 0.06);
 }
 
 .srOnly {

@@ -59,9 +59,9 @@ export const PdfSplitControls: React.FC<PdfSplitControlsProps> = ({
     : `Extract ${outputCount} ${outputCount === 1 ? 'PDF' : 'PDFs'}`;
 
   return (
-    <div className="sticky top-4 z-30 w-full max-w-6xl mx-auto px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] flex flex-wrap items-center justify-between gap-3 select-none">
+    <div className="sticky top-4 z-30 w-full max-w-6xl mx-auto px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#252529]/95 backdrop-blur-md border border-slate-900/[0.06] dark:border-transparent shadow-[0_8px_28px_-10px_rgba(15,23,42,0.10)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.48)] flex flex-wrap items-center justify-between gap-3 select-none">
       {/* Left: 3-Way Simple Mode Switcher */}
-      <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
+      <div className="flex items-center p-0.5 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20]">
         {MODE_OPTIONS.map((opt) => (
           <button
             key={opt.id}
@@ -70,7 +70,7 @@ export const PdfSplitControls: React.FC<PdfSplitControlsProps> = ({
             className={cn(
               'px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer whitespace-nowrap',
               mode === opt.id
-                ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
+                ? 'bg-white dark:bg-[#35353d] text-on-surface font-semibold shadow-2xs dark:shadow-none'
                 : 'text-slate-500 hover:text-on-surface font-medium'
             )}
           >
@@ -130,7 +130,7 @@ export const PdfSplitControls: React.FC<PdfSplitControlsProps> = ({
               value={customRangeText}
               onChange={(e) => onCustomRangeChange(e.target.value)}
               placeholder="e.g. 1-3, 5, 8"
-              className="h-8 w-40 sm:w-48 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#141518] border border-slate-900/[0.06] dark:border-white/[0.08] text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#24262c] transition-colors"
+              className="h-8 w-40 sm:w-48 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20] border border-slate-900/[0.06] dark:border-transparent text-xs font-mono text-on-surface focus:outline-none focus:bg-white dark:focus:bg-[#222227] transition-colors"
             />
             {customRangeText && (
               <button
@@ -156,7 +156,7 @@ export const PdfSplitControls: React.FC<PdfSplitControlsProps> = ({
           type="button"
           disabled={!canSplit}
           onClick={onSplit}
-          className="h-8 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-rose-400/20 dark:hover:bg-rose-400/30 text-[#141416] dark:text-white font-medium text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
+          className="h-8 px-4 rounded-xl bg-[#fae0e7] hover:bg-[#f5ced9] dark:bg-[#442b35] dark:hover:bg-[#523440] text-[#141416] dark:text-[#f8dce5] font-medium text-xs transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
         >
           {isProcessing ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

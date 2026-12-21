@@ -64,7 +64,7 @@ export const PdfToolDropzone: React.FC<PdfToolDropzoneProps> = ({
   return (
     <div
       className={cn(
-        'flex-1 overflow-y-auto bg-[#f6f8fb] dark:bg-[#141518]',
+        'flex-1 overflow-y-auto bg-[#f6f8fb] dark:bg-[#1b1b1e]',
         compactTop ? 'px-6 sm:px-10 pt-2 pb-10' : 'p-6 sm:p-10'
       )}
     >
@@ -91,23 +91,15 @@ export const PdfToolDropzone: React.FC<PdfToolDropzoneProps> = ({
           }}
           className={cn(
             'group relative w-full rounded-2xl overflow-hidden transition-all duration-200',
-            'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_-12px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.12)] dark:border dark:border-white/[0.09]',
+            'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.52)]',
             isDragOver
-              ? 'scale-[0.996] bg-[linear-gradient(155deg,#fae8ee_0%,#f7d6e0_55%,#f0c2d0_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,113,133,0.28),transparent_62%),linear-gradient(165deg,#1b1d24_0%,#121318_100%)]'
-              : 'bg-[linear-gradient(155deg,#fdf0f3_0%,#fae0e7_48%,#f5ced9_82%,#eebcc9_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,113,133,0.20),transparent_62%),radial-gradient(70%_60%_at_92%_105%,rgba(251,113,133,0.10),transparent_62%),linear-gradient(165deg,#181a21_0%,#111217_100%)]'
+              ? 'scale-[0.996] bg-[linear-gradient(155deg,#fae8ee_0%,#f7d6e0_55%,#f0c2d0_100%)] dark:bg-[linear-gradient(155deg,#3d2a33_0%,#33232b_55%,#291c22_100%)]'
+              : 'bg-[linear-gradient(155deg,#fdf0f3_0%,#fae0e7_48%,#f5ced9_82%,#eebcc9_100%)] dark:bg-[linear-gradient(155deg,#33242b_0%,#2b1f25_52%,#23191e_100%)]'
           )}
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none hidden dark:block absolute inset-x-8 top-0 h-px"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(253,164,175,0.65) 50%, transparent 100%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 dark:opacity-15"
+            className="pointer-events-none absolute inset-0 dark:opacity-10"
             style={{
               background: 'linear-gradient(20deg, rgba(255,255,255,0.42) 0%, transparent 48%)',
             }}
@@ -118,7 +110,7 @@ export const PdfToolDropzone: React.FC<PdfToolDropzoneProps> = ({
               <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#141416] dark:text-[#f5f5f7] tracking-[-0.02em] leading-snug">
                 {isDragOver ? 'Release to load PDF' : title}
               </h2>
-              <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/68 mt-1.5 leading-relaxed">
+              <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/75 mt-1.5 leading-relaxed">
                 {description}
               </p>
 
@@ -133,12 +125,12 @@ export const PdfToolDropzone: React.FC<PdfToolDropzoneProps> = ({
                 <button
                   type="button"
                   onClick={onSelectFile}
-                  className="h-9 px-4 rounded-xl bg-white/92 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer"
+                  className="h-9 px-4 rounded-xl bg-white/90 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <FolderOpen className="w-3.5 h-3.5 text-slate-700" />
                   <span>{buttonLabel}</span>
                 </button>
-                <span className="text-[11px] text-[#141416]/50 dark:text-[#f5f5f7]/50">
+                <span className="text-[11px] text-[#141416]/50 dark:text-[#f5f5f7]/65">
                   or drop file here
                 </span>
               </div>
@@ -190,7 +182,7 @@ export const PdfToolDropzone: React.FC<PdfToolDropzoneProps> = ({
                     type="button"
                     disabled={Boolean(loadingRecentId)}
                     onClick={() => handlePickRecent(item)}
-                    className="group p-2.5 rounded-2xl text-left bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.10)] transition-all flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
+                    className="group p-2.5 rounded-2xl text-left bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2b2b31] border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.10)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.42)] transition-all flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <PdfPageThumb

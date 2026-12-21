@@ -29,16 +29,16 @@ const VARIANT_CLASSES: Record<
   { base: string; fill: string; complete: string }
 > = {
   rose: {
-    base: 'bg-rose-50/75 dark:bg-rose-950/35 border-rose-200/80 dark:border-rose-800/45 text-rose-700/90 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50',
-    fill: 'bg-rose-200/65 dark:bg-rose-500/25',
+    base: 'bg-rose-50/75 dark:bg-rose-500/15 border-rose-200/80 dark:border-transparent text-rose-700/90 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/25',
+    fill: 'bg-rose-200/65 dark:bg-rose-500/30',
     complete:
-      'bg-rose-100/95 dark:bg-rose-900/60 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200',
+      'bg-rose-100/95 dark:bg-rose-500/30 border-rose-300 dark:border-transparent text-rose-800 dark:text-rose-200',
   },
   neutral: {
-    base: 'bg-surface-container-lowest dark:bg-surface-container border-outline-variant/25 dark:border-white/[0.06] text-on-surface hover:bg-white dark:hover:bg-[#24262c]',
+    base: 'bg-surface-container-lowest dark:bg-[#303037] border-outline-variant/25 dark:border-transparent text-on-surface hover:bg-white dark:hover:bg-[#3a3a43]',
     fill: 'bg-slate-200/75 dark:bg-white/[0.14]',
     complete:
-      'bg-slate-100 dark:bg-[#232939] border-outline-variant/45 dark:border-white/[0.16] text-on-surface',
+      'bg-slate-100 dark:bg-[#3c3c45] border-outline-variant/45 dark:border-transparent text-on-surface',
   },
 };
 

@@ -16,9 +16,11 @@ import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/ty
 import '@excalidraw/excalidraw/index.css';
 import './whiteboard.css';
 import './whiteboardLibrary.css';
+import './whiteboardDark.css';
 import { getWhiteboardTemplateElements } from './WhiteboardTemplatesData';
 import { useWhiteboardRebrand } from './useWhiteboardRebrand';
 import { parseWhiteboardSnapshot } from './whiteboardSnapshotParser';
+import { useIsDarkMode } from '@/lib/themeService';
 
 interface WhiteboardCanvasProps {
   title?: string;
@@ -42,13 +44,14 @@ export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = React.memo(({
   onChange,
 }) => {
   useWhiteboardRebrand();
+  const isDark = useIsDarkMode();
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
   // Memoize initial restored data state for synchronous Excalidraw initialization
   const initialData = useMemo<ExcalidrawInitialDataState | null>(() => {
-    const baseTheme = THEME.LIGHT;
+    const baseTheme = isDark ? THEME.DARK : THEME.LIGHT;
 
     if (initialParsedData) {
       return {
@@ -134,12 +137,12 @@ export const WhiteboardCanvas: React.FC<WhiteboardCanvasProps> = React.memo(({
   );
 
   return (
-    <div className="flex-1 w-full h-full min-h-0 relative overflow-hidden select-none bg-[#f6f8fb] dark:bg-[#141518] solstice-whiteboard-canvas">
+    <div className="flex-1 w-full h-full min-h-0 relative overflow-hidden select-none bg-[#f6f8fb] dark:bg-[#1b1b1e] solstice-whiteboard-canvas">
       <Excalidraw
         excalidrawAPI={handleApi}
         initialData={initialData}
         onChange={handleChange}
-        theme={THEME.LIGHT}
+        theme={isDark ? THEME.DARK : THEME.LIGHT}
         gridModeEnabled={true}
         aiEnabled={false}
         name={title}

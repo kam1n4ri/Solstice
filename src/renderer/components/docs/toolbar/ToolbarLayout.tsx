@@ -89,7 +89,7 @@ export const ToolbarLayout: React.FC<ToolbarLayoutProps> = ({ editor, onOpenLink
           <AlignIcon className="h-3.5 w-3.5" /><ChevronDown className="h-2.5 w-2.5 opacity-60" />
         </button>
         {showAlign && (
-          <div className="absolute top-full left-0 mt-1.5 p-1.5 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)] z-50 flex gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-1.5 bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.6)] z-50 flex gap-0.5 animate-in fade-in zoom-in-95 duration-100">
             {ALIGNS.map(({ id, title, icon: Icon }) => (
               <button
                 key={id}
@@ -117,7 +117,7 @@ export const ToolbarLayout: React.FC<ToolbarLayoutProps> = ({ editor, onOpenLink
           <MoveVertical className="h-3.5 w-3.5" /><ChevronDown className="h-2.5 w-2.5 opacity-60" />
         </button>
         {showSpacing && (
-          <div className="absolute top-full left-0 mt-1.5 p-1.5 w-32 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.45)] z-50 text-xs flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute top-full left-0 mt-1.5 p-1.5 w-32 bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent rounded-2xl shadow-[0_16px_36px_-10px_rgba(15,23,42,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.6)] z-50 text-xs flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
             {['1.0', '1.15', '1.5', '2.0'].map((lh) => (
               <button
                 key={lh}

@@ -13,6 +13,11 @@ import {
   normalizeTargetKey,
   parseTargetArg,
 } from './engine-helpers.mjs';
+import {
+  setupOnnxRuntime,
+  setupRealEsrgan,
+  setupWaifu2x,
+} from './setup-photo-ai-engines.mjs';
 
 const QPDF_VERSION = '12.4.3';
 const TESSERACT_TAG = 'v5.5.3_5';
@@ -422,6 +427,9 @@ async function main() {
   await setupFfmpeg(key);
   await setupYtdlp(key);
   await setupGalleryDl(key);
+  await setupWaifu2x(ENGINES_DIR, key, FORCE);
+  await setupRealEsrgan(ENGINES_DIR, key, FORCE);
+  await setupOnnxRuntime(ENGINES_DIR, key, FORCE);
 }
 
 main().catch((err) => {

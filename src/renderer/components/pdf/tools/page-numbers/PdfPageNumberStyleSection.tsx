@@ -16,7 +16,7 @@ export const PdfPageNumberStyleSection: React.FC<PdfPageNumberStyleSectionProps>
     <div className="space-y-4">
       <div className="space-y-2">
         <label className="text-xs font-semibold text-on-surface block">Font</label>
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#141518]">
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f6f8fb] dark:bg-[#1c1c20]">
           {FONT_OPTIONS.map((f) => (
             <button
               key={f.id}
@@ -26,8 +26,8 @@ export const PdfPageNumberStyleSection: React.FC<PdfPageNumberStyleSectionProps>
               className={cn(
                 'py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer text-center',
                 options.fontFamily === f.id
-                  ? 'bg-white dark:bg-[#24262c] text-on-surface font-semibold shadow-2xs'
-                  : 'text-slate-500 hover:text-on-surface'
+                  ? 'bg-white dark:bg-[#35353d] text-on-surface font-semibold shadow-2xs dark:shadow-none'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
               )}
             >
               {f.label.replace('-Serif', '').replace('Monospace', 'Mono')}
@@ -47,7 +47,7 @@ export const PdfPageNumberStyleSection: React.FC<PdfPageNumberStyleSectionProps>
           max={18}
           value={options.fontSize}
           onChange={(e) => onUpdate({ fontSize: parseInt(e.target.value, 10) })}
-          className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-lg"
+          className="w-full accent-[#141416] dark:accent-[#e5c2ce] cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1c20] rounded-lg"
         />
       </div>
 
@@ -62,7 +62,7 @@ export const PdfPageNumberStyleSection: React.FC<PdfPageNumberStyleSectionProps>
           max={54}
           value={options.margin}
           onChange={(e) => onUpdate({ margin: parseInt(e.target.value, 10) })}
-          className="w-full accent-[#141416] dark:accent-white cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-lg"
+          className="w-full accent-[#141416] dark:accent-[#e5c2ce] cursor-pointer h-1.5 bg-[#f6f8fb] dark:bg-[#1c1c20] rounded-lg"
         />
       </div>
 
@@ -79,8 +79,8 @@ export const PdfPageNumberStyleSection: React.FC<PdfPageNumberStyleSectionProps>
                 className={cn(
                   'w-6 h-6 rounded-full transition-all cursor-pointer',
                   active
-                    ? 'scale-110 ring-2 ring-offset-2 ring-[#141416] dark:ring-white dark:ring-offset-[#1c1d21]'
-                    : 'hover:scale-105 ring-1 ring-slate-900/10'
+                    ? 'scale-110 ring-2 ring-offset-2 ring-[#141416] dark:ring-[#f4f4f6] dark:ring-offset-[#242428]'
+                    : 'hover:scale-105 ring-1 ring-slate-900/10 dark:ring-white/10'
                 )}
                 style={{ backgroundColor: c.hex }}
                 title={c.name}

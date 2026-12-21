@@ -26,7 +26,7 @@ export const GF_FRONT_CSS = `
     linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .5) 42%, rgba(252, 252, 252, .93) 100%);
 }
 .gf-root[data-tone="dark"] .gf-tint {
-  background: linear-gradient(180deg, rgba(42, 46, 56, .24) 0%, rgba(34, 37, 46, .66) 46%, rgba(28, 31, 39, .92) 100%);
+  background: linear-gradient(180deg, rgba(44, 44, 50, .28) 0%, rgba(36, 36, 42, .72) 46%, rgba(30, 30, 35, .94) 100%);
 }
 .gf-spec {
   position: absolute;
@@ -40,7 +40,7 @@ export const GF_FRONT_CSS = `
 .gf-root[data-tone="dark"] .gf-spec { mix-blend-mode: screen; opacity: .16; }
 .gf-front-rim { width: 340px; height: 198px; }
 .gf-front-rim path { stroke-width: 2.4; transition: stroke-width .3s var(--gf-ease); }
-.gf-root[data-tone="dark"] .gf-front-rim { opacity: .28; }
+.gf-root[data-tone="dark"] .gf-front-rim { opacity: .16; }
 
 .gf-hit {
   all: unset;
@@ -138,9 +138,17 @@ export const GF_FRONT_CSS = `
     0 6px 14px -4px rgba(15, 23, 42, .16);
 }
 .gf-root[data-tone="dark"] .gf-key--more {
-  color: #d4d4d8;
-  background: rgba(255, 255, 255, .10);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 14px -4px rgba(0, 0, 0, .5);
+  color: #d4d4dc;
+  background: rgba(54, 54, 62, .88);
+  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, .45);
+}
+.gf-root[data-tone="dark"] .gf-key--more:hover {
+  color: #f2f2f6;
+  background: rgba(66, 66, 75, .96);
+}
+.gf-root[data-tone="dark"] .gf-key--more[aria-expanded="true"] {
+  color: #f2f2f6;
+  background: #3e3e47;
 }
 .gf-key--more[aria-expanded="true"] { transform: scale(.95); color: #09090b; background: #fff; }
 .gf-glyph { display: block; max-width: none; }
@@ -170,7 +178,7 @@ export const GF_FRONT_CSS = `
   transition: opacity .16s var(--gf-ease), transform .24s var(--gf-spring), visibility 0s .24s;
 }
 .gf-menu[data-open] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.gf-root[data-tone="dark"] .gf-menu { background: rgba(27, 32, 45, .94); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(255, 255, 255, .12), 0 18px 40px -12px rgba(0, 0, 0, .65); }
+.gf-root[data-tone="dark"] .gf-menu { background: rgba(40, 40, 46, .96); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .65); }
 .gf-menu-item {
   all: unset;
   box-sizing: border-box;

@@ -119,13 +119,13 @@ export const PdfWatermarkPreview: React.FC<PdfWatermarkPreviewProps> = ({
   return (
     <div
       ref={deskRef}
-      className="flex-1 flex flex-col items-center justify-between px-6 py-5 overflow-hidden select-none bg-[#f6f8fb] dark:bg-[#141518]"
+      className="flex-1 flex flex-col items-center justify-between px-6 py-5 overflow-hidden select-none bg-[#f6f8fb] dark:bg-[#1b1b1e]"
     >
       {/* Centered Live Paper Sheet */}
       <div className="flex-1 flex items-center justify-center w-full min-h-0">
         <div
           ref={cardRef}
-          className="relative bg-white rounded-xl shadow-[0_2px_12px_-3px_rgba(15,23,42,0.08),0_14px_34px_-12px_rgba(15,23,42,0.14)] border border-slate-900/[0.06] dark:border-white/[0.08] overflow-hidden flex items-center justify-center"
+          className="relative bg-white rounded-xl shadow-[0_2px_12px_-3px_rgba(15,23,42,0.08),0_14px_34px_-12px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_46px_rgba(0,0,0,0.48)] border border-slate-900/[0.06] dark:border-transparent overflow-hidden flex items-center justify-center"
           style={{ width: pageSize.width, height: pageSize.height }}
         >
           <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
@@ -205,7 +205,7 @@ export const PdfWatermarkPreview: React.FC<PdfWatermarkPreviewProps> = ({
       {/* Bottom Floating Page Stepper */}
       <div className="pt-3 shrink-0 flex items-center gap-3">
         {totalPages > 1 ? (
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-[#1c1d21]/95 border border-slate-900/[0.06] dark:border-white/[0.07] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] text-xs text-slate-600 dark:text-slate-300">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-[#252529]/95 border border-slate-900/[0.06] dark:border-transparent shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.44)] text-xs text-slate-600 dark:text-slate-300">
             <button
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}

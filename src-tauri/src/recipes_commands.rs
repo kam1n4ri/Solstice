@@ -1,9 +1,10 @@
+use crate::recipes_io::RecipesCancelState;
 use crate::recipes_runner::execute_recipe_sync;
 use crate::recipes_store::{
     delete_recipe_in_dir, get_solstice_recipes_dir, list_recipes_in_dir, save_recipe_in_dir,
 };
 use crate::recipes_types::{RecipeDefinition, RecipeRunResult};
-use tauri::AppHandle;
+use tauri::{AppHandle, State};
 
 #[tauri::command]
 pub async fn recipes_list(app: AppHandle) -> Result<Vec<RecipeDefinition>, String> {
@@ -48,7 +49,7 @@ pub async fn recipes_pick_input_files() -> Result<Vec<String>, String> {
             .set_title("Choose Files to Run Recipe On")
             .add_filter(
                 "PDFs & Images",
-                &["pdf", "png", "jpg", "jpeg", "webp", "bmp", "gif"],
+                &["pdf", "png", "jpg", "jpeg", "webp", "bmp", "gif", "tif", "tiff"],
             )
             .pick_files();
         picked
@@ -59,6 +60,18 @@ pub async fn recipes_pick_input_files() -> Result<Vec<String>, String> {
     })
     .await
     .map_err(|e| format!("File picker failed: {}", e))
+}
+
+#[tauri::command]
+pub async fn recipes_pick_input_folder() -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        rfd::FileDialog::new()
+            .set_title("Choose Folder to Run Recipe On")
+            .pick_folder()
+            .map(|p| p.to_string_lossy().to_string())
+    })
+    .await
+    .map_err(|e| format!("Folder picker failed: {}", e))
 }
 
 #[tauri::command]
@@ -74,16 +87,26 @@ pub async fn recipes_pick_export_folder() -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
+pub fn recipes_cancel_run(cancel_state: State<'_, RecipesCancelState>) -> bool {
+    cancel_state.cancel()
+}
+
+#[tauri::command]
 pub async fn recipes_run(
     app: AppHandle,
+    cancel_state: State<'_, RecipesCancelState>,
     recipe: RecipeDefinition,
     input_paths: Vec<String>,
     run_id: String,
 ) -> Result<RecipeRunResult, String> {
+    let cancel_flag = cancel_state.begin();
+    let cancel_flag_worker = cancel_flag.clone();
     let app_clone = app.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        execute_recipe_sync(&app_clone, recipe, input_paths, &run_id)
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        execute_recipe_sync(&app_clone, recipe, input_paths, &run_id, cancel_flag_worker)
     })
     .await
-    .map_err(|e| format!("Recipe run failed: {}", e))
+    .map_err(|e| format!("Recipe run failed: {}", e));
+    cancel_state.finish(&cancel_flag);
+    res
 }

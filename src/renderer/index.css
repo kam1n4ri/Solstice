@@ -211,6 +211,24 @@
     --solstice-on-secondary-fixed-variant: 64 71 88;
   }
 
+  /* Native Matte Graphite Dark Mode (Solstice Photo Blueprint) */
+  html.dark {
+    color-scheme: dark;
+    --solstice-surface: 27 27 30;
+    --solstice-surface-dim: 20 20 22;
+    --solstice-surface-container-lowest: 37 37 41;
+    --solstice-surface-container-low: 20 20 22;
+    --solstice-surface-container: 44 44 49;
+    --solstice-surface-container-high: 50 50 56;
+    --solstice-surface-container-highest: 58 58 65;
+    --solstice-on-surface: 242 242 246;
+    --solstice-on-surface-variant: 154 154 166;
+    --solstice-outline: 118 118 130;
+    --solstice-outline-variant: 64 64 72;
+    --solstice-secondary-container: 48 48 54;
+    --solstice-on-secondary-fixed-variant: 202 202 212;
+  }
+
   body {
     @apply bg-surface text-on-surface font-sans antialiased select-none;
     margin: 0;
@@ -232,6 +250,12 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
+  }
+  html.dark ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
   }
 }
 
@@ -504,9 +528,9 @@
 }
 
 html.dark .ProseMirror .page-break-divider .page-break-label {
-  background-color: #1c1d21;
+  background-color: #252529;
   color: #a1a4ae;
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
 }
 
 html.dark .DocsEditor-paper[data-layout="pageless"] .ProseMirror a {

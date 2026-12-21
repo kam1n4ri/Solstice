@@ -5,7 +5,7 @@ import { readPdfBytesRaw } from '@/lib/pdf/pdfRawIpc';
 
 export interface FilePreviewData {
   status: 'ready' | 'error';
-  kind: 'docs' | 'pdf' | 'whiteboard' | 'unknown';
+  kind: 'docs' | 'pdf' | 'whiteboard' | 'photo' | 'unknown';
   format?: string;
   textTitle?: string;
   textLines?: string[];
@@ -22,7 +22,7 @@ function cacheKey(file: RecentFileRecord): string {
 }
 
 function toPreviewKind(tool: RecentFileRecord['tool']): FilePreviewData['kind'] {
-  if (tool === 'docs' || tool === 'pdf' || tool === 'whiteboard') {
+  if (tool === 'docs' || tool === 'pdf' || tool === 'whiteboard' || tool === 'photo') {
     return tool;
   }
   return 'unknown';

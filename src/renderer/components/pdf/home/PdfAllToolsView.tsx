@@ -72,7 +72,7 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
           {pillStyle.ready && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 bottom-0 rounded-lg bg-slate-900/[0.06] dark:bg-white/[0.09] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              className="pointer-events-none absolute top-0 bottom-0 rounded-lg bg-slate-900/[0.06] dark:bg-[#2c2c33] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
               style={{ left: pillStyle.left, width: pillStyle.width }}
             />
           )}
@@ -90,7 +90,7 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
                   'relative z-10 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap cursor-pointer',
                   isSelected
                     ? 'text-on-surface font-medium'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-on-surface'
+                    : 'text-slate-500 dark:text-[#9696a2] hover:text-on-surface'
                 )}
               >
                 {cat.label}
@@ -99,17 +99,17 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
           })}
         </div>
 
-        <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+        <span className="text-[11px] text-slate-400 dark:text-[#7a7a86] shrink-0">
           {filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'}
         </span>
       </div>
 
       {filteredTools.length === 0 ? (
-        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-slate-900/[0.055] dark:border-white/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-6 py-16 text-center">
+        <div className="rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-slate-900/[0.055] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)] px-6 py-16 text-center">
           <p className="text-xs font-semibold text-on-surface">
             No tools matching &ldquo;{searchQuery}&rdquo;
           </p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+          <p className="text-xs text-slate-400 dark:text-[#868692] mt-1">
             Try another keyword or switch category above.
           </p>
         </div>
@@ -125,10 +125,10 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
                 onClick={() => onOpenTool(tool.id)}
                 className={cn(
                   'group p-5 rounded-2xl text-left cursor-pointer select-none outline-none transition-all duration-200 flex flex-col justify-between',
-                  'bg-surface-container-lowest dark:bg-[#1c1d21]',
-                  'border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-white/[0.06] dark:hover:border-white/[0.12]',
-                  'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)]',
-                  'hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] hover:-translate-y-0.5 active:scale-[0.992]',
+                  'bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2b2b31]',
+                  'border border-slate-900/[0.055] hover:border-slate-900/[0.11] dark:border-transparent',
+                  'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_22px_-10px_rgba(15,23,42,0.05)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)]',
+                  'hover:shadow-[0_10px_28px_-10px_rgba(15,23,42,0.11)] dark:hover:shadow-[0_12px_28px_rgba(0,0,0,0.44)] hover:-translate-y-0.5 active:scale-[0.992]',
                   span
                 )}
               >
@@ -143,14 +143,14 @@ export const PdfAllToolsView: React.FC<PdfAllToolsViewProps> = ({
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 stroke-[1.85]" />
+                      <Icon className="w-3.5 h-3.5 text-slate-500 dark:text-[#9898a6] shrink-0 stroke-[1.85]" />
                       <h3 className="text-[13.5px] font-semibold text-on-surface tracking-[-0.01em] truncate">
                         {tool.name}
                       </h3>
                     </div>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-all shrink-0" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 dark:text-[#666672] opacity-0 group-hover:opacity-100 group-hover:text-slate-600 dark:group-hover:text-[#d4d4dc] transition-all shrink-0" />
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-[#9696a2] leading-relaxed">
                     {tool.description}
                   </p>
                 </div>

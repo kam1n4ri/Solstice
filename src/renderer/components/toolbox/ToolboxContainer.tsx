@@ -14,11 +14,11 @@ export const ToolboxContainer: React.FC = () => {
   }, []);
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-surface-container-low text-[#141416] antialiased select-none">
+    <div className="h-screen w-screen overflow-hidden flex bg-surface-container-low text-on-surface antialiased select-none">
       <ToolboxSidebar activeRoute={activeRoute} onSelectRoute={setActiveRoute} />
 
       <div className="flex-1 min-w-0 p-2.5 pl-0 flex">
-        <main className="flex-1 min-w-0 h-full rounded-2xl bg-[#f6f8fb] border border-outline-variant/25 shadow-[0_1px_4px_rgba(15,23,42,0.03)] overflow-hidden flex flex-col">
+        <main className="flex-1 min-w-0 h-full rounded-2xl bg-[#f6f8fb] dark:bg-[#1b1b1e] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_4px_rgba(15,23,42,0.03)] dark:shadow-[0_2px_20px_rgba(0,0,0,0.42)] overflow-hidden flex flex-col">
           {activeRoute === 'home' && (
             <div className="flex-1 min-h-0 overflow-y-auto [scrollbar-gutter:stable]">
               <ToolboxDirectoryView onOpenTool={setActiveRoute} />

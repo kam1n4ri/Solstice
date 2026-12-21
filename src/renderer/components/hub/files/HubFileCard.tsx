@@ -22,6 +22,7 @@ const TOOL_LABELS: Partial<Record<ToolId, string>> = {
   docs: 'Docs',
   pdf: 'PDF',
   whiteboard: 'Board',
+  photo: 'Photo',
 };
 
 function formatFileSize(bytes?: number): string {
@@ -89,10 +90,10 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
         aria-label={`Actions for ${displayName}`}
         className={cn(
           'h-7 w-7 rounded-xl flex items-center justify-center transition-all cursor-pointer outline-none',
-          'bg-white/95 dark:bg-[#1c1d21]/95 text-on-surface border border-outline-variant/25 dark:border-white/[0.08]',
-          'shadow-[0_2px_8px_rgba(15,23,42,0.10)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.34)]',
-          'hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.95]',
-          menuOpen && 'bg-white dark:bg-[#24262c]'
+          'bg-white/95 dark:bg-[#2a2a30]/95 text-on-surface border border-outline-variant/25 dark:border-transparent',
+          'shadow-[0_2px_8px_rgba(15,23,42,0.10)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.4)]',
+          'hover:bg-white dark:hover:bg-[#35353d] active:scale-[0.95]',
+          menuOpen && 'bg-white dark:bg-[#35353d]'
         )}
       >
         <MoreHorizontal className="w-4 h-4" />
@@ -101,7 +102,7 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
       {menuOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-1.5 w-44 p-1.5 rounded-2xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.48)] z-50 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-0 mt-1.5 w-44 p-1.5 rounded-2xl bg-white/95 dark:bg-[#28282d]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent shadow-[0_18px_40px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.56)] z-50 animate-in fade-in zoom-in-95 duration-100"
         >
           <button
             type="button"
@@ -129,7 +130,7 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
             <span>Show in folder</span>
           </button>
 
-          <div className="my-1 border-t border-slate-900/[0.06] dark:border-white/[0.08]" />
+          <div className="my-1 border-t border-slate-900/[0.06] dark:border-white/[0.06]" />
 
           <button
             type="button"
@@ -161,10 +162,10 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
       }}
       className={cn(
         'group relative flex flex-col rounded-2xl transition-all duration-200 cursor-pointer select-none outline-none',
-        'bg-surface-container-lowest dark:bg-[#1c1d21]',
-        'border border-outline-variant/20 dark:border-white/[0.06]',
-        'shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.28)]',
-        'hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_14px_32px_rgba(0,0,0,0.40)]',
+        'bg-surface-container-lowest dark:bg-[#252529] dark:hover:bg-[#2a2a2f]',
+        'border border-outline-variant/20 dark:border-transparent',
+        'shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.32)]',
+        'hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.46)]',
         menuOpen ? 'z-40' : 'hover:-translate-y-0.5 active:scale-[0.988]',
         className
       )}
@@ -178,7 +179,7 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
       <div
         className={cn(
           'absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-medium backdrop-blur-md transition-opacity duration-150 pointer-events-none',
-          'bg-white/90 dark:bg-[#141518]/85 text-slate-600 dark:text-[#c7ccd6] shadow-[0_1px_4px_rgba(15,23,42,0.08)]',
+          'bg-white/90 dark:bg-[#18181b]/85 text-slate-600 dark:text-[#c8c8d2] shadow-[0_1px_4px_rgba(15,23,42,0.08)]',
           menuOpen ? 'opacity-0' : 'group-hover:opacity-0'
         )}
       >
@@ -200,12 +201,12 @@ export const HubFileCard: React.FC<HubFileCardProps> = ({
           <h4 className="text-[13px] font-semibold text-on-surface tracking-[-0.01em] truncate">
             {displayName}
           </h4>
-          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 truncate">
+          <p className="text-[11px] text-slate-400 dark:text-[#868692] mt-0.5 truncate">
             {metaLine}
           </p>
         </div>
 
-        <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 shrink-0">
+        <span className="text-[10px] font-medium text-slate-400 dark:text-[#7c7c88] shrink-0">
           {typeLabel}
         </span>
       </div>

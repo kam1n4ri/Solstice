@@ -19,13 +19,13 @@ export const PhotoPreviewCard: React.FC<PhotoPreviewCardProps> = ({
     : `${info.itemCount} ${info.itemCount === 1 ? 'photo' : 'photos'}`;
 
   return (
-    <div className="rounded-2xl bg-white border border-slate-900/[0.06] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 space-y-4">
+    <div className="rounded-2xl bg-white dark:bg-[#252529] border border-slate-900/[0.06] dark:border-transparent shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.3)] p-4 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <h2 className="text-[15px] font-semibold text-[#141416] leading-snug line-clamp-2">
+          <h2 className="text-[15px] font-semibold text-on-surface leading-snug line-clamp-2">
             {info.title}
           </h2>
-          <p className="text-xs text-slate-500 truncate">
+          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
             {[info.site, info.author, countLabel].filter(Boolean).join(' · ')}
           </p>
         </div>
@@ -34,7 +34,7 @@ export const PhotoPreviewCard: React.FC<PhotoPreviewCardProps> = ({
           type="button"
           disabled={disabled}
           onClick={onChangeLink}
-          className="h-8 px-3 rounded-xl bg-[#f6f8fb] hover:bg-slate-900/[0.06] disabled:opacity-40 text-xs font-medium text-[#141416] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+          className="h-8 px-3 rounded-xl bg-[#f6f8fb] dark:bg-[#2e2e34] hover:bg-slate-900/[0.06] dark:hover:bg-[#383842] disabled:opacity-40 text-xs font-medium text-on-surface inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
           <RotateCcw className="h-3 w-3" />
           <span>Change Link</span>
@@ -51,7 +51,7 @@ export const PhotoPreviewCard: React.FC<PhotoPreviewCardProps> = ({
             return (
               <div
                 key={item.index}
-                className="relative aspect-square rounded-xl bg-[#edf8f4] overflow-hidden flex items-center justify-center"
+                className="relative aspect-square rounded-xl bg-[#edf8f4] dark:bg-[#1d2d26] overflow-hidden flex items-center justify-center"
               >
                 {!broken ? (
                   <img

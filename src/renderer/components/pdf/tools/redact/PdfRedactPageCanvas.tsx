@@ -139,7 +139,7 @@ export const PdfRedactPageCanvas: React.FC<PdfRedactPageCanvasProps> = ({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
         style={{ width: dims.width, height: dims.height }}
-        className="relative bg-white rounded-xl shadow-[0_2px_14px_-4px_rgba(15,23,42,0.10)] border border-slate-900/[0.06] overflow-hidden cursor-crosshair select-none touch-none"
+        className="relative bg-white rounded-xl shadow-[0_2px_14px_-4px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.48)] border border-slate-900/[0.06] dark:border-transparent overflow-hidden cursor-crosshair select-none touch-none"
       >
         <canvas ref={canvasRef} className="block w-full h-full pointer-events-none" />
 

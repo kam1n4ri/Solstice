@@ -62,7 +62,7 @@ const GF_BASE_CSS = `
   overflow: hidden;
   background: linear-gradient(180deg, #f3f3f4 0%, #e3e3e6 100%);
 }
-.gf-root[data-tone="dark"] .gf-back { background: linear-gradient(180deg, #25272d 0%, #18191d 100%); }
+.gf-root[data-tone="dark"] .gf-back { background: linear-gradient(180deg, #27272c 0%, #1c1c20 100%); }
 .gf-art {
   position: absolute;
   left: -12px;
@@ -94,7 +94,7 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
 }
 .gf-back-rim { width: 340px; height: 272px; }
 .gf-back-rim path { stroke: rgba(255, 255, 255, .45); stroke-width: 1; }
-.gf-root[data-tone="dark"] .gf-back-rim path { stroke: rgba(255, 255, 255, .16); }
+.gf-root[data-tone="dark"] .gf-back-rim path { stroke: rgba(255, 255, 255, .09); }
 
 .gf-files {
   position: absolute;
@@ -131,7 +131,7 @@ canvas.gf-art[data-ready] { opacity: 1; filter: none; }
     translate .9s var(--gf-ease),
     opacity .9s var(--gf-ease);
 }
-.gf-root[data-tone="dark"] .gf-sheet { background: linear-gradient(180deg, #282a31 0%, #1c1d21 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 0 0 .5px rgba(255, 255, 255, .08), 0 14px 30px -8px rgba(0, 0, 0, .58); }
+.gf-root[data-tone="dark"] .gf-sheet { background: linear-gradient(180deg, #2c2c32 0%, #222226 100%); box-shadow: 0 14px 30px -8px rgba(0, 0, 0, .58); }
 .gf-sheet--art { background: #1a1a1d; }
 .gf-root[data-open] .gf-sheet:hover,
 .gf-root[data-open] .gf-sheet:focus-visible {

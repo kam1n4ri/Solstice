@@ -293,7 +293,7 @@ const PdfPageRendererComponent: React.FC<PdfPageRendererProps> = ({
       {children}
 
       {/* 4. Subtle Page Number Hover Pill */}
-      <div className="no-print absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-[#141416]/75 dark:bg-[#1c1d21]/90 backdrop-blur-sm text-white text-[10px] font-mono opacity-0 group-hover/page:opacity-100 transition-opacity pointer-events-none">
+      <div className="no-print absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-[#141416]/75 dark:bg-[#252529]/90 backdrop-blur-sm text-white text-[10px] font-mono opacity-0 group-hover/page:opacity-100 transition-opacity pointer-events-none">
         {pageNumber}
       </div>
 

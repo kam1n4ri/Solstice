@@ -24,7 +24,7 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search apps & tools..."
-              className="w-full h-8 pl-9 pr-8 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline text-xs border border-outline-variant/25 focus:outline-none focus:bg-surface-container-lowest focus:border-outline-variant/60 transition-colors"
+              className="w-full h-8 pl-9 pr-8 rounded-xl bg-surface-container-low dark:bg-[#252529] text-on-surface placeholder:text-outline text-xs border border-outline-variant/25 dark:border-transparent focus:outline-none focus:bg-surface-container-lowest dark:focus:bg-[#2b2b31] focus:border-outline-variant/60 dark:focus:border-transparent transition-colors"
             />
             {searchQuery && (
               <button

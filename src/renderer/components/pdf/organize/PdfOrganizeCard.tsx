@@ -117,12 +117,12 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
       <div
         className={cn(
           'relative w-full aspect-[3/4] rounded-xl transition-all duration-200 flex items-center justify-center overflow-hidden cursor-pointer active:scale-[0.988]',
-          'bg-white dark:bg-[#1c1d21]',
+          'bg-white dark:bg-[#252529]',
           isSelected
-            ? 'ring-2 ring-[#141416] dark:ring-white shadow-[0_12px_28px_-10px_rgba(15,23,42,0.20)]'
+            ? 'ring-2 ring-[#141416] dark:ring-white/85 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.20)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.55)]'
             : isDropTarget
             ? 'ring-2 ring-slate-400/70'
-            : 'border border-slate-900/[0.07] dark:border-white/[0.08] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] group-hover:-translate-y-1 group-hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.16)]'
+            : 'border border-slate-900/[0.07] dark:border-transparent shadow-[0_2px_10px_-3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.42)] group-hover:-translate-y-1 group-hover:shadow-[0_14px_30px_-10px_rgba(15,23,42,0.16)] dark:group-hover:shadow-[0_14px_30px_rgba(0,0,0,0.55)]'
         )}
       >
         {/* Selection Check Dot */}
@@ -130,8 +130,8 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
           className={cn(
             'absolute top-2.5 left-2.5 z-20 w-5 h-5 rounded-full flex items-center justify-center transition-all shadow-xs',
             isSelected
-              ? 'bg-[#141416] dark:bg-white text-white dark:text-[#141416] opacity-100 scale-100'
-              : 'bg-white/95 dark:bg-[#24262c]/95 border border-slate-900/[0.14] dark:border-white/[0.2] text-transparent opacity-0 group-hover:opacity-100'
+              ? 'bg-[#141416] text-white opacity-100 scale-100'
+              : 'bg-white/95 dark:bg-[#2e2e34] border border-slate-900/[0.14] dark:border-transparent text-transparent opacity-0 group-hover:opacity-100'
           )}
         >
           <Check className="w-3 h-3 stroke-[2.4]" />
@@ -140,7 +140,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
         {/* Multi-File Prefix & Rotation Indicators */}
         <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1">
           {isMultiFile && (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-900/[0.07] dark:bg-white/[0.12] backdrop-blur-xs text-on-surface">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-900/[0.07] dark:bg-[#141416]/75 backdrop-blur-xs text-[#141416] dark:text-[#f4f4f6]">
               {page.filePrefix}
             </span>
           )}
@@ -173,7 +173,7 @@ export const PdfOrganizeCard: React.FC<PdfOrganizeCardProps> = ({
 
         {/* Floating Monochrome Action Dock */}
         <div
-          className="absolute inset-x-2.5 bottom-2.5 p-1 rounded-xl bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-md border border-slate-900/[0.08] dark:border-white/[0.09] shadow-[0_8px_20px_-4px_rgba(15,23,42,0.16)] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-around z-20"
+          className="absolute inset-x-2.5 bottom-2.5 p-1 rounded-xl bg-white/95 dark:bg-[#28282d]/95 backdrop-blur-md border border-slate-900/[0.08] dark:border-transparent shadow-[0_8px_20px_-4px_rgba(15,23,42,0.16)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.56)] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-around z-20"
           onClick={(e) => e.stopPropagation()}
         >
           <button

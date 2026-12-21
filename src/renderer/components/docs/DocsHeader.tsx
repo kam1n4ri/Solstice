@@ -116,7 +116,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
   ];
 
   return (
-    <header className="bg-[#f6f8fb] dark:bg-[#0e0f12] text-on-surface select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
+    <header className="bg-[#f6f8fb] dark:bg-[#141416] text-on-surface select-none shrink-0 z-30 pt-2.5 pb-1.5 transition-all duration-200 print:hidden">
       <div className="px-4 flex items-center justify-between gap-4">
         {/* Left: Back Arrow, Brand Wordmark, Title, Status, and Menu Bar */}
         <div className="flex items-center gap-2.5 min-w-0">
@@ -169,7 +169,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
                   }
                 }}
                 placeholder="Untitled document"
-                className="bg-transparent hover:bg-slate-900/[0.045] dark:hover:bg-white/[0.06] focus:bg-surface-container-lowest dark:focus:bg-[#1c1d21] px-2 py-0.5 rounded-lg text-[15px] font-semibold tracking-[-0.01em] text-on-surface leading-tight focus:outline-none focus:ring-2 focus:ring-slate-900/[0.07] dark:focus:ring-white/[0.10] transition-colors w-60 truncate"
+                className="bg-transparent hover:bg-slate-900/[0.045] dark:hover:bg-white/[0.06] focus:bg-surface-container-lowest dark:focus:bg-[#252529] px-2 py-0.5 rounded-lg text-[15px] font-semibold tracking-[-0.01em] text-on-surface leading-tight focus:outline-none focus:ring-2 focus:ring-slate-900/[0.07] dark:focus:ring-white/[0.10] transition-colors w-60 truncate"
               />
 
               <button
@@ -234,7 +234,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
               type="button"
               onClick={() => setShowExportMenu((prev) => !prev)}
               title="Export Document"
-              className="h-9 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-[#1c1d21] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+              className="h-9 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-[#252529] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.34)] border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#2e2e34] active:scale-[0.98] inline-flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
               <span>Export</span>
@@ -255,7 +255,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
 
       {/* Non-blocking Frosted Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 bg-white/95 dark:bg-[#1c1d21]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-white/[0.08] text-xs text-on-surface shadow-[0_12px_30px_-8px_rgba(15,23,42,0.18)] rounded-xl animate-in fade-in duration-150">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 bg-white/95 dark:bg-[#252529]/95 backdrop-blur-xl border border-outline-variant/25 dark:border-transparent text-xs text-on-surface shadow-[0_12px_30px_-8px_rgba(15,23,42,0.18)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.55)] rounded-xl animate-in fade-in duration-150">
           <Info className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
           <span>{toastMessage}</span>
           <button

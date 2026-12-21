@@ -213,7 +213,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
 
   if (isOrganizeMode) {
     return (
-      <div className="h-screen w-screen bg-surface-container-low dark:bg-surface flex flex-col font-sans overflow-hidden">
+      <div className="h-screen w-screen bg-surface-container-low dark:bg-[#141416] flex flex-col font-sans overflow-hidden">
         <PdfHeader
           title={title}
           onTitleChange={setTitle}
@@ -242,7 +242,7 @@ export const PdfWorkspace: React.FC<PdfWorkspaceProps> = ({
   }
 
   return (
-    <div className="h-screen w-screen bg-[#f6f8fb] dark:bg-[#141518] flex flex-col font-sans overflow-hidden">
+    <div className="h-screen w-screen bg-[#f6f8fb] dark:bg-[#1b1b1e] flex flex-col font-sans overflow-hidden">
       <PdfHeader
         title={title} onTitleChange={setTitle} onTitleCommit={commitTitleRename}
         statusText={statusText} filePath={filePath}

@@ -49,25 +49,16 @@ export const DocsHeroCard: React.FC<DocsHeroCardProps> = ({
         onDrop={handleDrop}
         className={cn(
           'group relative w-full rounded-2xl overflow-hidden transition-all duration-200',
-          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_-12px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.12)] dark:border dark:border-white/[0.09]',
+          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.52)]',
           isDragOver
-            ? 'scale-[0.996] bg-[linear-gradient(155deg,#e3effd_0%,#cfe2fa_55%,#b8d2f4_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(96,165,250,0.28),transparent_62%),linear-gradient(165deg,#1b1d24_0%,#121318_100%)]'
-            : 'bg-[linear-gradient(155deg,#edf4fd_0%,#dfebfb_48%,#cedff8_82%,#bfd4f5_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(96,165,250,0.20),transparent_62%),radial-gradient(70%_60%_at_92%_105%,rgba(96,165,250,0.10),transparent_62%),linear-gradient(165deg,#181a21_0%,#111217_100%)]'
+            ? 'scale-[0.996] bg-[linear-gradient(155deg,#e3effd_0%,#cfe2fa_55%,#b8d2f4_100%)] dark:bg-[linear-gradient(155deg,#253244_0%,#1f2a3a_55%,#192230_100%)]'
+            : 'bg-[linear-gradient(155deg,#edf4fd_0%,#dfebfb_48%,#cedff8_82%,#bfd4f5_100%)] dark:bg-[linear-gradient(155deg,#1f2836_0%,#1b2330_52%,#161d28_100%)]'
         )}
       >
-        {/* Top luminous hairline rim in Dark Mode */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden dark:block absolute inset-x-8 top-0 h-px"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(147,197,253,0.65) 50%, transparent 100%)',
-          }}
-        />
         {/* Subtle diagonal matte highlight matching Hub's studio cards */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 dark:opacity-15"
+          className="pointer-events-none absolute inset-0 dark:opacity-10"
           style={{
             background:
               'linear-gradient(20deg, rgba(255,255,255,0.44) 0%, transparent 48%)',
@@ -81,7 +72,7 @@ export const DocsHeroCard: React.FC<DocsHeroCardProps> = ({
               {isDragOver ? 'Release to open document' : 'Write calmly, completely offline'}
             </h2>
 
-            <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/68 mt-1.5 leading-relaxed">
+            <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/75 mt-1.5 leading-relaxed">
               Start a clean page or drop a Word, Markdown, HTML, or text file here. Originals stay safe while Solstice auto-saves your working copy.
             </p>
 
@@ -90,7 +81,7 @@ export const DocsHeroCard: React.FC<DocsHeroCardProps> = ({
                 type="button"
                 onClick={onNewDocument}
                 disabled={isPreparing}
-                className="h-9 px-4 rounded-xl bg-white/92 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                className="h-9 px-4 rounded-xl bg-white/90 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
               >
                 {preparingBlank ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-600" />
@@ -105,9 +96,9 @@ export const DocsHeroCard: React.FC<DocsHeroCardProps> = ({
                 onClick={onOpenFile}
                 disabled={isPreparing}
                 title="Open file from computer (Ctrl+O)"
-                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#141416] dark:text-[#f5f5f7] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60"
+                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 dark:bg-white/[0.09] dark:hover:bg-white/[0.15] text-[#141416] dark:text-[#f2f2f6] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
+                <FolderOpen className="w-3.5 h-3.5 text-slate-600 dark:text-[#d4d4dc]" />
                 <span>Open File</span>
               </button>
             </div>
@@ -116,7 +107,7 @@ export const DocsHeroCard: React.FC<DocsHeroCardProps> = ({
           {/* Right Layered Document Stage */}
           <div className="hidden md:flex items-center justify-center shrink-0 w-52 lg:w-60 relative">
             {isDragOver ? (
-              <div className="w-full h-36 rounded-2xl bg-white/45 dark:bg-white/[0.08] backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-[#141416]/75 dark:text-[#f5f5f7]/85 animate-in fade-in duration-150">
+              <div className="w-full h-36 rounded-2xl bg-white/45 dark:bg-white/[0.08] backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-[#141416]/75 dark:text-[#f5f5f7]/85 animate-in fade-in duration-150">
                 <UploadCloud className="w-6 h-6 stroke-[1.75]" />
                 <span className="text-xs font-medium">Drop document to open</span>
               </div>

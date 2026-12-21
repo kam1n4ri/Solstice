@@ -56,6 +56,8 @@ pub struct RecipeProgressEvent {
     pub item_index: usize,
     #[serde(rename = "itemTotal")]
     pub item_total: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub percent: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -77,5 +79,7 @@ pub struct RecipeRunResult {
     pub outputs: Vec<RecipeRunOutput>,
     #[serde(rename = "nextCounter")]
     pub next_counter: u32,
+    #[serde(default)]
+    pub canceled: bool,
     pub error: Option<String>,
 }

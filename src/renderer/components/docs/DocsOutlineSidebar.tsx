@@ -111,7 +111,7 @@ export const DocsOutlineSidebar: React.FC<DocsOutlineSidebarProps> = ({
           transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
           className="h-full shrink-0 overflow-hidden select-none print:hidden pl-3 py-2"
         >
-          <div className="w-60 h-full rounded-2xl bg-surface-container-lowest dark:bg-[#1c1d21] border border-outline-variant/25 dark:border-white/[0.06] shadow-[0_1px_4px_rgba(15,23,42,0.04)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.32)] flex flex-col overflow-hidden text-on-surface-variant">
+          <div className="w-60 h-full rounded-2xl bg-surface-container-lowest dark:bg-[#252529] border border-outline-variant/25 dark:border-transparent shadow-[0_1px_4px_rgba(15,23,42,0.04)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.42)] flex flex-col overflow-hidden text-on-surface-variant">
             {/* Drawer Header */}
             <div className="h-11 px-3.5 border-b border-slate-900/[0.055] dark:border-white/[0.06] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2 text-xs font-semibold text-on-surface">

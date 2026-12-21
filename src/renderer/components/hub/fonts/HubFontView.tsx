@@ -23,7 +23,7 @@ const CATEGORIES: FontCategoryItem[] = [
 const VISIBLE_BATCH = 24;
 
 const SOFT_BUTTON_CLS =
-  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-surface-container text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.04)] border border-outline-variant/25 dark:border-white/[0.06] hover:bg-white dark:hover:bg-[#24262c] active:scale-[0.98] transition-all cursor-pointer';
+  'h-9 inline-flex items-center gap-2 px-3.5 rounded-xl bg-surface-container-lowest dark:bg-[#2a2a30] text-on-surface text-xs font-medium shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.28)] border border-outline-variant/25 dark:border-transparent hover:bg-white dark:hover:bg-[#34343c] active:scale-[0.98] transition-all cursor-pointer';
 
 export const HubFontView: React.FC = () => {
   const [catalogFonts, setCatalogFonts] = useState<GoogleCatalogFont[]>(GOOGLE_FONTS_CATALOG);
@@ -161,7 +161,7 @@ export const HubFontView: React.FC = () => {
       </header>
 
       {activeTab === 'catalog' && (!isOnline || previewLoadFailed) && (
-        <div className="shrink-0 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-50/65 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-amber-800/90 dark:text-amber-300 text-xs mb-4">
+        <div className="shrink-0 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-50/65 dark:bg-amber-500/10 border border-amber-200/60 dark:border-transparent text-amber-800/90 dark:text-amber-300 text-xs mb-4">
           <WifiOff className="h-3.5 w-3.5 shrink-0" />
           <span>
             You are offline — un-installed Discover previews fall back to your system font, while your Installed and Built-in fonts continue working offline.

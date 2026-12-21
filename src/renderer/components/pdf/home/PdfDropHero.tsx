@@ -47,25 +47,16 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
         onDrop={handleDrop}
         className={cn(
           'group relative w-full rounded-2xl overflow-hidden transition-all duration-200',
-          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_18px_46px_-12px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.12)] dark:border dark:border-white/[0.09]',
+          'shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_30px_-14px_rgba(15,23,42,0.10)] dark:shadow-[0_14px_36px_-12px_rgba(0,0,0,0.52)]',
           isDragOver
-            ? 'scale-[0.996] bg-[linear-gradient(155deg,#fae8ee_0%,#f7d6e0_55%,#f0c2d0_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,113,133,0.28),transparent_62%),linear-gradient(165deg,#1b1d24_0%,#121318_100%)]'
-            : 'bg-[linear-gradient(155deg,#fdf0f3_0%,#fae0e7_48%,#f5ced9_82%,#eebcc9_100%)] dark:bg-[radial-gradient(110%_90%_at_18%_-15%,rgba(251,113,133,0.20),transparent_62%),radial-gradient(70%_60%_at_92%_105%,rgba(251,113,133,0.10),transparent_62%),linear-gradient(165deg,#181a21_0%,#111217_100%)]'
+            ? 'scale-[0.996] bg-[linear-gradient(155deg,#fae8ee_0%,#f7d6e0_55%,#f0c2d0_100%)] dark:bg-[linear-gradient(155deg,#3d2a33_0%,#33232b_55%,#291c22_100%)]'
+            : 'bg-[linear-gradient(155deg,#fdf0f3_0%,#fae0e7_48%,#f5ced9_82%,#eebcc9_100%)] dark:bg-[linear-gradient(155deg,#33242b_0%,#2b1f25_52%,#23191e_100%)]'
         )}
       >
-        {/* Top luminous hairline rim in Dark Mode */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden dark:block absolute inset-x-8 top-0 h-px"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(253,164,175,0.65) 50%, transparent 100%)',
-          }}
-        />
         {/* Subtle diagonal matte highlight matching Hub's studio cards */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 dark:opacity-15"
+          className="pointer-events-none absolute inset-0 dark:opacity-10"
           style={{
             background:
               'linear-gradient(20deg, rgba(255,255,255,0.42) 0%, transparent 48%)',
@@ -79,7 +70,7 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
               {isDragOver ? 'Release to open PDF' : 'Read & shape PDFs offline'}
             </h2>
 
-            <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/68 mt-1.5 leading-relaxed">
+            <p className="text-xs text-[#141416]/65 dark:text-[#f5f5f7]/75 mt-1.5 leading-relaxed">
               Drop any PDF here or pick a file from disk. Everything opens as a safe working copy so your originals stay untouched.
             </p>
 
@@ -88,7 +79,7 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
                 type="button"
                 onClick={onOpenFile}
                 disabled={isOpening}
-                className="h-9 px-4 rounded-xl bg-white/92 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                className="h-9 px-4 rounded-xl bg-white/90 hover:bg-white dark:bg-[#f5f5f7] dark:hover:bg-white text-[#141416] shadow-[0_2px_8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.4)] active:scale-[0.98] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
               >
                 {isOpening ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-600" />
@@ -101,9 +92,9 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
               <button
                 type="button"
                 onClick={onCreateBlank}
-                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-[#141416] dark:text-[#f5f5f7] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+                className="h-9 px-4 rounded-xl bg-white/45 hover:bg-white/75 dark:bg-white/[0.09] dark:hover:bg-white/[0.15] text-[#141416] dark:text-[#f2f2f6] text-xs font-medium inline-flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
               >
-                <FileText className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
+                <FileText className="w-3.5 h-3.5 text-slate-600 dark:text-[#d4d4dc]" />
                 <span>New Blank Note</span>
               </button>
             </div>
@@ -112,7 +103,7 @@ export const PdfDropHero: React.FC<PdfDropHeroProps> = ({
           {/* Right Layered Document Stage */}
           <div className="hidden md:flex items-center justify-center shrink-0 w-52 lg:w-60 relative">
             {isDragOver ? (
-              <div className="w-full h-36 rounded-2xl bg-white/45 dark:bg-white/[0.08] backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-[#141416]/75 dark:text-[#f5f5f7]/85 animate-in fade-in duration-150">
+              <div className="w-full h-36 rounded-2xl bg-white/45 dark:bg-white/[0.08] backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-[#141416]/75 dark:text-[#f5f5f7]/85 animate-in fade-in duration-150">
                 <UploadCloud className="w-6 h-6 stroke-[1.75]" />
                 <span className="text-xs font-medium">Drop PDF to open</span>
               </div>

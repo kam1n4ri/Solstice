@@ -56,7 +56,7 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
           <span className="font-medium text-slate-600 dark:text-slate-300">Thickness</span>
           <span className="font-mono">{penWidth}px</span>
         </div>
-        <div className="grid grid-cols-4 gap-0.5 p-0.5 bg-[#f6f8fb] dark:bg-[#141518] rounded-xl relative">
+        <div className="grid grid-cols-4 gap-0.5 p-0.5 bg-[#f6f8fb] dark:bg-[#1c1c20] rounded-xl relative">
           {PEN_STROKE_WIDTHS.map((sw) => {
             const isSelected = penWidth === sw.width;
             return (
@@ -73,7 +73,7 @@ export const PdfPenOptionsPanel: React.FC<PdfPenOptionsPanelProps> = ({
                   <motion.span
                     layoutId="pdf-pen-width-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#24262c] shadow-[0_1px_3px_rgba(15,23,42,0.08)] -z-10"
+                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#35353d] shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:shadow-none -z-10"
                   />
                 )}
                 <span

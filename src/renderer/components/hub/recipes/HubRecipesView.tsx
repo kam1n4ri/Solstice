@@ -18,6 +18,7 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
   const [deleteTarget, setDeleteTarget] = useState<RecipeDefinition | null>(null);
   const [runningRecipeId, setRunningRecipeId] = useState<string | null>(null);
   const [runningDetail, setRunningDetail] = useState('');
+  const [runningPercent, setRunningPercent] = useState<number | null>(null);
   const [liveStates, setLiveStates] = useState<Record<string, NodeLiveState>>({});
   const [lastHomeResult, setLastHomeResult] = useState<{
     recipeName: string;
@@ -52,23 +53,32 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
       if (activeRunIdRef.current !== ev.runId) return;
       setLiveStates((prev) => ({
         ...prev,
-        [ev.nodeId]: { status: ev.status, detail: ev.detail },
+        [ev.nodeId]: { status: ev.status, detail: ev.detail, percent: ev.percent },
       }));
       const prefix = ev.itemTotal > 1 ? `(${ev.itemIndex}/${ev.itemTotal}) ` : '';
       setRunningDetail(`${prefix}${ev.detail}`);
+      if (typeof ev.percent === 'number') {
+        const overall =
+          ev.itemTotal > 1
+            ? (((ev.itemIndex - 1) + ev.percent / 100) / ev.itemTotal) * 100
+            : ev.percent;
+        setRunningPercent(overall);
+      }
     });
     return () => unsub?.();
   }, []);
 
-  const handleSaveRecipe = useCallback(
-    async (recipe: RecipeDefinition) => {
-      const updated = { ...recipe, updatedAt: Date.now() };
-      const list = await window.solsticeAPI?.recipesSave?.(updated);
-      if (list) setRecipes(list);
-      setEditingRecipe((cur) => (cur && cur.id === updated.id ? updated : cur));
-    },
-    []
-  );
+  const handleSaveRecipe = useCallback(async (recipe: RecipeDefinition) => {
+    const updated = { ...recipe, updatedAt: Date.now() };
+    const list = await window.solsticeAPI?.recipesSave?.(updated);
+    if (list) setRecipes(list);
+    setEditingRecipe((cur) => (cur && cur.id === updated.id ? updated : cur));
+  }, []);
+
+  const handleCancelRun = useCallback(async () => {
+    setRunningDetail('Canceling...');
+    await window.solsticeAPI?.recipesCancelRun?.();
+  }, []);
 
   const runRecipe = useCallback(
     async (recipe: RecipeDefinition, explicitPaths?: string[], fromBuilder = false) => {
@@ -79,7 +89,6 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
           : (await window.solsticeAPI?.recipesPickInputFiles?.()) || [];
       if (paths.length === 0) return;
 
-      // Save latest edits before executing
       const toRun = { ...recipe, updatedAt: Date.now() };
       await window.solsticeAPI?.recipesSave?.(toRun);
 
@@ -87,6 +96,7 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
       activeRunIdRef.current = runId;
       setRunningRecipeId(toRun.id);
       setRunningDetail('Starting...');
+      setRunningPercent(5);
       setLiveStates({});
       if (fromBuilder) setLastBuilderResult(null);
       else setLastHomeResult(null);
@@ -98,13 +108,23 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
         setEditingRecipe((cur) =>
           cur && cur.id === toRun.id ? { ...cur, nextCounter: res.nextCounter } : cur
         );
-        if (res.success) {
+        if (res.canceled) {
+          if (res.outputs.length > 0) {
+            if (fromBuilder) setLastBuilderResult(res);
+            else setLastHomeResult({ recipeName: toRun.name, result: res });
+          }
+          showToast(
+            res.outputs.length > 0
+              ? `Canceled after saving ${res.outputs.length} ${res.outputs.length === 1 ? 'output' : 'outputs'}`
+              : 'Recipe canceled'
+          );
+        } else if (res.success) {
           if (fromBuilder) setLastBuilderResult(res);
           else setLastHomeResult({ recipeName: toRun.name, result: res });
           showToast(
             res.outputs.length === 1
               ? `Created ${res.outputs[0].fileName}`
-              : `Created ${res.outputs.length} files`
+              : `Created ${res.outputs.length} outputs`
           );
         } else if (res.error) {
           showToast(res.error, 'error');
@@ -115,12 +135,23 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
         activeRunIdRef.current = null;
         setRunningRecipeId(null);
         setRunningDetail('');
+        setRunningPercent(null);
       }
     },
     [runningRecipeId, refreshRecipes, showToast]
   );
 
-  // Drop files directly onto a Recipe card on Home
+  const runRecipeOnFolder = useCallback(
+    async (recipe: RecipeDefinition, fromBuilder = false) => {
+      if (runningRecipeId) return;
+      const folder = await window.solsticeAPI?.recipesPickInputFolder?.();
+      if (!folder) return;
+      await runRecipe(recipe, [folder], fromBuilder);
+    },
+    [runningRecipeId, runRecipe]
+  );
+
+  // Drop files or folders directly onto a Recipe card on Home
   useTauriFileDrop({
     enabled: !editingRecipe,
     onDropPaths: (paths) => {
@@ -131,7 +162,7 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
       if (target) {
         runRecipe(target, paths, false);
       } else {
-        showToast('Hover over a recipe card while dropping files to run it.');
+        showToast('Hover over a recipe card while dropping files or a folder to run it.');
       }
     },
     onDragChange: setIsDraggingGlobal,
@@ -178,11 +209,15 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
         <RecipeBuilderView
           recipe={editingRecipe}
           isRunning={runningRecipeId === editingRecipe.id}
+          runningDetail={runningDetail}
+          runningPercent={runningPercent}
           liveStates={liveStates}
           lastResult={lastBuilderResult}
           onChangeRecipe={setEditingRecipe}
           onSave={handleSaveRecipe}
           onRunWithFiles={(rec, paths) => runRecipe(rec, paths, true)}
+          onRunWithFolder={(rec) => runRecipeOnFolder(rec, true)}
+          onCancelRun={handleCancelRun}
           onBack={async () => {
             await refreshRecipes();
             setEditingRecipe(null);
@@ -200,6 +235,7 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
             recipes={recipes}
             runningRecipeId={runningRecipeId}
             runningDetail={runningDetail}
+            runningPercent={runningPercent}
             hoveredDropCardId={hoveredDropCardId}
             isDraggingGlobal={isDraggingGlobal}
             lastResult={lastHomeResult}
@@ -212,6 +248,8 @@ export const HubRecipesView: React.FC<HubRecipesViewProps> = ({ onLaunchTool }) 
             onDuplicate={handleDuplicate}
             onRequestDelete={setDeleteTarget}
             onRunPickFiles={(rec) => runRecipe(rec, undefined, false)}
+            onRunPickFolder={(rec) => runRecipeOnFolder(rec, false)}
+            onCancelRun={handleCancelRun}
             onHoverDropCard={setHoveredDropCardId}
             onOpenOutput={(tool, path) => {
               onLaunchTool(tool, path);

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import GlassFolder, { ArtRecipe, FolderFile } from '@/components/ui/glass-folder-cards';
 import { RecentFileRecord, ToolId } from '@shared/types';
+import { useIsDarkMode } from '@/lib/themeService';
 import { ToolFilterId } from './HubFilesToolbar';
 
 interface HubWorkspaceFoldersProps {
@@ -18,6 +19,7 @@ interface WorkspaceDef {
   openCta: string;
   seed: number;
   lightArt: ArtRecipe;
+  darkArt: ArtRecipe;
 }
 
 const WORKSPACES: WorkspaceDef[] = [
@@ -35,6 +37,15 @@ const WORKSPACES: WorkspaceDef[] = [
       gloss: 0.22,
       veins: 0,
     },
+    darkArt: {
+      style: 'streak',
+      colors: ['#262d3a', '#1f2632', '#2e3a4e', '#1a1f28'],
+      scale: 0.7,
+      warp: 1.5,
+      angle: -0.45,
+      gloss: 0.14,
+      veins: 0,
+    },
   },
   {
     id: 'pdf',
@@ -50,6 +61,15 @@ const WORKSPACES: WorkspaceDef[] = [
       gloss: 0.22,
       veins: 0,
     },
+    darkArt: {
+      style: 'streak',
+      colors: ['#36262e', '#2b1e25', '#442d38', '#22191e'],
+      scale: 0.7,
+      warp: 1.4,
+      angle: 0.35,
+      gloss: 0.14,
+      veins: 0,
+    },
   },
   {
     id: 'whiteboard',
@@ -63,6 +83,39 @@ const WORKSPACES: WorkspaceDef[] = [
       warp: 1.4,
       angle: -0.3,
       gloss: 0.2,
+      veins: 0,
+    },
+    darkArt: {
+      style: 'streak',
+      colors: ['#352e22', '#2b251c', '#453a28', '#221e17'],
+      scale: 0.7,
+      warp: 1.4,
+      angle: -0.3,
+      gloss: 0.14,
+      veins: 0,
+    },
+  },
+  {
+    id: 'photo',
+    label: 'Photos',
+    openCta: 'Open Photo Studio',
+    seed: 17,
+    lightArt: {
+      style: 'streak',
+      colors: ['#f6f3fc', '#eae0fa', '#d8c5f5', '#f2ecfb'],
+      scale: 0.7,
+      warp: 1.4,
+      angle: 0.4,
+      gloss: 0.22,
+      veins: 0,
+    },
+    darkArt: {
+      style: 'streak',
+      colors: ['#2e273c', '#251f30', '#3d3252', '#1d1926'],
+      scale: 0.7,
+      warp: 1.4,
+      angle: 0.4,
+      gloss: 0.14,
       veins: 0,
     },
   },
@@ -83,18 +136,21 @@ export const HubWorkspaceFolders: React.FC<HubWorkspaceFoldersProps> = ({
   onFilterTool,
   onOpenFolder,
 }) => {
+  const isDark = useIsDarkMode();
 
   const grouped = useMemo(() => {
     const map: Record<Exclude<ToolFilterId, 'all'>, RecentFileRecord[]> = {
       docs: [],
       pdf: [],
       whiteboard: [],
+      photo: [],
     };
     for (const file of files) {
       if (
         file.tool === 'docs' ||
         file.tool === 'pdf' ||
-        file.tool === 'whiteboard'
+        file.tool === 'whiteboard' ||
+        file.tool === 'photo'
       ) {
         map[file.tool].push(file);
       }
@@ -108,15 +164,15 @@ export const HubWorkspaceFolders: React.FC<HubWorkspaceFoldersProps> = ({
   return (
     <section className="mb-8">
       <div className="flex items-center justify-between mb-3 px-0.5">
-        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <span className="text-xs font-semibold text-slate-600 dark:text-[#d4d4dc]">
           Workspaces
         </span>
-        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+        <span className="text-[11px] text-slate-400 dark:text-[#7a7a86]">
           Click a folder to preview &amp; filter files below
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 justify-items-center pt-2 pb-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 justify-items-center pt-2 pb-1">
         {WORKSPACES.map((ws, idx) => {
           const allForTool = grouped[ws.id];
           const topFourNewestFirst = allForTool.slice(0, 4);
@@ -133,8 +189,8 @@ export const HubWorkspaceFolders: React.FC<HubWorkspaceFoldersProps> = ({
               <GlassFolder
                 label={ws.label}
                   meta={`${allForTool.length} ${allForTool.length === 1 ? 'file' : 'files'}`}
-                  tone="light"
-                  art={ws.lightArt}
+                  tone={isDark ? 'dark' : 'light'}
+                  art={isDark ? ws.darkArt : ws.lightArt}
                   seed={ws.seed}
                   width={220}
                   action="more"
